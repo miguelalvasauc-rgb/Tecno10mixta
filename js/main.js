@@ -6084,6 +6084,85 @@ function activarPestanaDesdeHash() {
   objetivo.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
+// Plegables de la portada (#calendario, #informacion-curso y todo lo que
+// vive dentro de este último): un enlace a un #ancla cuyo destino queda
+// dentro de un <details> cerrado no llega a ningún lado, así que se abren
+// antes de que el navegador (o indice-scroll.js) desplace.
+function obtenerDestinoDeAncla(hash) {
+  let id = String(hash ?? "");
+  if (id.startsWith("#")) id = id.slice(1);
+  if (!id) return null;
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // Hash mal codificado: se usa tal cual.
+  }
+  return document.getElementById(id);
+}
+
+// Primer <details> cerrado que impide ver el destino: un ancestro o, si el
+// destino es una sección con su propio plegable de sección, ese plegable.
+function plegableCerradoDeDestino(destino) {
+  const ancestro = destino.closest("details:not([open])");
+  if (ancestro) return ancestro;
+  if (destino.tagName === "SECTION") {
+    return destino.querySelector(":scope > details.plegable:not([open])");
+  }
+  return null;
+}
+
+function abrirPlegableDeAncla(hash) {
+  const destino = obtenerDestinoDeAncla(hash);
+  if (!destino) return false;
+  for (let cerrado = plegableCerradoDeDestino(destino); cerrado; cerrado = plegableCerradoDeDestino(destino)) {
+    cerrado.open = true;
+  }
+  return destino;
+}
+
+function activarAperturaPlegablesPorAncla() {
+  // (a) Cambio de hash (atrás/adelante, enlaces que cambian el hash): el
+  // navegador ya desplazó con el contenido cerrado; tras abrir, se recoloca
+  // una sola vez. "instant" (como sostenerAnclaEnCarga) para no heredar el
+  // scroll-behavior: smooth del CSS ni animar con movimiento reducido.
+  window.addEventListener("hashchange", () => {
+    const destino = obtenerDestinoDeAncla(window.location.hash);
+    if (!destino || !plegableCerradoDeDestino(destino)) return;
+    abrirPlegableDeAncla(window.location.hash);
+    destino.scrollIntoView({ behavior: "instant", block: "start" });
+  });
+
+  // (b) Clic en un enlace a un ancla de esta misma página: se abre en la
+  // fase de captura, antes del listener del enlace (p. ej. el índice
+  // lateral) y del desplazamiento nativo. Sin preventDefault.
+  const normalizarRuta = (ruta) => ruta.replace(/(^|\/)index(\.html)?$/, "$1");
+  document.addEventListener(
+    "click",
+    (evento) => {
+      if (evento.button !== 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+      const enlace = evento.target instanceof Element
+        ? evento.target.closest('a[href^="#"], a[href*="index.html#"]')
+        : null;
+      if (!enlace) return;
+      let url;
+      try {
+        url = new URL(enlace.href, window.location.href);
+      } catch {
+        return;
+      }
+      if (normalizarRuta(url.pathname) !== normalizarRuta(window.location.pathname)) return;
+      if (url.hash.length < 2) return;
+      abrirPlegableDeAncla(url.hash);
+    },
+    true
+  );
+
+  // (c) Carga con #ancla (navigate, reload o back_forward): se abre ya, sin
+  // desplazar. En "navigate" sostenerAnclaEnCarga() coloca el destino; en
+  // reload/back_forward el navegador restaura la posición guardada.
+  if (window.location.hash.length > 1) abrirPlegableDeAncla(window.location.hash);
+}
+
 // Enlace directo a un #ancla: el navegador salta en cuanto puede, pero
 // casi todo lo que hay arriba del destino se dibuja después con datos de
 // Supabase, así que el salto queda corto por cientos o miles de píxeles.
@@ -25821,6 +25900,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // desde el inicio, sin esperar a que se resuelva la sesión.
   crearBarraGrupo();
   activarPilaFija();
+  activarAperturaPlegablesPorAncla();
   const marcarRenderInicialListo = sostenerAnclaEnCarga();
   // Destino del menú de Trimestre con lo que ya hay en localStorage, sin
   // esperar las consultas a Supabase de abajo (ver trimestreDestinoMenu).

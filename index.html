@@ -402,6 +402,9 @@
         <h2>Calendario</h2>
         <p>Fechas importantes del bimestre.</p>
       </div>
+      <details class="plegable">
+        <summary class="plegable__resumen">Ver calendario</summary>
+        <div class="plegable__cuerpo">
       <div class="calendario">
         <div class="calendario__panel">
           <div class="calendario__nav">
@@ -454,7 +457,19 @@
           <ul id="lista-eventos" class="lista-eventos" aria-live="polite"></ul>
         </div>
       </div>
+        </div>
+      </details>
     </section>
+
+    <!-- ===================== INFORMACIÓN DEL CURSO ===================== -->
+    <section id="informacion-curso" class="seccion" data-indice="Información del curso" aria-labelledby="titulo-informacion-curso">
+      <div class="seccion__encabezado">
+        <h2 id="titulo-informacion-curso">Información del curso</h2>
+        <p>Horario, criterios, reglamento, encuadre, docente y materiales.</p>
+      </div>
+      <details class="plegable">
+        <summary class="plegable__resumen">Ver información del curso</summary>
+        <div class="plegable__cuerpo">
 
     <!-- ===================== BENTO: PANEL DE INICIO ===================== -->
     <!-- 4 secciones reorganizadas en bento grid (boceto "Portada Bento"
@@ -469,7 +484,7 @@
       <!-- Celda corta (1×1) -->
       <section id="horario-clases" class="bento-celda bento-celda--horario">
         <div class="seccion__encabezado">
-          <h2>Horario de clases</h2>
+          <h3>Horario de clases</h3>
           <p>Días y horas de Educación Tecnológica según tu grupo.</p>
         </div>
         <div id="contenedor-horario" class="horario-contenedor" aria-live="polite"></div>
@@ -478,7 +493,7 @@
       <!-- Celda mediana (2×1) -->
       <section id="criterios-evaluacion" class="bento-celda bento-celda--criterios">
         <div class="seccion__encabezado">
-          <h2>Criterios de evaluación</h2>
+          <h3>Criterios de evaluación</h3>
           <p>Así se calcula tu calificación final de cada trimestre.</p>
         </div>
 
@@ -541,7 +556,7 @@
            vacía, la fila del grid colapsa sola (auto-size), sin JS extra. -->
       <section id="examen-diagnostico" class="bento-celda bento-celda--banner">
         <div class="seccion__encabezado">
-          <h2>📝 Examen de Diagnóstico</h2>
+          <h3>📝 Examen de Diagnóstico</h3>
           <p>Antes de empezar el ciclo, cuéntanos qué sabes y qué te gustaría aprender.</p>
         </div>
         <div id="banner-examen-diagnostico" class="tarjeta-examen-diagnostico borde-animado-acento">
@@ -569,7 +584,7 @@
            #boton-expandir-reglamento (js/main.js, activarExpansionReglamento). -->
       <section id="reglamento-taller" class="bento-celda bento-celda--reglamento">
         <div class="seccion__encabezado">
-          <h2>Reglamento del salón de cómputo</h2>
+          <h3>Reglamento del salón de cómputo</h3>
           <p>Normas de convivencia y responsabilidad del equipo. Léelas con atención.</p>
         </div>
 
@@ -606,9 +621,9 @@
     </div>
 
     <!-- ===================== ENCUADRE ANUAL ===================== -->
-    <section id="encuadre-anual" class="seccion seccion--alterna" data-indice="Encuadre">
+    <section id="encuadre-anual" class="seccion seccion--alterna">
       <div class="seccion__encabezado">
-        <h2>📋 Encuadre Anual 2026-2027</h2>
+        <h3>📋 Encuadre Anual 2026-2027</h3>
         <p>Cómo trabajaremos este ciclo escolar: para alumnos y padres de familia.</p>
       </div>
 
@@ -635,7 +650,7 @@
     <!-- ===================== PERFIL DEL DOCENTE ===================== -->
     <section id="perfil-docente" class="seccion">
       <div class="seccion__encabezado">
-        <h2>Conoce a tu profesor</h2>
+        <h3>Conoce a tu profesor</h3>
         <p>Datos de contacto y horario de atención.</p>
       </div>
 
@@ -661,7 +676,7 @@
     <!-- ===================== LISTA DE MATERIALES ===================== -->
     <section id="lista-materiales" class="seccion seccion--alterna">
       <div class="seccion__encabezado">
-        <h2>Lista de materiales</h2>
+        <h3>Lista de materiales</h3>
         <p>Lo que necesitas traer para Tecnologías durante todo el ciclo escolar.</p>
       </div>
 
@@ -727,6 +742,9 @@
           <p class="materiales-nota-padres">📌 <strong>Nota para padres de familia:</strong> los materiales de esta tabla (cartulinas, marcadores, etc.) no es necesario comprarlos todos al inicio del ciclo. Se solicitarán con una semana de anticipación según el proyecto que se esté trabajando.</p>
         </div>
       </div>
+    </section>
+      </div>
+    </details>
     </section>
 
     <!-- ===================== CONTACTO ===================== -->

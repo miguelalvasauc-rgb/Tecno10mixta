@@ -2423,11 +2423,13 @@ summary {
 /* Plegable "Ver detalle de tu progreso" bajo la tarjeta del trimestre:
    mismo patrón que .retro-alumno__calculo (▸/▾ propio, 44 px táctil);
    el foco visible lo da la regla global summary:focus-visible. */
-.progreso-detalle {
+.progreso-detalle,
+.plegable {
   margin-top: 0.75rem;
 }
 
-.progreso-detalle__resumen {
+.progreso-detalle__resumen,
+.plegable__resumen {
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -2440,21 +2442,25 @@ summary {
   font-weight: 600;
 }
 
-.progreso-detalle__resumen::-webkit-details-marker {
+.progreso-detalle__resumen::-webkit-details-marker,
+.plegable__resumen::-webkit-details-marker {
   display: none;
 }
 
-.progreso-detalle__resumen::before {
+.progreso-detalle__resumen::before,
+.plegable__resumen::before {
   content: "▸";
   content: "▸" / "";
 }
 
-.progreso-detalle[open] > .progreso-detalle__resumen::before {
+.progreso-detalle[open] > .progreso-detalle__resumen::before,
+.plegable[open] > .plegable__resumen::before {
   content: "▾";
   content: "▾" / "";
 }
 
-.progreso-detalle__cuerpo {
+.progreso-detalle__cuerpo,
+.plegable__cuerpo {
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
@@ -2929,7 +2935,8 @@ summary {
   margin-bottom: 1.5rem;
 }
 
-.seccion__encabezado h2 {
+.seccion__encabezado h2,
+.seccion__encabezado h3 {
   margin: 0 0 0.3rem;
   font-size: 1.5rem;
   color: var(--color-texto);
@@ -2939,6 +2946,25 @@ summary {
   margin: 0;
   color: var(--color-texto-suave);
   font-size: var(--tamano-fuente-accion);
+}
+
+/* Secciones y bento dentro de un plegable de sección: el contenedor ya
+   aporta ancho máximo y margen lateral, así que no se duplican. */
+.plegable__cuerpo > .seccion,
+.plegable__cuerpo > .bento-portada {
+  /* width: el cuerpo es flex en columna y .seccion trae margin auto, que
+     ahí encoge la sección a su contenido (Encuadre quedaba angosto). */
+  width: 100%;
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Dentro del plegable, Encuadre y Materiales dejan de ser franja alterna
+   (ya no llegan al borde de la ventana y el texto quedaba pegado al fondo):
+   se ven como Profesor. Fuera del plegable .seccion--alterna no cambia. */
+.plegable__cuerpo > .seccion--alterna {
+  background-color: transparent;
 }
 
 .seccion__nota-leyenda {
@@ -8316,7 +8342,8 @@ summary {
   margin-bottom: 0.85rem;
 }
 
-.bento-celda .seccion__encabezado h2 {
+.bento-celda .seccion__encabezado h2,
+.bento-celda .seccion__encabezado h3 {
   font-size: var(--tamano-fuente-subtitulo-tarjeta);
 }
 
