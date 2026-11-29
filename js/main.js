@@ -4410,6 +4410,10 @@ let progresoCache = [];
 // Alumno B aunque este no haya contestado nada. La clave de cada alumno
 // reutiliza el mismo formato grupo+nombre que usa idAlumnoExamenDiagnostico().
 const CLAVE_EXAMEN_DIAGNOSTICO_POR_ALUMNO = "examenDiagnosticoPorAlumno";
+// Interruptor reversible: con false se ocultan en Inicio el banner
+// #examen-diagnostico, la fila de diagnóstico del resumen y la nota
+// #nota-criterios-diagnostico. progreso.html no se ve afectado.
+const MOSTRAR_DIAGNOSTICO_EN_INICIO = false;
 
 // Mismo Google Form que #enlace-examen-diagnostico en el banner de la
 // portada (ver index.html); se reutiliza aquí para el enlace de la fila
@@ -7307,6 +7311,13 @@ function actualizarVisibilidadBannerExamenDiagnostico() {
   const seccion = document.getElementById("examen-diagnostico");
   if (!seccion) return;
 
+  const nota = document.getElementById("nota-criterios-diagnostico");
+  if (nota) nota.hidden = !MOSTRAR_DIAGNOSTICO_EN_INICIO;
+  if (!MOSTRAR_DIAGNOSTICO_EN_INICIO) {
+    seccion.hidden = true;
+    return;
+  }
+
   const boton = document.getElementById("boton-ya-lo-conteste");
   const avisoSesion = document.getElementById("texto-inicia-sesion-examen");
   const perfil = obtenerPerfilActivo();
@@ -7864,7 +7875,8 @@ async function renderizarProgreso() {
     relleno.style.width = porcentaje + "%";
     barra.appendChild(relleno);
 
-    resumen.append(texto, barra, construirListaExamenDiagnostico(perfil));
+    resumen.append(texto, barra);
+    if (MOSTRAR_DIAGNOSTICO_EN_INICIO || !enPortada) resumen.appendChild(construirListaExamenDiagnostico(perfil));
 
     if (tarjetaRacha) resumen.appendChild(tarjetaRacha);
 

@@ -11427,6 +11427,17 @@ a.boton-secundario {
   color: var(--color-primario);
 }
 
+/* Variante solo para el enlace "Ver progreso detallado por trimestre" de
+   Inicio: color de texto de cuerpo (contraste ≥4.5:1 en los 20 temas) y
+   subrayado fijo para que se siga leyendo como enlace sin el turquesa.
+   Especificidad doble para ganarle también a la regla del tema claro. */
+.panel-progreso__enlace.panel-progreso__enlace--texto,
+:root[data-theme="claro"] .panel-progreso__enlace.panel-progreso__enlace--texto {
+  color: var(--color-texto);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .leyenda-estados {
   margin-top: 1rem;
 }
