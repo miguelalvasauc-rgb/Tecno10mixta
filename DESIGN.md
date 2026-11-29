@@ -307,6 +307,42 @@ The `.bottom-sheet`/`.sheet-backdrop` classes (mobile partial-height sheets, bla
 ### Accordion (rúbricas / FAQ)
 `<details>/<summary>` native disclosure, no JS state management needed. A turquoise chevron rotates `180deg` on open; rubric levels inside get their own left-border color per level (excelente/bueno/regular/deficiente), reusing the same status-color logic as everywhere else in the system.
 
+## Inicio page (index.html)
+
+### Section order
+`<main id="main-content">` renders, in DOM order: `#inicio` (hero), `#progreso`, `#avisos`, `#consulta-alumno` (hidden unless an active quick poll exists for the student's group), `#progreso-trimestre` (hidden until `renderizarTarjetaProgresoTrimestre()` shows it), `#trimestres`, `#calendario`, `#informacion-curso`, `#contacto`. `#encuadre-anual`, `#perfil-docente`, `#lista-materiales` and the `.bento-portada` cells (`#horario-clases`, `#criterios-evaluacion`, `#examen-diagnostico`, `#reglamento-taller`) live inside the `#informacion-curso` plegable, not at the top level.
+
+### Hero (`#inicio`)
+- **Greeting** (`#inicio-saludo`, `.inicio-saludo__titulo`): "Hola, <first name>" (or "Hola" without a name) whenever there is a profile and `modoGrupo` is not `"visitante"`; hidden otherwise.
+- **Chips** (`#inicio-datos`, `.inicio-dato`, built by `renderizarHeroInicio()`): informational `<span>`s, never focusable (no button, no `tabindex`). The row keeps a `min-height: 2rem` while the session loads (`modoGrupo === "cargando"` paints nothing) so content does not jump.
+  - **Group chip.** Student (`modoGrupo === "alumno"`, group 3C/3E): `.inicio-dato--candado` with a 🔒 icon (decorative) and a screen-reader text "Tu grupo: … No se puede cambiar." Any other valid 3C/3E (teacher, visitor): "Grupo: 3°C/3°E". `grupoActual === "todos"`: "Todos los grupos". `modoGrupo === "sin-identificar"` without a valid group: "Grupo sin identificar". Otherwise: "Elige tu grupo".
+  - **Trimester chip.** "Trimestre N", read from `trimestreDesbloqueado` (never written); omitted while that value is unknown or < 1. Shown for every role.
+  - **Sequence chip.** "Secuencia N" from `calcularSecuenciaActual()`: the sequence of the group's next delivery (date >= today) across tareas, actividades and proyectos, using `fechas_override` (`cargarItemsHeroInicio()`, 6 s limit, falls back to the code's `DATOS_*` and repaints if the real load arrives late). Hidden when there is no upcoming delivery, when the group is not 3C/3E (no group, or "Todos"), or when the item has no "Secuencia N" in its title (Recuperación 3°C, Proyectos 3°E). Ties on date resolve to the lowest sequence number.
+- Chip style: transparent fill, `1px` inset ring in `--color-primario-texto-suave` (the student's lock chip uses a `2px` ring in `--color-primario-texto`), text `--color-primario-texto`.
+
+### Components
+- **"Mi semana"** (`#mi-semana`, inside the hero): Monday–Friday always; Saturday/Sunday (`.mi-semana__dia--fin-semana`, dashed border) only if they have a delivery. Counts only pending (not yet delivered) items with a date. Today is `.mi-semana__dia--hoy` (inverted fill, thicker ring, `aria-current="date"`). A delivery is an orange dot (`.mi-semana__punto`, `--color-estado-progreso`, 📝 icon) plus a screen-reader sentence per day. Hidden without a profile or without a 3C/3E group (teacher with "Todos").
+- **"Lo que te toca ahora"** (`.tarjeta-ahora`) and **"Después"** (`.lista-despues`, up to 4 rows), inside `#progreso-pendientes`: the most urgent pending item, then the next ones. Each state pairs an icon with a word (`ESTADOS_ENTREGA_INICIO`: Entregado, Por hacer, Vence hoy, Vencido) over `.badge-estado[data-estado]`; "Después" shows a badge only for `vence-hoy`/`atrasada`. With no pending: "Estás al día". Teacher with "Todos"/no group: "Elige un grupo (3°C o 3°E) para ver sus entregas".
+- **Semáforo** (`.semaforo-progreso[data-estado]`, `calcularEstadoSemaforo()`), only with a 3C/3E group: `verde` ("Al día", left border and dot `--color-estado-completado`), `amarillo` (pending due within 3 days, `--color-estado-pendiente`), `rojo` (some pending overdue, `--color-estado-vencido`). Text always uses `--color-texto` with an emoji + word, so color is never the only signal.
+- **"Tu progreso del trimestre"** (`#progreso-trimestre`, `.tarjeta-progreso-trimestre`): text + `role="progressbar"` bar for the unlocked trimester; hidden for teachers and without a profile.
+- **"Ver detalle de tu progreso"** (`details.progreso-detalle`): holds `#progreso-resumen-general`, `#progreso-por-trimestre` and the link to `progreso.html`.
+- **Section plegables** (`details.plegable`, `.plegable__resumen`, `.plegable__cuerpo`): "Ver calendario" in `#calendario` and "Ver información del curso" in `#informacion-curso`. Summary is `min-height: 44px` with its own ▸/▾ marker. `activarAperturaPlegablesPorAncla()` opens any closed ancestor `<details>` (or the section's own `details.plegable`) on `hashchange` and on in-page anchor clicks.
+
+### Decisions
+- `MOSTRAR_DIAGNOSTICO_EN_INICIO` (`js/main.js`, next to `CLAVE_EXAMEN_DIAGNOSTICO_POR_ALUMNO`), currently `false`: hides the `#examen-diagnostico` banner, the diagnostic row of the summary and `#nota-criterios-diagnostico` on Inicio. Reversible by setting it to `true`; `progreso.html` is unaffected.
+- The "Ver progreso detallado por trimestre →" link (`.panel-progreso__enlace--texto`) uses `--color-texto` with a fixed underline instead of turquoise, also over the light theme's own rule.
+- Headings inside the plegables are `<h3>` (e.g. `#horario-clases`, `#encuadre-anual`), under the section's `<h2>`.
+- Inside a plegable, `.seccion--alterna` children get a transparent background (`.plegable__cuerpo > .seccion--alterna`); there is no alternating band inside it.
+- Chips are informational only: no focus, no hover affordance.
+- The existing group bar was not changed by this work.
+
+### Verified contrast
+Chips >= 3.54:1 (ring vs. hero, verified); text link >= 10:1 (verified). Values come from the earlier verification and were not recomputed here.
+
+### Known open issues
+- In Demo Mode, `#toast-modo-demo` moves the group bar down by `--alto-toast-modo-demo` (3.25rem, about 52 px) through `top`. The `ResizeObserver` in `activarPilaFija()` does not see a `top` change and `activarToastModoDemo()` does not call `medirPilaFija()`, so `--alto-pila-fija` stays short and anchor targets end up about 52 px under the bar.
+- The 2px status rings on `.badge-estado[data-estado="atrasada"]` ("Vencido", `--color-estado-vencido` #BA1A1A) and `[data-estado="vence-hoy"]` ("Vence hoy", `--color-estado-vence-hoy` = #E98000) are fixed across themes and fall below 3:1 against `--color-superficie` in some themes (lowest: "Vencido" 2.01:1 in `navidad`, "Vence hoy" 2.12:1 in `editorial-sepia`).
+
 ## Do's and Don'ts
 
 ### Do:

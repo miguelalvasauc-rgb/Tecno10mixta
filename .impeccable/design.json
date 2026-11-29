@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-07-22T00:00:00Z",
+  "generatedAt": "2026-11-29T22:16:18.459Z",
   "title": "Design System: Academic Log System",
   "extensions": {
     "colorMeta": {
@@ -97,36 +97,69 @@
       "description": "Desktop sidebar navigation link, active state marked by a 3px left border + secondary color rather than a background fill.",
       "html": "<a href=\"#\" class=\"ds-nav-link ds-nav-link--activo\">Tareas</a>",
       "css": ".ds-nav-link { display: block; text-decoration: none; font-family: var(--font-cuerpo); font-size: 14px; font-weight: 600; color: var(--color-texto-suave); padding: 0.55rem 0.75rem; border-radius: var(--radio-md); border-left: 3px solid transparent; } .ds-nav-link:hover { background-color: var(--color-superficie); color: var(--color-texto); } .ds-nav-link--activo { background-color: var(--color-superficie); color: var(--md-secondary); border-left-color: var(--md-secondary); }"
+    },
+    {
+      "name": "Hero Info Chip",
+      "kind": "chip",
+      "refersTo": "inicio-dato",
+      "description": "Informational, non-focusable chip in the Inicio hero (group, trimester, sequence); the student lock variant uses a 2px ring.",
+      "html": "<div class=\"ds-hero-chips\"><span class=\"ds-hero-chip ds-hero-chip--candado\"><span class=\"ds-hero-chip__icono\" aria-hidden=\"true\">🔒</span>Grupo: 3°C</span><span class=\"ds-hero-chip\">Trimestre 2</span><span class=\"ds-hero-chip\">Secuencia 5</span></div>",
+      "css": ".ds-hero-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 1rem; background-color: var(--color-primario); } .ds-hero-chip { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0.25rem 0.75rem; border-radius: var(--radio-full); background-color: transparent; box-shadow: inset 0 0 0 1px var(--color-primario-texto-suave); color: var(--color-primario-texto); font-size: var(--tamano-fuente-secundario); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; } .ds-hero-chip--candado { box-shadow: inset 0 0 0 2px var(--color-primario-texto); } .ds-hero-chip__icono { flex: none; line-height: 1; }"
+    },
+    {
+      "name": "Plegable (section disclosure)",
+      "kind": "custom",
+      "refersTo": "plegable",
+      "description": "Native <details> used for \"Ver calendario\" / \"Ver información del curso\"; 44px summary with its own ▸/▾ marker, opened automatically when arriving by anchor.",
+      "html": "<details class=\"ds-plegable\"><summary class=\"ds-plegable__resumen\">Ver calendario</summary><div class=\"ds-plegable__cuerpo\"><h3>Horario de clases</h3><p>Contenido del plegable, sin banda de fondo alterna.</p></div></details>",
+      "css": ".ds-plegable { margin-top: 0.75rem; color: var(--color-texto); } .ds-plegable__resumen { display: flex; align-items: center; gap: 0.4rem; width: fit-content; max-width: 100%; min-height: 44px; list-style: none; cursor: pointer; color: var(--color-texto); font-weight: 600; } .ds-plegable__resumen::-webkit-details-marker { display: none; } .ds-plegable__resumen::before { content: \"▸\"; } .ds-plegable[open] > .ds-plegable__resumen::before { content: \"▾\"; } .ds-plegable__resumen:focus-visible { outline: 3px solid var(--color-turquesa); outline-offset: 2px; } :root[data-theme=\"claro\"] .ds-plegable__resumen:focus-visible { outline-color: var(--color-primario); } .ds-plegable__cuerpo { display: flex; flex-direction: column; gap: 1.2rem; padding-top: 0.5rem; } .ds-plegable__cuerpo h3 { margin: 0; }"
     }
   ],
   "narrative": {
     "northStar": "The Academic Log System",
     "overview": "The site already names its own two moods in code comments, and DESIGN.md keeps that framing rather than inventing a new one: Bitácora (logbook) for light mode, Sala de Mando (command room) for dark mode. Both are the same institutional identity — navy (#1B3A6B) and turquoise (#14B8A6), Quicksand headlines over Inter body text, everything rounded and pill-shaped — just lit differently. Bitácora reads as a paper logbook open on a desk: warm off-white surfaces, ink-dark text. Sala de Mando reads as the same logbook under a console lamp at night: deep navy surfaces, glowing turquoise accents.\n\nThe mood is warm and encouraging, not corporate-institutional: this is a 3°C/3°E classroom portal for teenagers, so the navy/turquoise institutional palette is softened by fully-rounded corners, pill buttons and badges everywhere, and a status-color vocabulary (mint/orange/red) that makes progress feel like a game log rather than a spreadsheet. Components are tactile — generous padding, soft single-tier shadows, a consistent hover lift — built for comfortable tapping on a phone in a school hallway as much as a desktop at home.",
     "keyCharacteristics": [
-      "Two-persona theming (Bitácora/light, Sala de Mando/dark) over one fixed institutional palette — hue never changes between themes, only which surface/text roles are dark vs. light.",
+      "Two-persona theming (Bitácora/light, Sala de Mando/dark) is the institutional core — hue never changes between these two, only which surface/text roles are dark vs. light. The site ships a 20-theme system in total: 13 in the public \"Elegir tema\" picker (4 free Destacados + 9 trimester-gated reward themes, locked until unlocked) plus 7 event personas exclusive to the teacher panel (absent from TEMAS_DISPONIBLES); see Theming below.",
       "Flat-by-default surfaces with exactly one soft ambient shadow tier, no elevation ramp.",
       "Pill shape (full radius) as the default form for anything actionable: buttons, tabs, badges.",
       "A dedicated 4-color status vocabulary (completado/progreso/pendiente/vencido) reserved strictly for progress and rubric state, never decoration.",
       "Left-border accent stripes (4px) used repeatedly as a lightweight categorization device instead of full-color card fills."
     ],
     "rules": [
-      { "name": "The Light-Mode Turquoise Rule", "body": "Turquoise as a solid fill behind white/light text fails WCAG AA in light mode (~2.5:1 measured, repeatedly, across the codebase). Wherever a component would use turquoise as a solid background with light text, light mode swaps to navy fill + light text instead (~9.6:1+). Turquoise itself is never removed from light mode; it stays as text color, border, and accent-on-dark-surface, since those pairings already pass.", "section": "colors" },
-      { "name": "The Status-Color Exclusivity Rule", "body": "The four status colors (estado-completado mint, estado-progreso orange, estado-pendiente light orange, estado-vencido red) exist for exactly one job: progress bars, completion badges, rubric-level indicators, and calendar day-types that reuse those same semantics. Never repurpose one as a decorative accent.", "section": "colors" },
-      { "name": "The One-Shadow Rule", "body": "Every resting surface uses the same ambient shadow token. Don't invent a second elevation tier for a 'more important' card — reach for color, border, or the confirmed hover lift instead.", "section": "elevation" }
+      {
+        "name": "The Light-Mode Turquoise Rule",
+        "body": "Turquoise as a solid fill behind white/light text fails WCAG AA in light mode (~2.5:1 measured, repeatedly, across the codebase). Wherever a component would use turquoise as a solid background with light text — buttons, active tabs, filled badges, focus rings, the checklist checkbox, the back-to-top button — light mode swaps to navy fill + light text instead (~9.6:1+). Turquoise itself is never removed from light mode; it stays as text color, border, and accent-on-dark-surface, since those pairings already pass.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status-Color Exclusivity Rule",
+        "body": "The four status colors (estado-completado mint, estado-progreso orange, estado-pendiente light orange, estado-vencido red) exist for exactly one job: progress bars, completion badges, rubric-level indicators, and calendar day-types that reuse those same semantics. Never repurpose one as a decorative accent — a new mint highlight on an unrelated card would silently read as \"completed\" to a returning student.",
+        "section": "colors"
+      },
+      {
+        "name": "The Theme-Owns-Its-Accent Rule",
+        "body": "Every theme redefines --color-primario and --color-turquesa (and its own --color-fondo/--color-superficie pair) to its own hue — Arcade Neón's violet, Cyberpunk Gold's gold, Bosque Cálido's green, and so on. This is deliberate, not drift: the Colors section's \"navy and turquoise are the only two brand hues\" rule describes the *institutional* Bitácora/Sala de Mando core, not every persona layered on top of it.",
+        "section": "theming"
+      },
+      {
+        "name": "The One-Shadow Rule",
+        "body": "Every resting surface uses the same ambient shadow token. Don't invent a second elevation tier for a \"more important\" card — reach for color, border, or the confirmed hover lift (translateY(-4px) + border→turquoise) instead.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do keep navy (#1B3A6B) and turquoise (#14B8A6) as the only two brand hues — every other color in the system is a semantic status color with one specific job, not general decoration.",
       "Do apply the Light-Mode Turquoise Rule: anywhere turquoise would sit as a solid fill behind white/light text, swap to navy fill + light text in light mode.",
-      "Do reserve the four status colors exclusively for progress, completion badges, and rubric-level indicators.",
-      "Do default to the pill shape (border-radius: 9999px) for buttons, tabs, and badges; reach for 8-16px radii only for larger containers.",
-      "Do give every hover-capable card the same signature: translateY(-4px) + border-color to turquoise, 0.2s ease transition.",
-      "Do reference the existing CSS custom properties instead of hardcoding a new hex or px value the token system already covers."
+      "Do reserve the four status colors (estado-completado/progreso/pendiente/vencido) exclusively for progress, completion badges, and rubric-level indicators — see the Status-Color Exclusivity Rule.",
+      "Do default to the pill shape (border-radius: 9999px) for buttons, tabs, and badges; reach for 8–16px radii only for larger containers (cards, modals).",
+      "Do give every hover-capable card the same signature: translateY(-4px) + border-color → turquoise, 0.2s ease transition.",
+      "Do reference the existing CSS custom properties (var(--color-*), var(--radio-*), var(--espacio-*)) instead of hardcoding a new hex or px value the token system already covers."
     ],
     "donts": [
-      "Don't introduce a second accent hue. Turquoise is the only accent.",
-      "Don't add a new elevation tier. This system is flat-by-default with one ambient shadow; the only sanctioned exception is the dark-mode completion glow.",
-      "Don't override position on native <dialog> modals — the browser's built-in centering already works.",
-      "Don't force headings into Title Case or uppercase with text-transform. Sentence case is the house style; uppercase is reserved for small tag-like labels."
+      "Don't introduce a second accent hue. Turquoise is the only accent; a new \"brand color\" would break the two-hue identity this whole system is built on.",
+      "Don't add a new elevation tier. This system is flat-by-default with one ambient shadow (the One-Shadow Rule); the only sanctioned exception is the dark-mode completion glow, and it's celebratory, not structural.",
+      "Don't override position on native <dialog> modals — the browser's built-in centering already works, and overriding it breaks the focus-on-open scroll behavior.",
+      "Don't force headings into Title Case or uppercase with text-transform. Sentence case is the house style; uppercase is reserved for small tag-like labels (eyebrows, priority badges)."
     ]
   }
 }
