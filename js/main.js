@@ -7652,6 +7652,203 @@ function semanaActualISO() {
   return dias;
 }
 
+// ---- Encabezado de Inicio: saludo + chips (grupo, trimestre, secuencia) ----
+
+// Primer nombre del perfil ("" si no hay perfil o nombre).
+function primerNombre(perfil) {
+  const nombre = perfil && typeof perfil.nombre === "string" ? perfil.nombre.trim() : "";
+  return nombre ? nombre.split(/\s+/)[0] : "";
+}
+
+// Número de la secuencia de la próxima entrega con fecha >= hoyISO del
+// grupo dado, dentro del trimestre dado; null si no hay. PURA: sin DOM,
+// sin localStorage y sin leer la hora (hoyISO llega de fuera, "YYYY-MM-DD"
+// local, comparado como cadena igual que el resto del código). Mira tareas,
+// actividades y proyectos. `items` es opcional: { tarea, actividad,
+// proyecto } (arrays, p. ej. ya con fechas_override aplicadas, que son
+// asíncronas y por eso se cargan fuera de esta función); sin `items` (o sin
+// alguna de sus claves) usa los datos del código DATOS_*[trimestre], sin
+// overrides. Ignora ítems sin fecha, sin "Secuencia N" en su título
+// (Recuperación 3°C, Proyectos 3°E) y de otro grupo ("todos" aplica a
+// ambos). Si dos entregas comparten la fecha más próxima, gana la de menor
+// número de secuencia.
+function calcularSecuenciaActual(trimestre, grupo, hoyISO, items) {
+  if (grupo !== "3C" && grupo !== "3E") return null;
+  const fuentes = [
+    ["tarea", (items && items.tarea) || DATOS_TAREAS[trimestre] || []],
+    ["actividad", (items && items.actividad) || DATOS_ACTIVIDADES[trimestre] || []],
+    ["proyecto", (items && items.proyecto) || DATOS_PROYECTOS[trimestre] || []],
+  ];
+  let mejorISO = null;
+  let mejorNumero = null;
+  fuentes.forEach(([tipo, lista]) => {
+    lista.forEach((item) => {
+      if (item.grupo !== "todos" && item.grupo !== grupo) return;
+      const coincidencia = /Secuencia\s+(\d+)/.exec(item.secuencia || "");
+      if (!coincidencia) return;
+      const iso = fechaLimiteISO(tipo, item, grupo);
+      if (!iso || iso < hoyISO) return;
+      const numero = Number(coincidencia[1]);
+      if (mejorISO === null || iso < mejorISO || (iso === mejorISO && numero < mejorNumero)) {
+        mejorISO = iso;
+        mejorNumero = numero;
+      }
+    });
+  });
+  return mejorNumero;
+}
+
+// Tareas/actividades/proyectos del trimestre vigente CON fechas_override
+// aplicadas, solo para el chip de secuencia del hero. No depende del perfil
+// (funciona sin sesión y para el docente). Estado de la funcionalidad:
+//   itemsHeroInicio: null | { trimestre (string), tarea, actividad, proyecto }
+//   cargaHeroInicioPromesa/Clave: la carga en curso (o ya hecha) y su trimestre
+let itemsHeroInicio = null;
+let cargaHeroInicioPromesa = null;
+let cargaHeroInicioClave = null;
+const LIMITE_CARGA_HERO_INICIO_MS = 6000;
+
+// Una sola carga por página y trimestre: si ya hay items guardados, vuelve
+// de inmediato; si hay una carga en curso, devuelve LA MISMA promesa (no
+// duplica las 3 consultas a fechas_override). Nunca rechaza. Si alguna
+// consulta falla, o no responde en LIMITE_CARGA_HERO_INICIO_MS, guarda los
+// arrays originales del código y repinta el hero para que el chip de
+// secuencia no quede oculto para siempre; si la carga real llega después del
+// límite, sobrescribe con los corregidos y repinta otra vez.
+function cargarItemsHeroInicio(trimestre) {
+  const clave = String(trimestre);
+  if (itemsHeroInicio && itemsHeroInicio.trimestre === clave) return Promise.resolve();
+  if (cargaHeroInicioPromesa && cargaHeroInicioClave === clave) return cargaHeroInicioPromesa;
+
+  cargaHeroInicioClave = clave;
+  const guardarOriginales = () => {
+    itemsHeroInicio = {
+      trimestre: clave,
+      tarea: DATOS_TAREAS[clave] || [],
+      actividad: DATOS_ACTIVIDADES[clave] || [],
+      proyecto: DATOS_PROYECTOS[clave] || [],
+    };
+  };
+  let temporizador = null;
+  let vencido = false;
+
+  const cargaReal = Promise.all([obtenerTareas(clave), obtenerActividades(clave), obtenerProyectos(clave)])
+    .then(([tarea, actividad, proyecto]) => {
+      itemsHeroInicio = { trimestre: clave, tarea, actividad, proyecto };
+      // Llegó pasado el límite: ya se había pintado con los originales.
+      if (vencido) renderizarHeroInicio();
+    })
+    .catch(() => {
+      if (!itemsHeroInicio || itemsHeroInicio.trimestre !== clave) guardarOriginales();
+    })
+    .finally(() => clearTimeout(temporizador));
+
+  const limite = new Promise((resolver) => {
+    temporizador = setTimeout(() => {
+      vencido = true;
+      if (!itemsHeroInicio || itemsHeroInicio.trimestre !== clave) guardarOriginales();
+      resolver();
+    }, LIMITE_CARGA_HERO_INICIO_MS);
+  });
+
+  cargaHeroInicioPromesa = Promise.race([cargaReal, limite]);
+  return cargaHeroInicioPromesa;
+}
+
+// Chip informativo (span, sin botón ni tabindex) del encabezado de Inicio.
+// partes: nodos/strings ya listos; el texto siempre va por nodos de texto.
+function crearChipInicio(extraClase, ...partes) {
+  const chip = document.createElement("span");
+  chip.className = "inicio-dato" + (extraClase ? " " + extraClase : "");
+  chip.append(...partes);
+  return chip;
+}
+
+// Texto solo para lector de pantalla (clase .sr-only existente).
+function crearTextoSoloLector(texto) {
+  const span = document.createElement("span");
+  span.className = "sr-only";
+  span.textContent = texto;
+  return span;
+}
+
+// Pinta el saludo (#inicio-saludo) y los chips (#inicio-datos) de Inicio.
+// Se llama desde aplicarEstadoGrupo() (modo/grupo ya resueltos) y desde
+// renderizarProgreso() (perfil ya sincronizado y trimestreDesbloqueado ya
+// leído). Con modoGrupo "cargando" no toca nada: #inicio-datos conserva su
+// min-height (una fila de chips) y el saludo sigue oculto. Si
+// trimestreDesbloqueado aún es null, el chip de trimestre y el de secuencia
+// se omiten; la llamada de renderizarProgreso() los completa después.
+function renderizarHeroInicio() {
+  const saludo = document.getElementById("inicio-saludo");
+  const datos = document.getElementById("inicio-datos");
+  if (!saludo || !datos) return;
+  if (modoGrupo === "cargando") return;
+
+  // Saludo: solo con sesión (alumno, docente o sin-identificar con perfil).
+  const perfil = obtenerPerfilActivo();
+  if (modoGrupo === "visitante" || !perfil) {
+    saludo.replaceChildren();
+    saludo.hidden = true;
+  } else {
+    const nombre = primerNombre(perfil);
+    const titulo = document.createElement("p");
+    titulo.className = "inicio-saludo__titulo";
+    titulo.textContent = nombre ? "Hola, " + nombre : "Hola";
+    saludo.replaceChildren(titulo);
+    saludo.hidden = false;
+  }
+
+  const chips = [];
+
+  // Chip de grupo.
+  const grupoValido = grupoActual === "3C" || grupoActual === "3E";
+  if (modoGrupo === "alumno" && grupoValido) {
+    const icono = document.createElement("span");
+    icono.className = "inicio-dato__icono";
+    icono.setAttribute("aria-hidden", "true");
+    icono.textContent = "🔒";
+    const visible = document.createElement("span");
+    visible.setAttribute("aria-hidden", "true");
+    visible.textContent = textoGrupo(grupoActual);
+    chips.push(
+      crearChipInicio(
+        "inicio-dato--candado",
+        icono,
+        crearTextoSoloLector("Tu grupo: " + textoGrupo(grupoActual) + ". No se puede cambiar."),
+        visible
+      )
+    );
+  } else if (grupoValido) {
+    chips.push(crearChipInicio("", crearTextoSoloLector("Grupo: "), textoGrupo(grupoActual)));
+  } else if (grupoActual === "todos") {
+    chips.push(crearChipInicio("", "Todos los grupos"));
+  } else if (modoGrupo === "sin-identificar") {
+    chips.push(crearChipInicio("", "Grupo sin identificar"));
+  } else {
+    chips.push(crearChipInicio("", "Elige tu grupo"));
+  }
+
+  // Chip de trimestre (valor leído de trimestreDesbloqueado, nunca escrito).
+  const trimestre = Number(trimestreDesbloqueado);
+  if (Number.isInteger(trimestre) && trimestre >= 1) {
+    chips.push(crearChipInicio("", crearTextoSoloLector("Trimestre vigente: "), "Trimestre " + trimestre));
+
+    // Chip de secuencia: solo con grupo 3C/3E y alguna entrega por venir.
+    // Oculto mientras no haya items (con fechas_override) guardados para este
+    // trimestre: cargarItemsHeroInicio() los trae y repinta. Cambiar de grupo
+    // recalcula con lo ya guardado, sin consultar de nuevo.
+    const items = itemsHeroInicio && itemsHeroInicio.trimestre === String(trimestre) ? itemsHeroInicio : null;
+    const secuencia = items ? calcularSecuenciaActual(trimestre, grupoActual, hoyLocalISO(), items) : null;
+    if (secuencia !== null) {
+      chips.push(crearChipInicio("", crearTextoSoloLector("Secuencia actual: "), "Secuencia " + secuencia));
+    }
+  }
+
+  datos.replaceChildren(...chips);
+  datos.hidden = chips.length === 0;
+}
+
 // Tira "Mi semana" de la portada: lunes a viernes siempre; sábado y domingo
 // solo si tienen entregas. conFecha = pendientes no entregados con fecha.
 function renderizarMiSemana(perfil, conFecha, grupo) {
@@ -7773,6 +7970,16 @@ async function renderizarProgreso() {
   const sinPerfil = document.getElementById("progreso-sin-perfil");
   const conPerfil = document.getElementById("progreso-con-perfil");
   if (!sinPerfil || !conPerfil) return;
+
+  renderizarHeroInicio();
+  // Chip de secuencia: la carga arranca ya, sin bloquear el resto de esta
+  // función, y repinta el hero al terminar con .then (no await al final) para
+  // cubrir también los return tempranos (sin perfil). Solo en la portada
+  // (donde existe #inicio-datos) y con trimestre vigente entero >= 1.
+  const trimestreHero = Number(trimestreDesbloqueado);
+  if (document.getElementById("inicio-datos") && Number.isInteger(trimestreHero) && trimestreHero >= 1) {
+    cargarItemsHeroInicio(String(trimestreHero)).then(renderizarHeroInicio);
+  }
 
   const perfil = obtenerPerfilActivo();
   sinPerfil.hidden = Boolean(perfil);
@@ -11995,6 +12202,7 @@ function aplicarEstadoGrupo(modo, grupo) {
   sincronizarSelectorGrupo(grupo);
   actualizarFlyoutAjustesGrupo();
   actualizarBarraGrupo();
+  renderizarHeroInicio();
 }
 
 function limpiarGrupoGuardado() {

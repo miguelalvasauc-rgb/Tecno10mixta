@@ -253,7 +253,6 @@
     <!-- ===================== HERO / BIENVENIDA ===================== -->
     <section id="inicio" class="hero">
       <div class="hero__contenido">
-        <span class="etiqueta-badge">3°C · 3°E</span>
         <h2>Bienvenidos a Educación Tecnológica</h2>
         <p>
           Aquí encontrarás los avisos generales y el calendario del curso.
@@ -262,7 +261,10 @@
         </p>
       </div>
       <div id="inicio-saludo" class="inicio-saludo" hidden></div>
-      <div id="inicio-datos" class="inicio-datos" hidden></div>
+      <!-- Sin hidden a propósito: reserva la fila de chips (min-height en CSS)
+           mientras carga la sesión, para que no salte el contenido. Los chips
+           los pinta renderizarHeroInicio() (js/main.js). -->
+      <div id="inicio-datos" class="inicio-datos"></div>
       <div id="mi-semana" class="mi-semana" role="region" aria-labelledby="mi-semana-titulo" hidden></div>
     </section>
 
