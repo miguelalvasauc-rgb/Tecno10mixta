@@ -48,6 +48,7 @@
   --color-error-formulario: #E1292F;
   /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
   --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
   --estilo-borde-vence-hoy: dashed;
   --color-primario: #1B3A6B;
   --color-primario-suave: #163058;
@@ -221,6 +222,7 @@
   --color-error-formulario: #E1292F;
   /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
   --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
   --estilo-borde-vence-hoy: dashed;
   --color-primario: #B23384;
   /* Antes #C4489A: --color-primario (luminancia ~0.135) y el
@@ -262,6 +264,7 @@
   --color-error-formulario: #DB1F25;
   /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
   --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
   --estilo-borde-vence-hoy: dashed;
   --color-primario: #2F5233;
   --color-primario-suave: #3E6B45;
@@ -289,6 +292,7 @@
   --color-error-formulario: #E1292F;
   /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
   --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
   --estilo-borde-vence-hoy: dashed;
   --color-primario: #0D9488;
   --color-primario-suave: #14B8A6;
@@ -326,6 +330,7 @@
   --color-error-formulario: #C01B21;
   /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
   --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
   --estilo-borde-vence-hoy: dashed;
   --color-primario: #1A3C40;
   --color-primario-suave: #2A525A;
@@ -439,6 +444,7 @@
   --color-error-formulario: #E1292F;
   /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
   --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
   --estilo-borde-vence-hoy: dashed;
   --color-primario: #1D63D8;
   /* Antes #2E7BEF: --color-primario (luminancia ~0.141) y el suave
@@ -493,6 +499,7 @@
   --color-error-formulario: #E1292F;
   /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
   --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
   --estilo-borde-vence-hoy: dashed;
   --color-primario: #006341;
   --color-primario-suave: #0B7A4A;
@@ -540,6 +547,7 @@
   --color-error-formulario: #C41C22;
   /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
   --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
   --estilo-borde-vence-hoy: dashed;
   --color-primario: #BB265A;
   /* Mismo H/L que --color-primario (339°, L=44%), saturación reducida
@@ -626,6 +634,7 @@
   --color-error-formulario: #C41C22;
   /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
   --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
   --estilo-borde-vence-hoy: dashed;
   --color-primario: #0284C7;
   --color-primario-suave: #0B94DA;
@@ -918,11 +927,16 @@
   --color-asistencia-justificada: #1A6F9C;
   --color-asistencia-salida-anticipada: #953C8C;
 
-  /* Foco de accesibilidad de alto contraste, obligatorio en todo elemento
-     interactivo nuevo del rediseño (sidebar, modal de perfil, panel de
-     progreso). Los focus-visible ya existentes (turquesa/navy) se
-     conservan tal cual para no romper contraste ya validado. */
-  --color-focus-outline: #FF8C00;
+  /* Color del anillo de foco (3C). Oscuros: turquesa del tema (3.57-14.57:1
+     contra fondo, superficie y superficie-baja). Los 9 temas claros lo
+     sobrescriben con --color-primario (3.31-11.27:1). Validado en
+     scripts/validate_palette.js (no texto, 3:1). */
+  --color-foco: var(--color-turquesa);
+
+  /* Alias de --color-foco. El naranja fijo #FF8C00 se eliminó en el 3C
+     porque daba 2.0-2.3:1 en los 9 temas claros; el alias se conserva
+     para no tocar las ~15 reglas que ya usan este nombre. */
+  --color-focus-outline: var(--color-foco);
 
   /* Colores por tipo de día del calendario escolar (widget de
      Calendario en la portada). Tokens dedicados (no alias de
@@ -1620,7 +1634,10 @@ a {
 }
 
 .banner-trimestre strong {
-  color: var(--color-turquesa);
+  /* 3G: el turquesa sobre --color-superficie-alterna fallaba 4.5:1 (13px
+     bold) en 9 temas (1.06 a 3.89:1); --color-texto da 9.84-18.05:1 en los
+     20. Sigue destacando por peso y tono más oscuro que el párrafo. */
+  color: var(--color-texto);
 }
 
 /* Franja fija de celulares (trimestre-1/2/3.html): en el flujo normal
@@ -1719,6 +1736,22 @@ a {
   mask-image: url("../assets/iconos/trimestre-3.png");
 }
 
+/* 3G: a 360px el texto de práctica ocupaba 4 líneas (5 con texto "Muy
+   grande") y el de teoría 3 (4). Menos padding lateral, gap y ícono dan
+   ~70px más de ancho útil sin recortar texto. */
+@media (max-width: 400px) {
+  .banner-trimestre {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    gap: 0.5rem;
+  }
+
+  .banner-trimestre__icono {
+    width: 24px;
+    height: 24px;
+  }
+}
+
 /* ---------- Navegación ---------- */
 .nav-principal {
   display: flex;
@@ -1780,21 +1813,10 @@ select:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 3px solid var(--color-turquesa);
+  /* --color-foco ya resuelve el color por tema (turquesa en oscuros, navy
+     en claros) para cumplir 3:1 de WCAG 1.4.11. */
+  outline: 3px solid var(--color-foco);
   outline-offset: 2px;
-}
-
-/* En modo claro, el turquesa institucional sobre fondos claros no alcanza
-   el contraste mínimo de 3:1 que pide WCAG para indicadores de foco
-   (queda en ~2.5:1). Se usa el navy institucional, que sí lo cumple
-   (~11:1) sobre los fondos claros del sitio. Modo oscuro no se toca. */
-:root[data-theme="claro"] a:focus-visible,
-:root[data-theme="claro"] button:focus-visible,
-:root[data-theme="claro"] select:focus-visible,
-:root[data-theme="claro"] input:focus-visible,
-:root[data-theme="claro"] textarea:focus-visible,
-:root[data-theme="claro"] summary:focus-visible {
-  outline-color: var(--color-primario);
 }
 
 /* Transición propia de <summary>, para el feedback :active de más abajo.
@@ -11181,7 +11203,7 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 .bottom-sheet a:focus-visible,
 .bottom-sheet button:focus-visible,
 .bottom-sheet select:focus-visible {
-  outline: 3px solid var(--color-focus-outline);
+  outline: 3px solid var(--color-foco);
   outline-offset: 2px;
 }
 
@@ -12532,7 +12554,11 @@ button.badge-estado {
 .modal-editar-entrega__deshacer {
   background: none;
   border: none;
-  color: var(--color-estado-vencido);
+  /* 3H: --color-estado-vencido como texto daba 2.01-2.83:1 en los 11 temas
+     oscuros; --color-error-formulario da >=4.5:1 contra --color-superficie
+     en los 20 (lo valida validate_palette.js). Igual en los demás botones
+     rojos de texto de este archivo. */
+  color: var(--color-error-formulario);
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
   cursor: pointer;
@@ -13193,7 +13219,7 @@ button.badge-estado {
 .alumnos-tabla__boton-baja {
   background: none;
   border: none;
-  color: var(--color-estado-vencido);
+  color: var(--color-error-formulario);
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
   cursor: pointer;
@@ -13350,7 +13376,7 @@ button.badge-estado {
 .avisos-tabla__boton-eliminar {
   background: none;
   border: none;
-  color: var(--color-estado-vencido);
+  color: var(--color-error-formulario);
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
   cursor: pointer;
@@ -13401,7 +13427,7 @@ button.badge-estado {
 .calendario-tabla__boton-eliminar {
   background: none;
   border: none;
-  color: var(--color-estado-vencido);
+  color: var(--color-error-formulario);
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
   cursor: pointer;
@@ -13780,7 +13806,7 @@ button.badge-estado {
   flex: 0 0 auto;
   background: none;
   border: none;
-  color: var(--color-estado-vencido);
+  color: var(--color-error-formulario);
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
   cursor: pointer;
@@ -14169,7 +14195,7 @@ button.badge-estado {
 .fechas-tabla__boton-quitar {
   background: none;
   border: none;
-  color: var(--color-estado-vencido);
+  color: var(--color-error-formulario);
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
   cursor: pointer;
@@ -15224,9 +15250,10 @@ button.badge-estado {
   white-space: nowrap;
 }
 
-/* Mismos 2 tokens de estado ya usados en el semáforo/tasa de entrega de
-   este mismo módulo (--color-estado-cuenta-activa/vencido) — no un
-   tercer par de verde/rojo nuevo. --mejora/--empeora (no --sube/--baja):
+/* Tokens de estado ya usados en este mismo módulo: --color-estado-cuenta-
+   activa (mejora) y --color-error-formulario (empeora, texto rojo con
+   >=4.5:1 en los 20 temas; --color-estado-vencido solo se usa en fondos)
+   — no un tercer par de verde/rojo nuevo. --mejora/--empeora (no --sube/--baja):
    el color es un juicio de valor separado de hacia dónde apunta la
    flecha — en Pendientes por calificar bajar es la mejora, así que la
    flecha y el color pueden apuntar distinto (ver menorEsMejor en
@@ -15236,7 +15263,7 @@ button.badge-estado {
 }
 
 .kpi-tarjeta__tendencia-delta--empeora {
-  color: var(--color-estado-vencido);
+  color: var(--color-error-formulario);
 }
 
 /* Mensaje de "necesitas más historial" cuando construirTendenciaKPI no
@@ -17143,7 +17170,7 @@ body.indice-scroll-activo .fab-volver-arriba {
 }
 
 .indice-scroll__enlace:focus-visible {
-  outline: 2px solid var(--color-texto);
+  outline: 3px solid var(--color-texto);
   outline-offset: 2px;
 }
 

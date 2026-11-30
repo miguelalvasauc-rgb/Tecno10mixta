@@ -101,6 +101,42 @@ const PARES_CONTRASTE = [
     nota: "Borde de estado vence-hoy (.badge-estado[data-estado=vence-hoy]) - no texto, 3:1",
   },
   {
+    // No texto (1.4.11): anillo de foco contra las 3 superficies donde
+    // aparece (fondo de página, tarjetas/flyouts, riel/barra inferior).
+    fg: "--color-foco",
+    bg: "--color-fondo",
+    tamano: "grande",
+    nota: "Anillo de foco (:focus-visible global, riel, barra inferior) - no texto, 3:1",
+  },
+  {
+    fg: "--color-foco",
+    bg: "--color-superficie",
+    tamano: "grande",
+    nota: "Anillo de foco (:focus-visible global, riel, barra inferior) - no texto, 3:1",
+  },
+  {
+    fg: "--color-foco",
+    bg: "--color-superficie-baja",
+    tamano: "grande",
+    nota: "Anillo de foco (:focus-visible global, riel, barra inferior) - no texto, 3:1",
+  },
+  {
+    // No texto (1.4.11): summary y enlaces sobre secciones alternas
+    // (p. ej. secuencias en trimestre-N-practica). Es el par más justo
+    // en claros: menta-tecnologico ~3.13, fin-de-curso ~3.42.
+    fg: "--color-foco",
+    bg: "--color-superficie-alterna",
+    tamano: "grande",
+    nota: "Anillo de foco sobre secciones alternas (summary/enlaces en .seccion--alterna) - no texto, 3:1",
+  },
+  {
+    // Texto en negrita del banner contra su fondo (13 px bold, 4.5:1).
+    fg: "--color-texto",
+    bg: "--color-superficie-alterna",
+    tamano: "normal",
+    nota: "Texto en negrita del banner de trimestre (.banner-trimestre strong)",
+  },
+  {
     // fg literal (no una variable --color-*): #2A1D02 no está formalizado
     // como token porque es un solo uso (ver comentario junto a
     // #toast-modo-demo en css/style.css) — mismo texto oscuro que ya usa
