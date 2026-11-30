@@ -86,6 +86,21 @@ const PARES_CONTRASTE = [
     nota: "Mensaje de error de formulario (.campo-formulario__error/.cuenta-error) sobre .cuenta-tarjeta/.formulario-contacto",
   },
   {
+    // No texto (WCAG 1.4.11, 3:1): borde del badge "vencido" contra la
+    // superficie. "grande" solo reutiliza el umbral de 3:1.
+    fg: "--color-borde-vencido",
+    bg: "--color-superficie",
+    tamano: "grande",
+    nota: "Borde/punto de estado vencido (.badge-estado[data-estado=atrasada], semaforo) - no texto, 3:1",
+  },
+  {
+    // No texto (1.4.11): borde del badge "vence hoy" contra la superficie.
+    fg: "--color-borde-vence-hoy",
+    bg: "--color-superficie",
+    tamano: "grande",
+    nota: "Borde de estado vence-hoy (.badge-estado[data-estado=vence-hoy]) - no texto, 3:1",
+  },
+  {
     // fg literal (no una variable --color-*): #2A1D02 no está formalizado
     // como token porque es un solo uso (ver comentario junto a
     // #toast-modo-demo en css/style.css) — mismo texto oscuro que ya usa

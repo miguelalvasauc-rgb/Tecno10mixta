@@ -6447,9 +6447,12 @@ function recuperacion3CVisible() {
 function estadoTrabajoRecuperacion(item) {
   const iso = fechaLimiteISO("tarea", item, "3C");
   if (!iso) return null;
-  if (itemEstaVencido("tarea", item, "3C")) return { estado: "atrasada", texto: "🔒 Cerrado" };
-  if (iso === formatearClaveFecha(new Date())) return { estado: "pendiente", texto: textoEstadoEntrega("vence-hoy") };
-  return { estado: null, texto: "📂 Abierto" };
+  if (itemEstaVencido("tarea", item, "3C")) return { estado: "atrasada", icono: "🔒", palabra: "Cerrado" };
+  if (iso === formatearClaveFecha(new Date())) {
+    const { icono, palabra } = ESTADOS_ENTREGA["vence-hoy"];
+    return { estado: "pendiente", icono, palabra };
+  }
+  return { estado: null, icono: "📂", palabra: "Abierto" };
 }
 
 function crearBloqueRecuperacion(titulo) {
@@ -6505,7 +6508,10 @@ function crearTarjetaRecuperacion(item) {
     const badge = document.createElement("span");
     badge.className = "badge-estado";
     if (estado.estado) badge.dataset.estado = estado.estado;
-    badge.textContent = estado.texto;
+    const iconoEstado = document.createElement("span");
+    iconoEstado.setAttribute("aria-hidden", "true");
+    iconoEstado.textContent = estado.icono;
+    badge.append(iconoEstado, " " + estado.palabra);
     meta.appendChild(badge);
     resumen.appendChild(meta);
   }

@@ -46,6 +46,9 @@
   /* Auditoría 4 skills (2026-08-12): 4.61:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #E1292F;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #1B3A6B;
   --color-primario-suave: #163058;
   /* Antes #FFFFFF: --color-turquesa no se sobreescribe en este tema (se
@@ -216,6 +219,9 @@
   /* Auditoría 4 skills (2026-08-12): 4.61:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #E1292F;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #B23384;
   /* Antes #C4489A: --color-primario (luminancia ~0.135) y el
      --color-primario-suave original (luminancia ~0.187) quedan en lados
@@ -254,6 +260,9 @@
   /* Auditoría 4 skills (2026-08-12): 4.63:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #DB1F25;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #2F5233;
   --color-primario-suave: #3E6B45;
   --color-turquesa: #7C6BA6;
@@ -278,6 +287,9 @@
   /* Auditoría 4 skills (2026-08-12): 4.61:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #E1292F;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #0D9488;
   --color-primario-suave: #14B8A6;
   --color-turquesa: #0EA5E9;
@@ -312,6 +324,9 @@
   /* Auditoría 4 skills (2026-08-12): 4.67:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #C01B21;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #1A3C40;
   --color-primario-suave: #2A525A;
   --color-turquesa: #4A7C82;
@@ -422,6 +437,9 @@
   /* Auditoría 4 skills (2026-08-12): 4.61:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #E1292F;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #1D63D8;
   /* Antes #2E7BEF: --color-primario (luminancia ~0.141) y el suave
      original (~0.210) quedan en lados opuestos del punto de cruce WCAG
@@ -473,6 +491,9 @@
   /* Auditoría 4 skills (2026-08-12): 4.61:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #E1292F;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #006341;
   --color-primario-suave: #0B7A4A;
   --color-turquesa: #D4AF37;
@@ -517,6 +538,9 @@
   --color-texto: #4A1524;
   --color-texto-suave: #7A4152;
   --color-error-formulario: #C41C22;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #BB265A;
   /* Mismo H/L que --color-primario (339°, L=44%), saturación reducida
      (66%→50%) para el efecto de "shimmer" del degradado del hero
@@ -600,6 +624,9 @@
   --color-texto: #12374A;
   --color-texto-suave: #3E6478;
   --color-error-formulario: #C41C22;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #0284C7;
   --color-primario-suave: #0B94DA;
   --color-turquesa: #FFE53C;
@@ -836,6 +863,18 @@
      Igual que vencido, solo se usa como borde o punto (nunca como fondo
      de texto ni como color de letra). */
   --color-estado-vence-hoy: var(--color-estado-progreso);
+  /* Bordes de estado del badge (Etapa 3B). El rojo fijo #BA1A1A y el
+     naranja no llegan a 3:1 (1.4.11, no texto) contra la superficie de
+     varios temas, asi que el borde usa tokens que si varian por tema:
+     - vencido: --color-error-formulario (ya ajustado por tema).
+     - vence-hoy: naranja + trazo solido en temas oscuros; en los claros
+       (fondo de luminancia alta) cada bloque de tema lo sobreescribe con
+       --color-texto + trazo discontinuo, para no depender solo del color.
+     Se resuelven en el mismo elemento (html), asi que toman el valor del
+     tema activo. */
+  --color-borde-vencido: var(--color-error-formulario);
+  --color-borde-vence-hoy: var(--color-estado-vence-hoy);
+  --estilo-borde-vence-hoy: solid;
 
   /* Quinto estado, exclusivo del panel docente (tabla de Calificación y
      progreso): alumno sin cuenta reclamada todavía. Gris neutro a
@@ -4784,21 +4823,25 @@ summary {
 
 /* Rediseño Etapa 1: el rojo de vencido (#BA1A1A) ya no es relleno con
    letra clara — solo borde y punto. La letra va en --color-texto sobre
-   --color-superficie (par validado en todos los temas); el rojo queda
-   fijo entre temas. */
+   --color-superficie (par validado en todos los temas). El borde ya no
+   usa el rojo fijo: toma --color-borde-vencido, que varía por tema para
+   llegar a 3:1. Se dibuja con outline (no ocupa espacio) y offset -2px,
+   así queda dentro del badge igual que el inset anterior. */
 .badge-estado[data-estado="atrasada"],
 .badge-estado[data-estado="vence-hoy"] {
   background-color: var(--color-superficie);
   color: var(--color-texto);
-  box-shadow: inset 0 0 0 2px var(--color-estado-vencido);
+  outline: 2px solid var(--color-borde-vencido);
+  outline-offset: -2px;
   position: relative;
 }
 
-/* "Vence hoy": mismo patrón con el naranja de progreso (alias
-   --color-estado-vence-hoy). Listo para cuando el JS emita este
-   estado; hoy ninguna vista lo usa todavía. */
+/* "Vence hoy": Inicio lo emite (estadoEntregaInicio en main.js). Borde con
+   --color-borde-vence-hoy y trazo --estilo-borde-vence-hoy (solido en
+   oscuros, discontinuo en claros). El punto sigue en naranja decorativo. */
 .badge-estado[data-estado="vence-hoy"] {
-  box-shadow: inset 0 0 0 2px var(--color-estado-vence-hoy);
+  outline: 2px var(--estilo-borde-vence-hoy) var(--color-borde-vence-hoy);
+  outline-offset: -2px;
 }
 
 .badge-estado[data-estado="vence-hoy"]::before {
@@ -4830,7 +4873,7 @@ summary {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: var(--color-estado-vencido);
+  background-color: var(--color-borde-vencido);
   box-shadow: 0 0 0 2px var(--color-superficie);
 }
 
@@ -5520,11 +5563,11 @@ summary {
 }
 
 .semaforo-progreso[data-estado="rojo"] {
-  border-left-color: var(--color-estado-vencido);
+  border-left-color: var(--color-borde-vencido);
 }
 
 .semaforo-progreso[data-estado="rojo"] .semaforo-progreso__punto {
-  background-color: var(--color-estado-vencido);
+  background-color: var(--color-borde-vencido);
 }
 
 .semaforo-progreso__proxima {
@@ -12344,6 +12387,19 @@ button.badge-estado {
   outline-offset: 2px;
 }
 
+/* En hover/foco el outline turquesa (anillo de foco) reemplaza al outline
+   del borde de estado; se conserva el borde de estado como inset para no
+   perderlo mientras el badge editable esta enfocado. */
+.badge-estado--editable[data-estado="atrasada"]:hover,
+.badge-estado--editable[data-estado="atrasada"]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-borde-vencido);
+}
+
+.badge-estado--editable[data-estado="vence-hoy"]:hover,
+.badge-estado--editable[data-estado="vence-hoy"]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-borde-vence-hoy);
+}
+
 /* Envoltura del badge dentro de un <li> del historial (a diferencia de la
    tabla matriz, donde el badge vive directo en el <td>): necesita su
    propio "position: relative" para que el ícono superpuesto de "marcado
@@ -14378,7 +14434,7 @@ button.badge-estado {
   margin: 1rem 0;
   padding: 1rem 1.25rem;
   border: 1px solid var(--color-borde);
-  border-left: 4px solid var(--color-estado-vencido);
+  border-left: 4px solid var(--color-borde-vencido);
   border-radius: var(--radio-md);
   background-color: var(--color-superficie);
   box-shadow: var(--sombra);
@@ -15454,7 +15510,7 @@ button.badge-estado {
 }
 
 .dashboard-riesgo-lista__item--zona-roja {
-  border-color: var(--color-estado-vencido);
+  border-color: var(--color-borde-vencido);
 }
 
 /* Fila "en seguimiento" de la tabla Alumnos con más faltas/retardos
