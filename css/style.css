@@ -5111,12 +5111,12 @@ summary {
   color: var(--color-texto-suave);
 }
 
-/* crearBadgeEstadoCompacto() (js/main.js) ya pone .badge-estado--compacto
-   a tamaño fijo (1.7rem); solo falta que no se aplaste en la fila
-   horizontal si el título es largo, mismo criterio que ya usa
-   .proximas-fechas-trimestre__icono arriba. */
-.proximas-fechas-trimestre__item .badge-estado--compacto {
+/* crearBadgeEstadoCompacto() (js/main.js) pone la palabra de estado visible
+   en .proximas-fechas-trimestre__estado; que no se aplaste ni se parta en la
+   fila horizontal (si no cabe, la fila ya tiene flex-wrap y baja sola). */
+.proximas-fechas-trimestre__item .proximas-fechas-trimestre__estado {
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* Fade en los bordes del scroll de arriba: vive en el contenedor

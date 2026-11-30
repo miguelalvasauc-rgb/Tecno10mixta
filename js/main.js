@@ -4505,14 +4505,22 @@ function diaSemanaCorto(iso) {
   return { dia: DIAS_SEMANA_ES[f.getDay()].slice(0, 3), numero: String(f.getDate()) };
 }
 
-// Estados de entrega de la portada: ícono (decorativo) + palabra, para no
-// depender solo del color. Claves = valores de .badge-estado[data-estado].
-const ESTADOS_ENTREGA_INICIO = {
+// Diccionario compartido de estados de entrega de todo el sitio (Inicio,
+// checklists de progreso, Próximas fechas, panel de progreso, impresión):
+// ícono (decorativo, opcional) + palabra, para no depender solo del color.
+// Claves = valores de .badge-estado[data-estado].
+const ESTADOS_ENTREGA = {
   completada: { icono: "✅", palabra: "Entregado" },
-  pendiente: { icono: "📝", palabra: "Por hacer" },
+  pendiente: { icono: "", palabra: "Por hacer" },
   "vence-hoy": { icono: "⏰", palabra: "Vence hoy" },
   atrasada: { icono: "⚠️", palabra: "Vencido" },
 };
+
+// Texto plano de un estado: "icono palabra", o solo la palabra si no hay ícono.
+function textoEstadoEntrega(estado) {
+  const { icono, palabra } = ESTADOS_ENTREGA[estado];
+  return icono ? icono + " " + palabra : palabra;
+}
 
 // Estado de un ítem para la tarjeta/lista de la portada.
 function estadoEntregaInicio(tipo, item, trimestre, grupo) {
@@ -5829,24 +5837,24 @@ async function renderizarRubricas() {
   });
 }
 
-// Estado de progreso personal (Entregado/Pendiente/Vencido/sin sesión) de
+// Estado de progreso personal (Entregado/Por hacer/Vencido/sin sesión) de
 // una tarea, actividad o proyecto — extraído de crearChecklistProgreso()
 // para que #proximas-fechas-trimestre pueda pintar su propio badge
-// compacto (solo emoji + tooltip) sin duplicar esta lógica. Devuelve null
+// sin duplicar esta lógica. Devuelve null
 // cuando no hay sesión activa (mismo caso que el aviso "Inicia sesión..."
-// de abajo); si no, { estado, texto } con el mismo texto exacto que ya
-// mostraba el badge completo.
+// de abajo); si no, { estado, texto } con el texto del diccionario
+// compartido ESTADOS_ENTREGA (vía textoEstadoEntrega).
 function calcularEstadoProgresoItem(tipo, item) {
   const perfil = obtenerPerfilActivo();
   if (!perfil) return null;
 
   if (itemEstaCompletado(tipo, item.id)) {
-    return { estado: "completada", texto: "🟢 Entregado" };
+    return { estado: "completada", texto: textoEstadoEntrega("completada") };
   }
   if (itemEstaVencido(tipo, item, perfil.grupo)) {
-    return { estado: "atrasada", texto: "🔒 Vencido sin entregar" };
+    return { estado: "atrasada", texto: textoEstadoEntrega("atrasada") };
   }
-  return { estado: "pendiente", texto: "🟡 Pendiente" };
+  return { estado: "pendiente", texto: textoEstadoEntrega("pendiente") };
 }
 
 // Indicador de solo lectura del progreso personal de una tarjeta de tarea,
@@ -5869,11 +5877,7 @@ function crearChecklistProgreso(tipo, item, tarjeta) {
 
   tarjeta.classList.toggle("tarjeta--completada", resultado.estado === "completada");
 
-  const badge = document.createElement("span");
-  badge.className = "badge-estado";
-  badge.dataset.estado = resultado.estado;
-  badge.textContent = resultado.texto;
-  indicador.appendChild(badge);
+  indicador.appendChild(construirBadgeEstadoEntrega(resultado.estado));
 
   return indicador;
 }
@@ -6444,7 +6448,7 @@ function estadoTrabajoRecuperacion(item) {
   const iso = fechaLimiteISO("tarea", item, "3C");
   if (!iso) return null;
   if (itemEstaVencido("tarea", item, "3C")) return { estado: "atrasada", texto: "🔒 Cerrado" };
-  if (iso === formatearClaveFecha(new Date())) return { estado: "pendiente", texto: "⏰ Vence hoy" };
+  if (iso === formatearClaveFecha(new Date())) return { estado: "pendiente", texto: textoEstadoEntrega("vence-hoy") };
   return { estado: null, texto: "📂 Abierto" };
 }
 
@@ -6975,57 +6979,38 @@ async function renderizarProyectos() {
 // consistencia intencional, no un set de íconos aparte para esta lista.
 const ICONO_PROXIMAS_FECHAS_POR_TIPO = { tarea: "📝", actividad: "🎯", proyecto: "🚀" };
 
-// Badge de estado COMPACTO (solo emoji, ver .badge-estado--compacto ya
-// usado en el panel de calificaciones) para una fila de
-// #proximas-fechas-trimestre: a diferencia de las tarjetas de Tareas/
-// Actividades/Proyectos, aquí no hay espacio para el texto completo del
-// badge sin volver la fila demasiado alta con 21+ items reales. Reutiliza
-// calcularEstadoProgresoItem() (misma lógica exacta que
-// crearChecklistProgreso()) y expone el texto completo vía tooltip +
-// aria-describedby, nunca solo visualmente: mismo criterio que ya usan
-// los íconos ⓘ de criterio-tarjeta__info (activarTooltipsInfo(), más
-// abajo). "sin-cuenta" reutiliza el mismo data-estado/color que ya usa
-// tabla-calificacion para alumnos sin cuenta — mismo eje semántico
-// (progreso no disponible), no un token nuevo.
+// Badge de estado de una fila de #proximas-fechas-trimestre: las 4 palabras
+// del diccionario compartido ESTADOS_ENTREGA siempre visibles (sin tooltip ni
+// texto sr-only duplicado: el lector de pantalla lee el texto visible una
+// sola vez). Reutiliza calcularEstadoProgresoItem() (misma lógica exacta que
+// crearChecklistProgreso()) y construirBadgeEstadoEntrega(). "sin-cuenta"
+// reutiliza el mismo data-estado/color que ya usa tabla-calificacion para
+// alumnos sin cuenta — mismo eje semántico (progreso no disponible), no un
+// token nuevo. Devuelve un array para expandirlo con ... en la llamada.
 function crearBadgeEstadoCompacto(tipo, item, idBase, li) {
   const resultado = calcularEstadoProgresoItem(tipo, item);
   li.classList.toggle("tarjeta--completada", resultado?.estado === "completada");
 
-  const estado = resultado ? resultado.estado : "sin-cuenta";
-  const texto = resultado ? resultado.texto.slice(resultado.texto.indexOf(" ") + 1) : "Inicia sesión para ver tu progreso";
-  const emoji = resultado ? resultado.texto.slice(0, resultado.texto.indexOf(" ")) : "🔑";
-  const idTexto = "proximas-fechas-estado-" + idBase;
-
-  const disparador = document.createElement("span");
-  disparador.className = "badge-estado badge-estado--compacto tooltip-disparador";
-  disparador.dataset.estado = estado;
-  disparador.tabIndex = 0;
-  disparador.title = texto;
-  disparador.setAttribute("aria-describedby", idTexto);
-
-  const iconoVisible = document.createElement("span");
-  iconoVisible.setAttribute("aria-hidden", "true");
-  iconoVisible.textContent = emoji;
-
-  const tooltip = document.createElement("span");
-  tooltip.className = "tooltip-flotante";
-  tooltip.setAttribute("aria-hidden", "true");
-  tooltip.textContent = texto;
-
-  disparador.append(iconoVisible, tooltip);
-
-  const textoSR = document.createElement("span");
-  textoSR.id = idTexto;
-  textoSR.className = "sr-only";
-  textoSR.textContent = texto;
-
-  return [disparador, textoSR];
+  let badge;
+  if (resultado) {
+    badge = construirBadgeEstadoEntrega(resultado.estado);
+  } else {
+    badge = document.createElement("span");
+    badge.className = "badge-estado";
+    badge.dataset.estado = "sin-cuenta";
+    const iconoEl = document.createElement("span");
+    iconoEl.setAttribute("aria-hidden", "true");
+    iconoEl.textContent = "🔑";
+    badge.append(iconoEl, " Inicia sesión para ver tu progreso");
+  }
+  badge.classList.add("proximas-fechas-trimestre__estado");
+  return [badge];
 }
 
 // "Próximas fechas" del trimestre (#proximas-fechas-trimestre en
 // trimestre-1/2/3.html): lista cronológica con línea de tiempo
 // (.linea-tiempo, ver css/style.css — misma clase que ya usa el feed de
-// Actividad reciente del Dashboard). El badge de estado es compacto
+// Actividad reciente del Dashboard). El badge de estado
 // (crearBadgeEstadoCompacto arriba) — NO reutiliza crearChecklistProgreso()
 // directamente, esa función sigue intacta para Tareas/Actividades/
 // Proyectos, que sí tienen espacio para el texto completo.
@@ -7864,7 +7849,8 @@ function renderizarMiSemana(perfil, conFecha, grupo) {
   conFecha.forEach(({ iso }) => conteo.set(iso, (conteo.get(iso) || 0) + 1));
   const hoyISO = hoyLocalISO();
   const semana = semanaActualISO();
-  const icono = ESTADOS_ENTREGA_INICIO.pendiente.icono;
+  // Marcador propio de la tira (no es el estado "Por hacer", que ya no tiene ícono).
+  const icono = "📝";
 
   const titulo = document.createElement("h2");
   titulo.id = "mi-semana-titulo";
@@ -8309,7 +8295,7 @@ function grupoEntregasInicio(perfil) {
 // ya ordenado ascendente por obtenerPendientesOrdenados()) como única
 // tarjeta destacada de la portada. Sin pendientes muestra "Estás al día"
 // sin badge, fecha, aviso ni botón Entregar. El estado combina ícono +
-// palabra (ESTADOS_ENTREGA_INICIO) para no depender solo del color.
+// palabra (ESTADOS_ENTREGA) para no depender solo del color.
 function construirTarjetaAhora(conFecha, trimestre, grupo) {
   const tarjeta = document.createElement("article");
   tarjeta.className = "tarjeta-ahora";
@@ -8361,7 +8347,7 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
 
   const estadoEl = document.createElement("span");
   estadoEl.className = "tarjeta-ahora__estado";
-  estadoEl.appendChild(construirBadgeEntregaInicio(estadoEntregaInicio(tipo, item, trimestre, grupo)));
+  estadoEl.appendChild(construirBadgeEstadoEntrega(estadoEntregaInicio(tipo, item, trimestre, grupo)));
   encabezado.appendChild(estadoEl);
 
   titulo.textContent = item.titulo;
@@ -8395,11 +8381,15 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
 
 // Badge de estado (ícono aria-hidden + palabra) reutilizando
 // .badge-estado[data-estado]. Usado por la tarjeta y por las filas Después.
-function construirBadgeEntregaInicio(estado) {
-  const { icono, palabra } = ESTADOS_ENTREGA_INICIO[estado];
+function construirBadgeEstadoEntrega(estado) {
+  const { icono, palabra } = ESTADOS_ENTREGA[estado];
   const badge = document.createElement("span");
   badge.className = "badge-estado";
   badge.dataset.estado = estado;
+  if (!icono) {
+    badge.append(palabra);
+    return badge;
+  }
   const iconoEl = document.createElement("span");
   iconoEl.setAttribute("aria-hidden", "true");
   iconoEl.textContent = icono;
@@ -8456,7 +8446,7 @@ function construirListaDespues(conFecha, trimestre, grupo) {
     if (estado === "atrasada" || estado === "vence-hoy") {
       const estadoEl = document.createElement("span");
       estadoEl.className = "fila-despues__estado";
-      estadoEl.appendChild(construirBadgeEntregaInicio(estado));
+      estadoEl.appendChild(construirBadgeEstadoEntrega(estado));
       fila.appendChild(estadoEl);
     }
 
@@ -8702,11 +8692,7 @@ async function renderizarProgresoDetallado() {
         tituloItem.textContent = item.titulo;
         fila.appendChild(tituloItem);
 
-        const badge = document.createElement("span");
-        badge.className = "badge-estado";
-        badge.dataset.estado = completado ? "completada" : "pendiente";
-        badge.textContent = completado ? "✅ Completada" : "⏳ Pendiente";
-        fila.appendChild(badge);
+        fila.appendChild(construirBadgeEstadoEntrega(completado ? "completada" : "pendiente"));
 
         if (!completado) {
           const enlace = document.createElement("a");
@@ -8741,13 +8727,14 @@ async function renderizarProgresoDetallado() {
 }
 
 // Texto de estado para la vista de impresión: mismo criterio de 3 estados
-// que crearChecklistProgreso() (🟢 Entregado / 🟡 Pendiente / 🔒 Vencido),
-// pero como texto plano sin badge de color — una impresora en blanco y
-// negro no distingue el color de fondo del badge.
+// que crearChecklistProgreso() (✅ Entregado / Por hacer / ⚠️ Vencido, del
+// diccionario ESTADOS_ENTREGA vía textoEstadoEntrega), pero como texto plano
+// sin badge de color — una impresora en blanco y negro no distingue el color
+// de fondo del badge.
 function textoEstadoImpresion(tipo, item, trimestre, perfil) {
-  if (itemEstaCompletado(tipo, item.id, trimestre)) return "🟢 Entregado";
-  if (itemEstaVencido(tipo, item, perfil.grupo)) return "🔒 Vencido";
-  return "🟡 Pendiente";
+  if (itemEstaCompletado(tipo, item.id, trimestre)) return textoEstadoEntrega("completada");
+  if (itemEstaVencido(tipo, item, perfil.grupo)) return textoEstadoEntrega("atrasada");
+  return textoEstadoEntrega("pendiente");
 }
 
 // Vista de impresión del progreso personal (botón "🖨️ Imprimir mi
