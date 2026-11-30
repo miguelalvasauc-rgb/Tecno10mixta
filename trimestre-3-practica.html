@@ -269,6 +269,12 @@
   </div>
 
   <main id="main-content">
+    <!-- Aviso de error de carga del progreso (con Reintentar): lo llena y lo
+         muestra pintarEstadoCargaProgreso() en js/main.js; fuera de las
+         regiones aria-live de abajo para que su role="alert" sea el único
+         anuncio. -->
+    <div id="aviso-progreso-trabajos" class="aviso-progreso-trabajos" hidden></div>
+
     <!-- ===================== PRÓXIMAS FECHAS ===================== -->
     <section id="proximas-fechas-trimestre" class="seccion" data-indice="Fechas">
       <div class="seccion__encabezado">

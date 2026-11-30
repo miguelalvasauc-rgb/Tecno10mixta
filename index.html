@@ -347,6 +347,9 @@
       <div class="seccion__encabezado">
         <h2 id="titulo-progreso-trimestre">Tu progreso del trimestre</h2>
       </div>
+      <!-- Línea "Progreso no disponible" cuando falla la carga (grupo 3D):
+           la llena pintarEstadoCargaProgreso() en js/main.js. -->
+      <div id="progreso-trimestre-estado"></div>
       <div class="tarjeta-progreso-trimestre">
         <p id="progreso-trimestre-texto" class="resumen-progreso__texto"></p>
         <div id="progreso-trimestre-barra" class="barra-progreso" role="progressbar" aria-valuemin="0" aria-labelledby="titulo-progreso-trimestre">

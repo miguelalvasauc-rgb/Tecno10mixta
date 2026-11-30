@@ -11280,13 +11280,15 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
      hasta ~1363px: ahí su contenido queda alineado con el de las
      secciones normales (antes invadía ese padding). */
   body:has(.riel) .seccion:not(.seccion--alterna),
-  body:has(.riel) .seccion--alterna > * {
+  body:has(.riel) .seccion--alterna > *,
+  body:has(.riel) .aviso-progreso-trabajos {
     margin-left: max(0px, calc(50% - 590px - 30px));
     margin-right: auto;
   }
 
   body:has(.barra-lateral) .seccion:not(.seccion--alterna),
-  body:has(.barra-lateral) .seccion--alterna > * {
+  body:has(.barra-lateral) .seccion--alterna > *,
+  body:has(.barra-lateral) .aviso-progreso-trabajos {
     margin-left: max(0px, calc(50% - 590px - 128px));
     margin-right: auto;
   }
@@ -11636,6 +11638,207 @@ a.boton-secundario {
   .overlay-carga-trimestre__anillo,
   .toast__spinner {
     animation-duration: 1.6s;
+  }
+}
+
+/* ---------- Estado de carga del progreso (.estado-carga, Etapa 3 grupo 3D) ----------
+   Componente único creado por crearEstadoCarga() en main.js, en tres
+   variantes: cargando (anillo), error (aviso con Reintentar) y discreto
+   (una línea "Progreso no disponible"). Solo tokens existentes: fondo
+   --color-superficie, texto --color-texto y, en error, borde/icono con
+   --color-error-formulario (ya validado contra --color-superficie en
+   scripts/validate_palette.js). El anillo reutiliza @keyframes y colores de
+   .overlay-carga-trimestre__anillo. min-height comparable a un resumen de
+   progreso para que el cambio de estado no mueva el resto de la página. */
+.estado-carga {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+  box-sizing: border-box;
+  min-height: 4rem;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+}
+
+.estado-carga[data-estado="error"] {
+  border: 2px solid var(--color-error-formulario);
+}
+
+.estado-carga__icono {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.estado-carga[data-estado="error"] .estado-carga__icono {
+  color: var(--color-error-formulario);
+}
+
+/* Con movimiento permitido el ⏳ se oculta (font-size 0) y el span se
+   dibuja como anillo giratorio. */
+.estado-carga[data-estado="cargando"] .estado-carga__icono {
+  grid-row: 1;
+  align-self: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0;
+  border: 3px solid var(--color-primario-suave);
+  border-top-color: var(--color-turquesa);
+  border-radius: 50%;
+  animation: overlay-carga-trimestre-girar 0.8s linear infinite;
+}
+
+/* Sin movimiento: nada gira; se ve el ⏳ estático. */
+@media (prefers-reduced-motion: reduce) {
+  .estado-carga[data-estado="cargando"] .estado-carga__icono {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.5rem;
+    border: 0;
+    border-radius: 0;
+    animation: none;
+  }
+}
+
+.estado-carga__texto,
+.estado-carga__ayuda {
+  grid-column: 2;
+  margin: 0;
+  color: var(--color-texto);
+}
+
+.estado-carga__texto {
+  font-size: var(--tamano-fuente-cuerpo);
+  font-weight: 700;
+}
+
+.estado-carga__ayuda {
+  font-size: var(--tamano-fuente-secundario);
+}
+
+/* .boton-secundario ya da min-height 44px. */
+.estado-carga__reintentar {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 0.35rem;
+}
+
+/* Variante para secciones que acompañan a un aviso completo: solo texto. */
+.estado-carga--discreto {
+  display: block;
+  min-height: 0;
+  margin: 0 0 0.35rem;
+  padding: 0.25rem 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+}
+
+/* Aviso de Trabajos (#aviso-progreso-trabajos): mismo ancho y márgenes
+   laterales que .seccion. */
+.aviso-progreso-trabajos {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 0;
+}
+
+/* Con <html data-estado-progreso> (cargando o error) lo que depende del
+   progreso del alumno se oculta con su espacio reservado (visibility, no
+   display), para que no aparezcan "Vencido"/"Por hacer" ni "0 de N" falsos
+   ni salte el layout. Las tarjetas y las fechas, que son datos locales, se
+   pintan normal. */
+html[data-estado-progreso] .indicador-progreso,
+html[data-estado-progreso] .proximas-fechas-trimestre__estado,
+html[data-estado-progreso] [data-rol="conteo-grupo"],
+html[data-estado-progreso] [data-rol="conteo-grupo"] + .barra-progreso {
+  visibility: hidden;
+}
+
+/* Portada: la tarjeta y el detalle de "Tu progreso del trimestre" guardan
+   cifras de un render anterior; mientras no hay datos confiables se
+   reemplazan por #progreso-trimestre-estado. */
+html[data-estado-progreso] #progreso-trimestre .tarjeta-progreso-trimestre,
+html[data-estado-progreso] #progreso-trimestre .progreso-detalle {
+  display: none;
+}
+
+/* Variante compacta dentro de .resumen-progreso: sin caja y sin altura
+   propia, mismo tamaño de texto que .resumen-progreso__texto. Se apila
+   (misma celda de grid) sobre .resumen-progreso__reserva, el bloque normal
+   "X de N" + barra, invisible pero presente: así el resumen conserva su
+   altura real en cualquier tamaño de texto y no salta al pasar a "listo". */
+.resumen-progreso__apilado {
+  display: grid;
+}
+
+.resumen-progreso__apilado > * {
+  grid-area: 1 / 1;
+}
+
+/* Estado normal (no compacto) apilado sobre una reserva más alta, p. ej.
+   "cargando" sobre el aviso de error en #aviso-progreso-trabajos: alineado
+   arriba para que la reserva marque la altura. */
+.resumen-progreso__apilado > .estado-carga {
+  align-self: start;
+}
+
+.resumen-progreso__reserva {
+  visibility: hidden;
+}
+
+.estado-carga--compacto {
+  align-self: start;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.4rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.estado-carga--compacto .estado-carga__texto {
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+}
+
+.estado-carga--compacto[data-estado="cargando"] .estado-carga__icono {
+  align-self: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-width: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estado-carga--compacto[data-estado="cargando"] .estado-carga__icono {
+    width: 1.1rem;
+    height: 1.1rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* Reintentar no tiene sentido en papel. */
+@media print {
+  .estado-carga__reintentar {
+    display: none !important;
   }
 }
 

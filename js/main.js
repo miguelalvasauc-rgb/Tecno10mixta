@@ -4403,6 +4403,407 @@ let perfilActivoCache = null;
 // itemEstaCompletado() la lee de forma síncrona igual que obtenerPerfilActivo().
 let progresoCache = [];
 
+/* ---------- Estado de carga del progreso (Etapa 3, grupo 3D) ----------
+   Hasta ahora una consulta lenta o fallida a perfiles/progreso dejaba las
+   caches vacías y los renders pintaban "0 de N", "Por hacer" o "Vencido"
+   falsos, o la invitación "Identifícate" a un alumno que sí tiene sesión.
+   estadoCargaProgreso lo distingue:
+     null       sin sesión (visitante): no se pinta ningún estado.
+     "cargando" hay sesión y las consultas siguen en vuelo.
+     "listo"    las dos consultas respondieron sin error (un alumno nuevo
+                con progreso [] es válido y se pinta normal).
+     "error"    una consulta devolvió error, lanzó una excepción o pasó
+                LIMITE_CARGA_PROGRESO_MS sin responder.
+   Un error NUNCA se infiere de una lista vacía. */
+let estadoCargaProgreso = null;
+// Cada sincronizarPerfilActivo() toma un número: una respuesta que llega
+// después del timeout solo se aplica si sigue siendo la sincronización más
+// reciente (no pisa a una más nueva).
+let generacionCargaProgreso = 0;
+let sincronizacionProgresoEnCurso = null;
+const LIMITE_CARGA_PROGRESO_MS = 10000;
+const TEXTO_CARGANDO_PROGRESO = "Cargando tu progreso…";
+const TEXTO_ERROR_PROGRESO = "No se pudo cargar tu progreso";
+const TEXTO_AYUDA_ERROR_PROGRESO = "Revisa tu conexión e inténtalo de nuevo.";
+const TEXTO_PROGRESO_NO_DISPONIBLE = "Progreso no disponible";
+
+// Fija el estado y lo refleja en <html data-estado-progreso>: el CSS usa ese
+// atributo para ocultar (con su espacio reservado) las insignias, los
+// conteos "X de N" y las tarjetas de progreso mientras no sean confiables,
+// sin recorrer el DOM ni esperar a un nuevo render. Solo "cargando" y
+// "error" dejan atributo.
+function fijarEstadoCargaProgreso(valor) {
+  estadoCargaProgreso = valor;
+  const raiz = document.documentElement;
+  if (valor === "cargando" || valor === "error") raiz.dataset.estadoProgreso = valor;
+  else delete raiz.dataset.estadoProgreso;
+  // Antes de que cualquier render cambie el contenido de las regiones.
+  ajustarAriaLiveProgreso(valor);
+}
+
+// En Trabajos hay 3 resúmenes aria-live="polite" (más Próximas fechas) y
+// anunciarían "Cargando tu progreso…" o "Progreso no disponible" 3 veces.
+// Se reparte quién anuncia: con "cargando" solo el primer resumen del
+// documento conserva su aria-live; con "error" ninguno (el único anuncio es
+// el role="alert" de #aviso-progreso-trabajos) y tampoco Próximas fechas; con
+// "listo"/null todos recuperan su valor original (guardado en
+// data-aria-live-original) para que "X de N" se anuncie como siempre. Solo
+// cambia atributos de accesibilidad, nunca el layout.
+function ajustarAriaLiveProgreso(valor) {
+  const resumenes = ["tareas", "actividades", "proyectos"]
+    .map((sufijo) => document.getElementById("resumen-progreso-" + sufijo))
+    .filter(Boolean);
+  const proximas = document.getElementById("contenedor-proximas-fechas-trimestre");
+
+  const silenciar = (el) => {
+    if (!el) return;
+    if (!el.hasAttribute("data-aria-live-original")) {
+      el.setAttribute("data-aria-live-original", el.getAttribute("aria-live") || "");
+    }
+    el.removeAttribute("aria-live");
+  };
+  const restaurar = (el) => {
+    if (!el || !el.hasAttribute("data-aria-live-original")) return;
+    const original = el.getAttribute("data-aria-live-original");
+    if (original) el.setAttribute("aria-live", original);
+    el.removeAttribute("data-aria-live-original");
+  };
+
+  // Reintento desde el aviso de Trabajos: el aviso muestra su propio
+  // "cargando" (role="status"), que es el único anuncio. contenedorFocoReintento
+  // ya está fijado: el click lo guarda antes de llamar a reintentarCargaProgreso().
+  const retornoEnAviso = Boolean(contenedorFocoReintento && contenedorFocoReintento.id === "aviso-progreso-trabajos");
+  if (valor === "cargando" && retornoEnAviso) {
+    resumenes.forEach(silenciar);
+    restaurar(proximas);
+  } else if (valor === "cargando") {
+    resumenes.forEach((el, i) => (i === 0 ? restaurar(el) : silenciar(el)));
+    restaurar(proximas);
+  } else if (valor === "error") {
+    resumenes.forEach(silenciar);
+    silenciar(proximas);
+  } else {
+    resumenes.forEach(restaurar);
+    restaurar(proximas);
+  }
+}
+
+// Contenedor donde vivía el botón Reintentar pulsado. Sirve para devolver el
+// foco (que se pierde al reemplazar el botón) al nodo de error nuevo, o al
+// título del bloque cuando todo termina bien. Se limpia al terminar la
+// recarga; la llegada tardía tras un timeout nunca mueve el foco.
+let contenedorFocoReintento = null;
+
+// ¿El foco está libre (body/nada) o dentro de "contenedor"? Así no se roba
+// el foco si la persona ya se movió a otra parte.
+function focoLibreEn(contenedor) {
+  const activo = document.activeElement;
+  return !activo || activo === document.body || Boolean(contenedor && contenedor.contains(activo));
+}
+
+// Enfoca un nodo no enfocable por defecto (nodo de estado, título): le pone
+// tabindex="-1" solo mientras lo tiene, sin scroll, y lo retira al perder el
+// foco. Si ya tenía tabindex no lo toca. Sin estilos de foco nuevos: se usa el
+// outline global (--color-foco).
+function enfocarTemporalmente(nodo) {
+  if (!nodo) return;
+  if (!nodo.hasAttribute("tabindex")) {
+    nodo.setAttribute("tabindex", "-1");
+    nodo.addEventListener("blur", () => nodo.removeAttribute("tabindex"), { once: true });
+  }
+  nodo.focus({ preventScroll: true });
+}
+
+function progresoNoDisponible() {
+  return estadoCargaProgreso === "cargando" || estadoCargaProgreso === "error";
+}
+
+// Decide si las dos respuestas de sincronizarPerfilActivo() son un error.
+// perfiles usa .single(): sin fila para ese alumno PostgREST responde con
+// code "PGRST116" ("0 rows"). Eso NO es un fallo de carga: es el caso
+// "sesión sin perfil", que hoy lleva a "sin-identificar" y debe seguir así.
+// Cualquier otro error de perfiles, o cualquier error de progreso, sí lo es.
+function evaluarRespuestaCargaProgreso(resPerfil, resProgreso) {
+  const errorPerfil = resPerfil && resPerfil.error && resPerfil.error.code !== "PGRST116";
+  const errorProgreso = resProgreso && resProgreso.error;
+  return errorPerfil || errorProgreso ? "error" : "listo";
+}
+
+// Componente único .estado-carga. Siempre devuelve un nodo NUEVO (al cambiar
+// de estado no se muta el role de uno existente) y el listener de Reintentar
+// vive y muere con ese nodo. Todo el texto va por textContent.
+//   tipo "cargando": role="status", anillo + "Cargando tu progreso…".
+//   tipo "error":    role="alert", aviso completo con botón Reintentar.
+//   tipo "discreto": línea "Progreso no disponible", sin role ni botón, para
+//                    secciones que acompañan a un aviso completo.
+function crearEstadoCarga(tipo, { onReintentar = null } = {}) {
+  if (tipo === "discreto") {
+    const linea = document.createElement("p");
+    linea.className = "estado-carga estado-carga--discreto";
+    linea.dataset.estado = "discreto";
+    linea.textContent = TEXTO_PROGRESO_NO_DISPONIBLE;
+    return linea;
+  }
+
+  const esError = tipo === "error";
+  const nodo = document.createElement("div");
+  nodo.className = "estado-carga";
+  nodo.dataset.estado = esError ? "error" : "cargando";
+  nodo.setAttribute("role", esError ? "alert" : "status");
+
+  // Con movimiento permitido el CSS lo oculta y dibuja el anillo; con
+  // prefers-reduced-motion: reduce se queda el ⏳ estático.
+  const icono = document.createElement("span");
+  icono.className = "estado-carga__icono";
+  icono.setAttribute("aria-hidden", "true");
+  icono.textContent = esError ? "⚠️" : "⏳";
+
+  const texto = document.createElement("p");
+  texto.className = "estado-carga__texto";
+  texto.textContent = esError ? TEXTO_ERROR_PROGRESO : TEXTO_CARGANDO_PROGRESO;
+  nodo.append(icono, texto);
+
+  if (esError) {
+    const ayuda = document.createElement("p");
+    ayuda.className = "estado-carga__ayuda";
+    ayuda.textContent = TEXTO_AYUDA_ERROR_PROGRESO;
+
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "boton-secundario estado-carga__reintentar";
+    boton.textContent = "Reintentar";
+    boton.addEventListener("click", () => {
+      // Antes de reintentar: el botón desaparecerá y el foco con él.
+      contenedorFocoReintento = nodo.parentElement;
+      Promise.resolve(onReintentar ? onReintentar() : null).catch(() => {});
+    });
+    nodo.append(ayuda, boton);
+  }
+  return nodo;
+}
+
+// Reemplaza el contenido de "contenedor" por un estado nuevo. Si el
+// contenedor ya es (o vive dentro de) una región aria-live, el nodo no lleva
+// role propio: la región ya lo anuncia y un role="status"/"alert" anidado
+// duplicaría el anuncio.
+function mostrarEstadoCarga(contenedor, tipo) {
+  if (!contenedor) return;
+  const nodo = crearEstadoCarga(tipo, { onReintentar: reintentarCargaProgreso });
+  if (contenedor.closest("[aria-live]")) nodo.removeAttribute("role");
+  // Tras Reintentar, el estado nuevo (cargando o error, nunca el discreto)
+  // recibe el foco que se perdió con el botón, y solo si sigue libre.
+  const devolverFoco = tipo !== "discreto" && contenedor === contenedorFocoReintento && focoLibreEn(contenedor);
+  contenedor.replaceChildren(nodo);
+  if (devolverFoco) enfocarTemporalmente(nodo);
+}
+
+// Pinta (o limpia) el estado de carga en los contenedores que existan en la
+// página actual; los que no existen se saltan sin error. Con "cargando" o
+// "error" muestra el estado; con "listo"/null solo retira lo que ningún
+// render posterior sobrescribe (aviso de Trabajos, línea de la tarjeta del
+// trimestre, plantilla de impresión). Un solo botón Reintentar por página:
+// donde hay varios bloques, solo uno lleva el aviso completo y el resto la
+// variante discreta.
+function pintarEstadoCargaProgreso() {
+  const estado = estadoCargaProgreso;
+  const enEspera = estado === "cargando" || estado === "error";
+  const esError = estado === "error";
+
+  // Trabajos (trimestre-N-practica.html): un aviso completo arriba y la
+  // variante discreta en cada resumen de sección.
+  const avisoTrabajos = document.getElementById("aviso-progreso-trabajos");
+  if (avisoTrabajos) {
+    if (esError) {
+      mostrarEstadoCarga(avisoTrabajos, "error");
+      avisoTrabajos.hidden = false;
+    } else if (estado === "cargando" && contenedorFocoReintento === avisoTrabajos) {
+      // Solo en un reintento: el aviso sigue visible con "cargando" para no
+      // perder el foco ni saltar de altura. Mismo apilado que los resúmenes:
+      // el aviso de error anterior queda como reserva invisible (aria-hidden,
+      // inert) y el "cargando" normal encima, alineado arriba.
+      const libre = focoLibreEn(avisoTrabajos);
+      let reserva = avisoTrabajos.querySelector(".resumen-progreso__reserva");
+      if (!reserva) {
+        const errorActual = avisoTrabajos.querySelector(".estado-carga");
+        reserva = document.createElement("div");
+        reserva.className = "resumen-progreso__reserva";
+        if (errorActual) {
+          const copia = errorActual.cloneNode(true);
+          copia.removeAttribute("role");
+          reserva.appendChild(copia);
+        }
+        reserva.setAttribute("aria-hidden", "true");
+        reserva.inert = true;
+      }
+      const cargandoNuevo = crearEstadoCarga("cargando");
+      const apilado = document.createElement("div");
+      apilado.className = "resumen-progreso__apilado";
+      apilado.append(reserva, cargandoNuevo);
+      avisoTrabajos.replaceChildren(apilado);
+      avisoTrabajos.hidden = false;
+      if (libre) enfocarTemporalmente(cargandoNuevo);
+    } else {
+      avisoTrabajos.replaceChildren();
+      avisoTrabajos.hidden = true;
+    }
+  }
+  if (enEspera) {
+    ["tareas", "actividades", "proyectos"].forEach((sufijo) => {
+      const resumen = document.getElementById("resumen-progreso-" + sufijo);
+      if (!resumen) return;
+      // Ya pintado por actualizarResumenProgreso(): solo se cambia el estado
+      // apilado, para que el resumen no cambie de altura entre cargando y error.
+      const apilado = resumen.querySelector(".resumen-progreso__apilado");
+      if (apilado) {
+        const estadoNuevo = crearEstadoCarga(esError ? "discreto" : "cargando");
+        estadoNuevo.classList.add("estado-carga--compacto");
+        estadoNuevo.removeAttribute("role");
+        apilado.querySelector(".estado-carga").replaceWith(estadoNuevo);
+      } else {
+        mostrarEstadoCarga(resumen, esError ? "discreto" : "cargando");
+        const previo = resumen.querySelector(".estado-carga");
+        if (previo) {
+          previo.classList.add("estado-carga--compacto");
+          // Su aria-live puede haberse retirado (ver ajustarAriaLiveProgreso):
+          // sin role propio para no anunciarlo.
+          previo.removeAttribute("role");
+        }
+      }
+    });
+  }
+
+  // Línea de la tarjeta "Tu progreso del trimestre" (portada).
+  const estadoTrimestre = document.getElementById("progreso-trimestre-estado");
+  if (estadoTrimestre && !esError) estadoTrimestre.replaceChildren();
+
+  // Plantilla de impresión de progreso.html: con error, un impreso (incluso
+  // con Ctrl+P) dice "Progreso no disponible" en vez de cifras falsas.
+  const plantilla = document.getElementById("plantilla-impresion-progreso");
+  if (plantilla) {
+    if (esError) plantilla.replaceChildren(crearEstadoCarga("discreto"));
+    else if (enEspera || plantilla.querySelector(".estado-carga")) plantilla.replaceChildren();
+  }
+
+  if (!enEspera) return;
+
+  // Panel de progreso: con sesión y sin datos todavía NO se muestra la
+  // invitación a identificarse (sería falsa para quien sí tiene sesión).
+  const sinPerfil = document.getElementById("progreso-sin-perfil");
+  const conPerfil = document.getElementById("progreso-con-perfil");
+  if (sinPerfil && conPerfil) {
+    sinPerfil.hidden = true;
+    conPerfil.hidden = false;
+    const subtitulo = document.getElementById("progreso-subtitulo");
+    if (subtitulo) subtitulo.hidden = true;
+  }
+
+  // Portada: "Lo que te toca ahora" lleva el aviso completo (único alert y
+  // único Reintentar de la página); "Mi semana" y la tarjeta del trimestre
+  // llevan la variante discreta.
+  const pendientes = document.getElementById("progreso-pendientes");
+  if (pendientes) {
+    mostrarEstadoCarga(pendientes, estado);
+    const mensaje = document.getElementById("progreso-mensaje");
+    if (mensaje) mensaje.textContent = "";
+
+    const miSemana = document.getElementById("mi-semana");
+    if (miSemana) {
+      if (esError) {
+        mostrarEstadoCarga(miSemana, "discreto");
+        miSemana.hidden = false;
+      } else {
+        miSemana.replaceChildren();
+        miSemana.hidden = true;
+      }
+    }
+
+    const seccionTrimestre = document.getElementById("progreso-trimestre");
+    if (seccionTrimestre && estadoTrimestre) {
+      if (esError) {
+        mostrarEstadoCarga(estadoTrimestre, "discreto");
+        seccionTrimestre.hidden = false;
+      } else {
+        estadoTrimestre.replaceChildren();
+        seccionTrimestre.hidden = true;
+      }
+    }
+  }
+
+  // progreso.html: el resumen lleva el aviso completo; el detalle por
+  // trimestre, la variante discreta. Sin perfil leído no hay a quién
+  // nombrar ni qué imprimir.
+  const detalleTrimestres = document.getElementById("progreso-detalle-trimestres");
+  if (detalleTrimestres) {
+    mostrarEstadoCarga(document.getElementById("progreso-resumen-general"), estado);
+    if (esError) mostrarEstadoCarga(detalleTrimestres, "discreto");
+    else detalleTrimestres.replaceChildren();
+    const mensaje = document.getElementById("progreso-mensaje");
+    if (mensaje) mensaje.textContent = "";
+    const infoAlumno = document.getElementById("progreso-alumno-info");
+    if (infoAlumno) infoAlumno.hidden = true;
+    const botonImprimir = document.getElementById("boton-imprimir-progreso");
+    if (botonImprimir) botonImprimir.hidden = true;
+  }
+}
+
+// Vuelve a pedir perfil y progreso desde cero (botón Reintentar). Varios
+// clics comparten UNA sola carga: mientras haya una en curso se devuelve esa
+// misma promesa. Limpia también la carga del chip de secuencia del hero para
+// que se repita si había fallado. cacheProgresoDetallado ya lo invalida
+// sincronizarPerfilActivo().
+function reintentarCargaProgreso() {
+  if (sincronizacionProgresoEnCurso) return sincronizacionProgresoEnCurso;
+
+  itemsHeroInicio = null;
+  cargaHeroInicioPromesa = null;
+  cargaHeroInicioClave = null;
+
+  sincronizacionProgresoEnCurso = (async () => {
+    await sincronizarPerfilActivo();
+    await renderizarTodo();
+  })().finally(() => {
+    // Terminó bien: el aviso de error ya no existe, el foco se devuelve al
+    // título del bloque. Terminó en error: mostrarEstadoCarga() ya enfocó el
+    // nodo nuevo. En ambos casos se limpia el contenedor recordado.
+    if (estadoCargaProgreso === "listo" && contenedorFocoReintento && focoLibreEn(contenedorFocoReintento)) {
+      const titulo = contenedorFocoReintento.id === "aviso-progreso-trabajos"
+        ? document.querySelector("#proximas-fechas-trimestre h2")
+        : (contenedorFocoReintento.closest("section") || document).querySelector("h2") ||
+          document.querySelector("main h2");
+      enfocarTemporalmente(titulo);
+    }
+    contenedorFocoReintento = null;
+    sincronizacionProgresoEnCurso = null;
+  });
+  return sincronizacionProgresoEnCurso;
+}
+
+// ¿Hay una sesión de Supabase guardada en este navegador? Comprobación
+// SÍNCRONA (getSession() es asíncrona): sin ella, la portada pintaría la
+// invitación "Aún no te has identificado" un instante a alumnos que sí
+// tienen sesión. supabase-js la guarda en localStorage con la clave por
+// defecto sb-<ref del proyecto>-auth-token (createClient no define
+// storageKey); el ref sale del subdominio de SUPABASE_URL. Es solo una
+// pista para el primer pintado: si luego resulta no haber sesión,
+// sincronizarPerfilActivo() fija null y el render restaura la vista de
+// visitante.
+function haySesionGuardadaLocal() {
+  try {
+    const ref = new URL(SUPABASE_URL).hostname.split(".")[0];
+    const crudo = localStorage.getItem("sb-" + ref + "-auth-token");
+    if (!crudo) return false;
+    const sesion = JSON.parse(crudo);
+    return Boolean(sesion && (sesion.refresh_token || sesion.access_token));
+  } catch {
+    return false;
+  }
+}
+
+if (haySesionGuardadaLocal()) {
+  fijarEstadoCargaProgreso("cargando");
+  pintarEstadoCargaProgreso();
+}
+
 // Registro por alumno (no una bandera global) de quién ya contestó el
 // Examen de Diagnóstico (ver #examen-diagnostico). Es necesario por
 // alumno porque el dispositivo se comparte entre compañeros: si fuera un
@@ -4787,6 +5188,33 @@ function actualizarResumenProgreso(idResumen, datos, tipo, etiqueta) {
   relleno.className = "barra-progreso__relleno";
   relleno.style.width = porcentaje + "%";
   barra.appendChild(relleno);
+
+  // Sin progreso confiable (cargando o error) la cifra sería un "0 de N"
+  // falso. Para que el resumen conserve EXACTAMENTE su altura (en cualquier
+  // tamaño de texto) sin números fijos, el bloque normal se arma igual pero
+  // va invisible y fuera del árbol de accesibilidad (.resumen-progreso__reserva),
+  // y el estado compacto se apila encima en la misma celda de grid. Con
+  // error, el aviso completo vive arriba de la página
+  // (#aviso-progreso-trabajos) y aquí va la variante discreta.
+  if (progresoNoDisponible()) {
+    const apilado = document.createElement("div");
+    apilado.className = "resumen-progreso__apilado";
+
+    const reserva = document.createElement("div");
+    reserva.className = "resumen-progreso__reserva";
+    reserva.setAttribute("aria-hidden", "true");
+    reserva.append(texto, barra);
+
+    const estado = crearEstadoCarga(estadoCargaProgreso === "error" ? "discreto" : "cargando");
+    estado.classList.add("estado-carga--compacto");
+    // El resumen ya es una región aria-live: sin role propio (ver
+    // mostrarEstadoCarga()).
+    estado.removeAttribute("role");
+
+    apilado.append(reserva, estado);
+    resumen.appendChild(apilado);
+    return;
+  }
 
   resumen.append(texto, barra);
 }
@@ -7032,6 +7460,10 @@ async function renderizarProximasFechasTrimestre() {
   }
 
   contenedor.innerHTML = "";
+  // La lista y sus fechas son datos locales y no dependen del progreso; solo
+  // las insignias de estado, que el CSS oculta (con su espacio) mientras
+  // <html data-estado-progreso> esté puesto. Con error se avisa aquí.
+  if (estadoCargaProgreso === "error") contenedor.appendChild(crearEstadoCarga("discreto"));
   const lista = document.createElement("ul");
   lista.className = "linea-tiempo proximas-fechas-trimestre__lista";
 
@@ -7973,6 +8405,14 @@ async function renderizarProgreso() {
     cargarItemsHeroInicio(String(trimestreHero)).then(renderizarHeroInicio);
   }
 
+  // Cargando o con error: ni invitación a identificarse ni cifras falsas.
+  // Debe ir ANTES de decidir sinPerfil/conPerfil con la caché, que en estos
+  // estados puede estar vacía aunque haya sesión.
+  if (progresoNoDisponible()) {
+    pintarEstadoCargaProgreso();
+    return;
+  }
+
   const perfil = obtenerPerfilActivo();
   sinPerfil.hidden = Boolean(perfil);
   conPerfil.hidden = !perfil;
@@ -7992,7 +8432,18 @@ async function renderizarProgreso() {
   // items, así que el semáforo/tarjeta "Lo que te toca ahora"/"Después" de
   // abajo no podían armarse sin recalcular todo de nuevo. Reutilizarla
   // tal cual evita esa duplicación.
-  const { porTrimestre, totalGeneral, completadasGeneral } = await calcularProgresoDetalladoPorTrimestre(perfil);
+  // Si el cálculo lanza (renderizarTodo usa Promise.all sin catch), los
+  // bloques quedarían sin pintar: se pasa a "error" y se muestra el aviso
+  // con Reintentar en su lugar.
+  let detalleProgreso;
+  try {
+    detalleProgreso = await calcularProgresoDetalladoPorTrimestre(perfil);
+  } catch {
+    fijarEstadoCargaProgreso("error");
+    pintarEstadoCargaProgreso();
+    return;
+  }
+  const { porTrimestre, totalGeneral, completadasGeneral } = detalleProgreso;
 
   // Resuelto ANTES de tocar el DOM a propósito: si renderizarTodo() corre
   // dos veces solapado (DOMContentLoaded + onAuthStateChange, ver comentario
@@ -8516,6 +8967,12 @@ async function renderizarProgresoDetallado() {
   const conPerfil = document.getElementById("progreso-con-perfil");
   if (!sinPerfil || !conPerfil) return;
 
+  // Misma razón que en renderizarProgreso(): antes de decidir con la caché.
+  if (progresoNoDisponible()) {
+    pintarEstadoCargaProgreso();
+    return;
+  }
+
   const perfil = obtenerPerfilActivo();
   sinPerfil.hidden = Boolean(perfil);
   conPerfil.hidden = !perfil;
@@ -8536,8 +8993,22 @@ async function renderizarProgresoDetallado() {
   const grupoEl = document.getElementById("progreso-alumno-grupo");
   if (nombreEl) nombreEl.textContent = perfil.nombre;
   if (grupoEl) grupoEl.textContent = textoGrupo(perfil.grupo);
+  // Se ocultan mientras no hay datos (ver pintarEstadoCargaProgreso()).
+  const infoAlumno = document.getElementById("progreso-alumno-info");
+  if (infoAlumno) infoAlumno.hidden = false;
+  const botonImprimir = document.getElementById("boton-imprimir-progreso");
+  if (botonImprimir) botonImprimir.hidden = false;
 
-  const { porTrimestre, totalGeneral, completadasGeneral } = await calcularProgresoDetalladoPorTrimestre(perfil);
+  let detalleProgreso;
+  try {
+    detalleProgreso = await calcularProgresoDetalladoPorTrimestre(perfil);
+  } catch {
+    // Mismo criterio que en renderizarProgreso().
+    fijarEstadoCargaProgreso("error");
+    pintarEstadoCargaProgreso();
+    return;
+  }
+  const { porTrimestre, totalGeneral, completadasGeneral } = detalleProgreso;
 
   // Resuelto ANTES de tocar el DOM — mismo motivo que en renderizarProgreso():
   // con la promesa ya resuelta aquí, el tramo de abajo (incluido el semáforo)
@@ -8758,6 +9229,13 @@ async function generarVistaImpresionProgreso() {
 
   const contenedor = document.getElementById("plantilla-impresion-progreso");
   if (!contenedor) return;
+
+  // Sin progreso confiable el impreso no lleva cifras: solo el aviso.
+  if (progresoNoDisponible()) {
+    contenedor.replaceChildren(crearEstadoCarga("discreto"));
+    window.print();
+    return;
+  }
 
   const { porTrimestre } = await calcularProgresoDetalladoPorTrimestre(perfil);
 
@@ -12622,7 +13100,15 @@ function obtenerPerfilActivo() {
 // (visitante sin login) las dos quedan vacías: itemEstaCompletado() ya
 // reporta todo como no completado, y crearChecklistProgreso() muestra el
 // aviso de "inicia sesión" en vez de un indicador de estado.
+//
+// Además fija estadoCargaProgreso (ver su definición arriba): "cargando"
+// mientras las consultas están en vuelo, "listo" si respondieron sin error,
+// "error" si alguna falló o pasaron LIMITE_CARGA_PROGRESO_MS. Con timeout
+// la función regresa ya (para que el primer render no quede esperando) y,
+// si los datos llegan después, los aplica igual que siempre, pasa a "listo"
+// y repinta solo con renderizarTodo().
 async function sincronizarPerfilActivo() {
+  const generacion = ++generacionCargaProgreso;
   // Invalida el detalle por trimestre cacheado (ver cacheProgresoDetallado):
   // cualquier repoblación de perfilActivoCache/progresoCache (cambio de
   // sesión o de grupo) puede volver obsoleto el detalle ya calculado.
@@ -12631,6 +13117,8 @@ async function sincronizarPerfilActivo() {
 
   const { data: { session } } = await clienteSupabase.auth.getSession();
   if (!session) {
+    // Visitante: estado neutro, no se pinta ninguna carga ni error.
+    fijarEstadoCargaProgreso(null);
     perfilActivoCache = null;
     progresoCache = [];
     // Sesión que expiró sin SIGNED_OUT: el grupo guardado era del alumno
@@ -12640,12 +13128,22 @@ async function sincronizarPerfilActivo() {
     return;
   }
 
+  // Con sesión: hasta tener respuesta no se sabe nada del alumno. Si ya
+  // estaba "listo" (p. ej. TOKEN_REFRESHED) se conserva: re-sincronizar en
+  // silencio no debe parpadear la pantalla con "Cargando".
+  if (estadoCargaProgreso !== "listo") {
+    fijarEstadoCargaProgreso("cargando");
+    pintarEstadoCargaProgreso();
+  }
+
   // Las 2 solo dependen de session.user.id, no entre sí — antes corrían en
   // cascada (perfil → sincronizarTemaConCuenta con su propio SELECT →
   // progreso), 3 round-trips secuenciales a Supabase sin necesidad. El
   // SELECT de perfiles ya trae tema_preferido, así que sincronizarTemaConCuenta
   // recibe el valor en vez de consultarlo ella misma (ver esa función).
-  const [{ data: perfil }, { data: progreso }] = await Promise.all([
+  // Nunca rechaza: una excepción se convierte en { fallo: true } para que
+  // acabe en estado "error" en vez de abortar el DOMContentLoaded.
+  const consultas = Promise.all([
     clienteSupabase
       .from("perfiles")
       .select("nombre, grupo, rol, tema_preferido")
@@ -12655,8 +13153,56 @@ async function sincronizarPerfilActivo() {
       .from("progreso")
       .select("tipo, item_id, trimestre, actualizado_en")
       .eq("alumno_id", session.user.id),
-  ]);
+  ]).then(
+    ([resPerfil, resProgreso]) => ({ resPerfil, resProgreso }),
+    () => ({ fallo: true })
+  );
 
+  // Mismo patrón que cargarItemsHeroInicio(): carrera contra un temporizador.
+  let temporizador = null;
+  const limite = new Promise((resolver) => {
+    temporizador = setTimeout(() => resolver({ vencido: true }), LIMITE_CARGA_PROGRESO_MS);
+  });
+  const primero = await Promise.race([consultas, limite]);
+  clearTimeout(temporizador);
+
+  if (primero.vencido) {
+    fijarEstadoCargaProgreso("error");
+    pintarEstadoCargaProgreso();
+    // Llegada tardía: solo cuenta si sigue siendo la sincronización más
+    // reciente y las dos consultas respondieron sin error.
+    consultas
+      .then(async (tardio) => {
+        if (generacion !== generacionCargaProgreso) return;
+        if (tardio.fallo || evaluarRespuestaCargaProgreso(tardio.resPerfil, tardio.resProgreso) === "error") return;
+        await aplicarPerfilYProgreso(tardio.resPerfil.data, tardio.resProgreso.data);
+        if (generacion !== generacionCargaProgreso) return;
+        fijarEstadoCargaProgreso("listo");
+        pintarEstadoCargaProgreso();
+        await renderizarTodo();
+      })
+      .catch(() => {});
+    return;
+  }
+
+  // Sin excepción y sin error de consulta (PGRST116 en perfiles incluido,
+  // ver evaluarRespuestaCargaProgreso) → "listo"; los caches se aplican
+  // igual que antes también con error (perfil/progreso llegan null → caches
+  // vacíos, como hoy), pero los renders consultan el estado y no pintan
+  // cifras ni insignias falsas.
+  const resultadoPerfil = primero.fallo ? null : primero.resPerfil.data;
+  const resultadoProgreso = primero.fallo ? null : primero.resProgreso.data;
+  await aplicarPerfilYProgreso(resultadoPerfil, resultadoProgreso);
+  fijarEstadoCargaProgreso(
+    primero.fallo ? "error" : evaluarRespuestaCargaProgreso(primero.resPerfil, primero.resProgreso)
+  );
+  pintarEstadoCargaProgreso();
+}
+
+// Aplica lo leído por sincronizarPerfilActivo() a las caches y al estado de
+// grupo/tema. Extraída tal cual para poder reutilizarla en la llegada
+// tardía (después del timeout) sin duplicar el bloque.
+async function aplicarPerfilYProgreso(perfil, progreso) {
   perfilActivoCache = perfil ? { nombre: perfil.nombre, grupo: perfil.grupo, rol: perfil.rol } : null;
   await sincronizarTemaConCuenta(perfil?.tema_preferido);
 
