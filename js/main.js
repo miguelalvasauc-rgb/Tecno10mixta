@@ -6556,16 +6556,34 @@ function abrirPlegableDeAncla(hash) {
   return destino;
 }
 
+// La animación de entrada de las tarjetas (aparecerTarjeta en css/style.css)
+// va ligada al scroll y arranca con translateY(32px): una tarjeta que aún no
+// entró en pantalla (o que vive en un <details> recién abierto) sigue 32 px
+// más abajo mientras el navegador calcula el salto, y al llegar queda tapada
+// por la barra. Solo para el destino de un ancla se quita la animación antes
+// de medir (por CSSOM); las demás tarjetas la conservan. Con movimiento
+// reducido la animación no existe y no se toca nada. Devuelve si la quitó.
+function quitarEntradaDeDestino(destino) {
+  if (typeof destino.getAnimations !== "function") return false;
+  const conEntrada = destino.getAnimations().some((animacion) => animacion.animationName === "aparecerTarjeta");
+  if (!conEntrada) return false;
+  destino.style.setProperty("animation", "none");
+  return true;
+}
+
 function activarAperturaPlegablesPorAncla() {
   // (a) Cambio de hash (atrás/adelante, enlaces que cambian el hash): el
-  // navegador ya desplazó con el contenido cerrado; tras abrir, se recoloca
-  // una sola vez. "instant" (como sostenerAnclaEnCarga) para no heredar el
+  // navegador ya desplazó con el contenido cerrado o con la tarjeta todavía
+  // desplazada por su animación de entrada; tras corregirlo, se recoloca una
+  // sola vez. "instant" (como sostenerAnclaEnCarga) para no heredar el
   // scroll-behavior: smooth del CSS ni animar con movimiento reducido.
   window.addEventListener("hashchange", () => {
     const destino = obtenerDestinoDeAncla(window.location.hash);
     if (!destino) return;
-    if (plegableCerradoDeDestino(destino)) {
-      abrirPlegableDeAncla(window.location.hash);
+    const estabaCerrado = Boolean(plegableCerradoDeDestino(destino));
+    if (estabaCerrado) abrirPlegableDeAncla(window.location.hash);
+    const teniaEntrada = quitarEntradaDeDestino(destino);
+    if (estabaCerrado || teniaEntrada) {
       destino.scrollIntoView({ behavior: "instant", block: "start" });
     }
     // El salto nativo mueve la vista pero no el foco: se lleva al destino
@@ -6593,7 +6611,11 @@ function activarAperturaPlegablesPorAncla() {
       }
       if (normalizarRuta(url.pathname) !== normalizarRuta(window.location.pathname)) return;
       if (url.hash.length < 2) return;
-      abrirPlegableDeAncla(url.hash);
+      // Antes del salto nativo: así el desplazamiento (suave o no) ya se
+      // calcula sin los 32 px de la animación de entrada y el hashchange de
+      // después no tiene nada que corregir.
+      const destinoClic = abrirPlegableDeAncla(url.hash);
+      if (destinoClic) quitarEntradaDeDestino(destinoClic);
       // El foco va después del salto nativo (y del preventDefault del índice
       // lateral, que ya enfoca su sección). Si el hash es el mismo que el
       // actual no hay hashchange, por eso también se hace aquí; si el destino
@@ -6633,7 +6655,11 @@ function activarAperturaPlegablesPorAncla() {
 // datos en caché o del Modo Demo), pero el siguiente renderizarTodo() la
 // vuelve a crear dentro de un grupo cerrado y nadie lo reabría. Ahí abre
 // los plegables y recoloca solo si el destino no se ve, para no mover a
-// quien ya está donde estaba. Las secciones fijas las restaura el navegador.
+// quien ya está donde estaba. Con las secciones fijas de Trabajos
+// (ANCLAS_PRACTICA) la restauración del navegador también falla: vuelve a la
+// posición guardada antes de que el contenido de arriba termine de crecer.
+// Para ellas no se sigue cada cambio de alto: una sola revisión al
+// asentarse la carga, y solo si la sección no se ve.
 // El foco pasa al destino únicamente al terminar por quietud (carga
 // asentada), nunca por gesto del usuario ni por tope, y solo si el usuario
 // no puso ya el foco en otro elemento.
@@ -6646,8 +6672,12 @@ function sostenerAnclaEnCarga() {
   const navegacion = performance.getEntriesByType("navigation")[0];
   const tipo = navegacion?.type;
   if (hash.length < 2 || !["navigate", "reload", "back_forward"].includes(tipo)) return () => {};
-  if (tipo !== "navigate" && !/^#(tarea|actividad|proyecto)-/.test(hash)) return () => {};
+  const esTarjeta = /^#(tarea|actividad|proyecto)-/.test(hash);
+  const esSeccionFija =
+    /-practica\.html$/.test(window.location.pathname) && ANCLAS_PRACTICA.includes(obtenerDestinoDeAncla(hash)?.id);
+  if (tipo !== "navigate" && !esTarjeta && !esSeccionFija) return () => {};
   const soloSiNoSeVe = tipo !== "navigate";
+  const soloAlAsentarse = soloSiNoSeVe && !esTarjeta;
 
   // Visible: su borde superior queda bajo las barras fijas (scroll-padding-top)
   // y dentro de la ventana.
@@ -6687,7 +6717,7 @@ function sostenerAnclaEnCarga() {
   // Dos cuadros: al llegar termina la animación de entrada de la tarjeta
   // destino, y sin ella su posición real es otra.
   function programarColocacion() {
-    if (cuadroPendiente) return;
+    if (soloAlAsentarse || cuadroPendiente) return;
     cuadroPendiente = true;
     window.requestAnimationFrame(() => {
       cuadroPendiente = false;
