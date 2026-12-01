@@ -6563,9 +6563,14 @@ function activarAperturaPlegablesPorAncla() {
   // scroll-behavior: smooth del CSS ni animar con movimiento reducido.
   window.addEventListener("hashchange", () => {
     const destino = obtenerDestinoDeAncla(window.location.hash);
-    if (!destino || !plegableCerradoDeDestino(destino)) return;
-    abrirPlegableDeAncla(window.location.hash);
-    destino.scrollIntoView({ behavior: "instant", block: "start" });
+    if (!destino) return;
+    if (plegableCerradoDeDestino(destino)) {
+      abrirPlegableDeAncla(window.location.hash);
+      destino.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+    // El salto nativo mueve la vista pero no el foco: se lleva al destino
+    // para que el siguiente Tab siga desde ahí y el lector de pantalla lo anuncie.
+    enfocarTemporalmente(destino);
   });
 
   // (b) Clic en un enlace a un ancla de esta misma página: se abre en la
@@ -6589,6 +6594,14 @@ function activarAperturaPlegablesPorAncla() {
       if (normalizarRuta(url.pathname) !== normalizarRuta(window.location.pathname)) return;
       if (url.hash.length < 2) return;
       abrirPlegableDeAncla(url.hash);
+      // El foco va después del salto nativo (y del preventDefault del índice
+      // lateral, que ya enfoca su sección). Si el hash es el mismo que el
+      // actual no hay hashchange, por eso también se hace aquí; si el destino
+      // ya tiene el foco no se repite.
+      setTimeout(() => {
+        const destino = obtenerDestinoDeAncla(url.hash);
+        if (destino && document.activeElement !== destino) enfocarTemporalmente(destino);
+      }, 0);
     },
     true
   );
@@ -6603,10 +6616,10 @@ function activarAperturaPlegablesPorAncla() {
 // casi todo lo que hay arriba del destino se dibuja después con datos de
 // Supabase, así que el salto queda corto por cientos o miles de píxeles.
 // Mientras la página termina de cargar, esto recoloca el destino cada vez
-// que cambia el alto del body. Solo en navegación nueva: al recargar o al
-// volver con "atrás", la posición la restaura el navegador. El usuario
-// manda: cualquier intento suyo de moverse lo detiene al instante, y el
-// foco no se toca. Devuelve la función que avisa que el primer
+// que cambia el alto del body. En navegación nueva siempre; al recargar o al
+// volver con "atrás", la posición la restaura el navegador (ver abajo). El
+// usuario manda: cualquier intento suyo de moverse lo detiene al instante.
+// Devuelve la función que avisa que el primer
 // renderizarTodo() ya terminó.
 //
 // El tope de 5 s cuenta desde que la carga ya está lista (render inicial,
@@ -6614,6 +6627,16 @@ function activarAperturaPlegablesPorAncla() {
 // render inicial terminaba después de los 5 s, la tarjeta destino se
 // volvía a dibujar y ya nadie la recolocaba. El tope absoluto de 20 s es
 // solo el respaldo para que nunca quede activo para siempre.
+//
+// En reload/back_forward solo actúa con ids que crea JS (#tarea-x,
+// #actividad-x, #proyecto-x): la tarjeta puede existir ya al arrancar (con
+// datos en caché o del Modo Demo), pero el siguiente renderizarTodo() la
+// vuelve a crear dentro de un grupo cerrado y nadie lo reabría. Ahí abre
+// los plegables y recoloca solo si el destino no se ve, para no mover a
+// quien ya está donde estaba. Las secciones fijas las restaura el navegador.
+// El foco pasa al destino únicamente al terminar por quietud (carga
+// asentada), nunca por gesto del usuario ni por tope, y solo si el usuario
+// no puso ya el foco en otro elemento.
 const TOPE_ANCLA_EN_CARGA_MS = 5000;
 const TOPE_ABSOLUTO_ANCLA_EN_CARGA_MS = 20000;
 const QUIETUD_ANCLA_EN_CARGA_MS = 400;
@@ -6621,7 +6644,18 @@ const QUIETUD_ANCLA_EN_CARGA_MS = 400;
 function sostenerAnclaEnCarga() {
   const hash = window.location.hash;
   const navegacion = performance.getEntriesByType("navigation")[0];
-  if (hash.length < 2 || navegacion?.type !== "navigate") return () => {};
+  const tipo = navegacion?.type;
+  if (hash.length < 2 || !["navigate", "reload", "back_forward"].includes(tipo)) return () => {};
+  if (tipo !== "navigate" && !/^#(tarea|actividad|proyecto)-/.test(hash)) return () => {};
+  const soloSiNoSeVe = tipo !== "navigate";
+
+  // Visible: su borde superior queda bajo las barras fijas (scroll-padding-top)
+  // y dentro de la ventana.
+  function destinoVisible(objetivo) {
+    const relleno = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const { top } = objetivo.getBoundingClientRect();
+    return top >= relleno - 2 && top < window.innerHeight;
+  }
 
   const parada = new AbortController();
   let cargaLista = false;
@@ -6631,7 +6665,7 @@ function sostenerAnclaEnCarga() {
 
   function colocar() {
     if (parada.signal.aborted) return;
-    const objetivo = document.getElementById(hash.slice(1));
+    const objetivo = obtenerDestinoDeAncla(hash);
     if (!objetivo) return;
 
     // Las tarjetas se crean después del parseo, así que el navegador no
@@ -6645,7 +6679,7 @@ function sostenerAnclaEnCarga() {
     }
 
     // "instant" y no "auto": "auto" hereda el scroll-behavior del CSS.
-    if (objetivo.getClientRects().length > 0) {
+    if (objetivo.getClientRects().length > 0 && !(soloSiNoSeVe && destinoVisible(objetivo))) {
       objetivo.scrollIntoView({ behavior: "instant", block: "start" });
     }
   }
@@ -6675,7 +6709,16 @@ function sostenerAnclaEnCarga() {
     clearTimeout(temporizadorQuietud);
     temporizadorQuietud = setTimeout(() => {
       colocar();
+      const abortadoAntes = parada.signal.aborted;
       terminar();
+      // Foco solo si esta rama cerró la carga (no un gesto) y el usuario no
+      // lo movió a otro elemento.
+      if (abortadoAntes) return;
+      const destino = obtenerDestinoDeAncla(hash);
+      const activo = document.activeElement;
+      if (destino && destino.getClientRects().length > 0 && (!activo || activo === document.body)) {
+        enfocarTemporalmente(destino);
+      }
     }, QUIETUD_ANCLA_EN_CARGA_MS);
   }
 
@@ -14320,6 +14363,11 @@ function activarToastModoDemo() {
 
   toast.hidden = false;
   document.body.classList.add("modo-demo-toast-visible");
+  // La clase baja la barra de grupo vía top sin cambiar su alto, así que el
+  // ResizeObserver de la pila fija no lo ve (igual que la franja de
+  // Independencia): se vuelve a medir aquí. No hay cierre en vivo:
+  // desactivarModoDemo recarga la página, así que no hace falta nada al cerrar.
+  medirPilaFija();
 
   const boton = document.getElementById("boton-desactivar-modo-demo");
   boton?.addEventListener("click", desactivarModoDemo);
