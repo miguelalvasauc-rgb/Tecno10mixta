@@ -1,44 +1,202 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T22:16:18.459Z",
+  "generatedAt": "2026-12-02T04:25:10.189Z",
   "title": "Design System: Academic Log System",
   "extensions": {
     "colorMeta": {
-      "navy": { "role": "primary", "displayName": "Institutional Navy", "canonical": "#1B3A6B", "tonalRamp": ["#08111F", "#0E1D36", "#142C50", "#1B3A6B", "#496189", "#7689A6", "#A4B0C4", "#DDE1E9"] },
-      "turquesa": { "role": "secondary", "displayName": "Vivid Turquoise", "canonical": "#14B8A6", "tonalRamp": ["#063732", "#0A5C53", "#0F8A7D", "#14B8A6", "#43C6B8", "#72D4CA", "#A1E3DB", "#DCF4F2"] },
-      "estado-completado": { "role": "status", "displayName": "Completion Mint", "canonical": "#54F8D7", "tonalRamp": ["#194A41", "#2A7C6C", "#3FBAA1", "#54F8D7", "#76F9DF", "#98FBE7", "#BBFCEF", "#E5FEF9"] },
-      "estado-progreso": { "role": "status", "displayName": "In-Progress Orange", "canonical": "#E98000", "tonalRamp": ["#462600", "#754000", "#AF6000", "#E98000", "#ED9933", "#F2B366", "#F6CC99", "#FBEDD9"] },
-      "estado-pendiente": { "role": "status", "displayName": "Pending Peach", "canonical": "#FFB77D", "tonalRamp": ["#4C3726", "#805C3F", "#BF895E", "#FFB77D", "#FFC597", "#FFD3B1", "#FFE2CB", "#FFF4EC"] },
-      "estado-vencido": { "role": "status", "displayName": "Overdue Red", "canonical": "#BA1A1A", "tonalRamp": ["#380808", "#5D0D0D", "#8C1414", "#BA1A1A", "#C84848", "#D57676", "#E2A3A3", "#F3DCDC"] },
-      "fondo-oscuro": { "role": "neutral", "displayName": "Sala de Mando Ink", "canonical": "#0D1B2A" },
-      "fondo-claro": { "role": "neutral", "displayName": "Bitácora Paper", "canonical": "#F5F7FA" },
-      "urgencia": { "role": "status", "displayName": "Urgency Red", "canonical": "#D64545" },
-      "exito": { "role": "status", "displayName": "Success Green", "canonical": "#3FA34D" },
-      "advertencia": { "role": "status", "displayName": "Caution Amber", "canonical": "#E0A526" }
+      "navy": {
+        "role": "primary",
+        "displayName": "Institutional Navy",
+        "canonical": "#1B3A6B",
+        "tonalRamp": [
+          "#08111F",
+          "#0E1D36",
+          "#142C50",
+          "#1B3A6B",
+          "#496189",
+          "#7689A6",
+          "#A4B0C4",
+          "#DDE1E9"
+        ]
+      },
+      "turquesa": {
+        "role": "secondary",
+        "displayName": "Vivid Turquoise",
+        "canonical": "#14B8A6",
+        "tonalRamp": [
+          "#063732",
+          "#0A5C53",
+          "#0F8A7D",
+          "#14B8A6",
+          "#43C6B8",
+          "#72D4CA",
+          "#A1E3DB",
+          "#DCF4F2"
+        ]
+      },
+      "estado-completado": {
+        "role": "status",
+        "displayName": "Completion Mint",
+        "canonical": "#54F8D7",
+        "tonalRamp": [
+          "#194A41",
+          "#2A7C6C",
+          "#3FBAA1",
+          "#54F8D7",
+          "#76F9DF",
+          "#98FBE7",
+          "#BBFCEF",
+          "#E5FEF9"
+        ]
+      },
+      "estado-progreso": {
+        "role": "status",
+        "displayName": "In-Progress Orange",
+        "canonical": "#E98000",
+        "tonalRamp": [
+          "#462600",
+          "#754000",
+          "#AF6000",
+          "#E98000",
+          "#ED9933",
+          "#F2B366",
+          "#F6CC99",
+          "#FBEDD9"
+        ]
+      },
+      "estado-pendiente": {
+        "role": "status",
+        "displayName": "Pending Peach",
+        "canonical": "#FFB77D",
+        "tonalRamp": [
+          "#4C3726",
+          "#805C3F",
+          "#BF895E",
+          "#FFB77D",
+          "#FFC597",
+          "#FFD3B1",
+          "#FFE2CB",
+          "#FFF4EC"
+        ]
+      },
+      "estado-vencido": {
+        "role": "status",
+        "displayName": "Overdue Red",
+        "canonical": "#BA1A1A",
+        "tonalRamp": [
+          "#380808",
+          "#5D0D0D",
+          "#8C1414",
+          "#BA1A1A",
+          "#C84848",
+          "#D57676",
+          "#E2A3A3",
+          "#F3DCDC"
+        ]
+      },
+      "fondo-oscuro": {
+        "role": "neutral",
+        "displayName": "Sala de Mando Ink",
+        "canonical": "#0D1B2A"
+      },
+      "fondo-claro": {
+        "role": "neutral",
+        "displayName": "Bitácora Paper",
+        "canonical": "#F5F7FA"
+      },
+      "urgencia": {
+        "role": "status",
+        "displayName": "Urgency Red",
+        "canonical": "#D64545"
+      },
+      "exito": {
+        "role": "status",
+        "displayName": "Success Green",
+        "canonical": "#3FA34D"
+      },
+      "advertencia": {
+        "role": "status",
+        "displayName": "Caution Amber",
+        "canonical": "#E0A526"
+      }
     },
     "typographyMeta": {
-      "headline": { "displayName": "Headline", "purpose": "Section titles (h2), page-level headings. Quicksand 700." },
-      "title": { "displayName": "Title", "purpose": "Card and sub-section titles (h3), FAQ questions. Quicksand 600." },
-      "body": { "displayName": "Body", "purpose": "Default running text, rubric descriptions, task copy. Inter 400." },
-      "label": { "displayName": "Label", "purpose": "Nav links, form labels, small UI text. Inter 600." }
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles (h2), page-level headings. Quicksand 700."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and sub-section titles (h3), FAQ questions. Quicksand 600."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default running text, rubric descriptions, task copy. Inter 400."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nav links, form labels, small UI text. Inter 600."
+      }
     },
     "shadows": [
-      { "name": "ambient", "value": "0 8px 24px rgba(0, 0, 0, 0.35) (dark) / 0 8px 20px rgba(27, 58, 107, 0.12) (light)", "purpose": "The single elevation tier: cards, sticky header, modals, calendar panel. Navy-tinted in light mode instead of pure black." },
-      { "name": "completion-glow", "value": "0 0 10px var(--color-estado-completado)", "purpose": "Dark-mode-only celebratory glow on the completed-project badge. The one sanctioned exception to flat-by-default." }
+      {
+        "name": "ambient",
+        "value": "0 8px 24px rgba(0, 0, 0, 0.35) (dark) / 0 8px 20px rgba(27, 58, 107, 0.12) (light)",
+        "purpose": "The single elevation tier: cards, sticky header, modals, calendar panel. Navy-tinted in light mode instead of pure black."
+      },
+      {
+        "name": "completion-glow",
+        "value": "0 0 10px var(--color-estado-completado)",
+        "purpose": "Dark-mode-only celebratory glow on the completed-project badge. The one sanctioned exception to flat-by-default."
+      }
     ],
     "motion": [
-      { "name": "duration-fast", "value": "0.15s", "purpose": "Checklist checkbox fill/border transition." },
-      { "name": "duration-standard", "value": "0.2s", "purpose": "Default hover/focus transitions: card lift, border-color shifts, button fills." },
-      { "name": "duration-slow", "value": "0.25s", "purpose": "Theme toggle background/color crossfade; back-to-top button opacity/transform." },
-      { "name": "ease-standard", "value": "ease", "purpose": "Default easing for all transitions in the system; no custom cubic-bezier in use." }
+      {
+        "name": "duration-fast",
+        "value": "0.15s",
+        "purpose": "Checklist checkbox fill/border transition."
+      },
+      {
+        "name": "duration-standard",
+        "value": "0.2s",
+        "purpose": "Default hover/focus transitions: card lift, border-color shifts, button fills."
+      },
+      {
+        "name": "duration-slow",
+        "value": "0.25s",
+        "purpose": "Theme toggle background/color crossfade; back-to-top button opacity/transform."
+      },
+      {
+        "name": "ease-standard",
+        "value": "ease",
+        "purpose": "Default easing for all transitions in the system; no custom cubic-bezier in use."
+      }
     ],
     "breakpoints": [
-      { "name": "xs", "value": "480px" },
-      { "name": "sm", "value": "640px" },
-      { "name": "md", "value": "720px" },
-      { "name": "lg", "value": "900px" },
-      { "name": "xl", "value": "960px" },
-      { "name": "sidebar", "value": "1024px" }
+      {
+        "name": "xs",
+        "value": "480px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "720px"
+      },
+      {
+        "name": "lg",
+        "value": "900px"
+      },
+      {
+        "name": "xl",
+        "value": "960px"
+      },
+      {
+        "name": "sidebar",
+        "value": "1024px"
+      }
     ]
   },
   "components": [
@@ -78,9 +236,9 @@
       "name": "Status Badge",
       "kind": "chip",
       "refersTo": "badge-status-completado",
-      "description": "Pill status indicator for task/rubric state. Colors are exclusive to progress semantics (see the Status-Color Exclusivity Rule) — entregada/finalizado (mint), pendiente (peach), atrasada (red).",
-      "html": "<span class=\"ds-badge-status\" data-estado=\"entregada\">Entregada</span>",
-      "css": ".ds-badge-status { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: var(--radio-full); } .ds-badge-status[data-estado=\"entregada\"] { background-color: var(--color-estado-completado); color: #04211D; } .ds-badge-status[data-estado=\"pendiente\"] { background-color: var(--color-estado-pendiente); color: #2A1D02; } .ds-badge-status[data-estado=\"atrasada\"] { background-color: var(--color-estado-vencido); color: var(--color-claro-sobre-navy); }"
+      "description": "Pill status indicator, always word + icon + color. Vocabulary (ESTADOS_ENTREGA): ✅ Entregado (data-estado=\"completada\"), Por hacer (data-estado=\"pendiente\", no emoji), ⏰ Vence hoy (data-estado=\"vence-hoy\"), ⚠️ Vencido (data-estado=\"atrasada\"). Mint and peach are fills; Vence hoy and Vencido sit on the surface with a 2px outline (outline-offset -2px) drawn with theme-aware tokens: --color-borde-vencido (= --color-error-formulario) and --color-borde-vence-hoy / --estilo-borde-vence-hoy (orange solid in dark themes, --color-texto dashed in light themes). Colors stay exclusive to progress semantics (see the Status-Color Exclusivity Rule).",
+      "html": "<span class=\"ds-badge-status\" data-estado=\"completada\">✅ Entregado</span> <span class=\"ds-badge-status\" data-estado=\"pendiente\">Por hacer</span> <span class=\"ds-badge-status\" data-estado=\"vence-hoy\">⏰ Vence hoy</span> <span class=\"ds-badge-status\" data-estado=\"atrasada\">⚠️ Vencido</span>",
+      "css": ".ds-badge-status { display: inline-block; position: relative; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: var(--radio-full); } .ds-badge-status[data-estado=\"completada\"] { background-color: var(--color-estado-completado); color: #04211D; } .ds-badge-status[data-estado=\"pendiente\"] { background-color: var(--color-estado-pendiente); color: #2A1D02; } .ds-badge-status[data-estado=\"vence-hoy\"], .ds-badge-status[data-estado=\"atrasada\"] { background-color: var(--color-superficie); color: var(--color-texto); outline: 2px solid var(--color-borde-vencido); outline-offset: -2px; } .ds-badge-status[data-estado=\"vence-hoy\"] { outline: 2px var(--estilo-borde-vence-hoy) var(--color-borde-vence-hoy); }"
     },
     {
       "name": "Custom Checkbox",
@@ -112,7 +270,23 @@
       "refersTo": "plegable",
       "description": "Native <details> used for \"Ver calendario\" / \"Ver información del curso\"; 44px summary with its own ▸/▾ marker, opened automatically when arriving by anchor.",
       "html": "<details class=\"ds-plegable\"><summary class=\"ds-plegable__resumen\">Ver calendario</summary><div class=\"ds-plegable__cuerpo\"><h3>Horario de clases</h3><p>Contenido del plegable, sin banda de fondo alterna.</p></div></details>",
-      "css": ".ds-plegable { margin-top: 0.75rem; color: var(--color-texto); } .ds-plegable__resumen { display: flex; align-items: center; gap: 0.4rem; width: fit-content; max-width: 100%; min-height: 44px; list-style: none; cursor: pointer; color: var(--color-texto); font-weight: 600; } .ds-plegable__resumen::-webkit-details-marker { display: none; } .ds-plegable__resumen::before { content: \"▸\"; } .ds-plegable[open] > .ds-plegable__resumen::before { content: \"▾\"; } .ds-plegable__resumen:focus-visible { outline: 3px solid var(--color-turquesa); outline-offset: 2px; } :root[data-theme=\"claro\"] .ds-plegable__resumen:focus-visible { outline-color: var(--color-primario); } .ds-plegable__cuerpo { display: flex; flex-direction: column; gap: 1.2rem; padding-top: 0.5rem; } .ds-plegable__cuerpo h3 { margin: 0; }"
+      "css": ".ds-plegable { margin-top: 0.75rem; color: var(--color-texto); } .ds-plegable__resumen { display: flex; align-items: center; gap: 0.4rem; width: fit-content; max-width: 100%; min-height: 44px; list-style: none; cursor: pointer; color: var(--color-texto); font-weight: 600; } .ds-plegable__resumen::-webkit-details-marker { display: none; } .ds-plegable__resumen::before { content: \"▸\"; } .ds-plegable[open] > .ds-plegable__resumen::before { content: \"▾\"; } .ds-plegable__resumen:focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; } .ds-plegable__cuerpo { display: flex; flex-direction: column; gap: 1.2rem; padding-top: 0.5rem; } .ds-plegable__cuerpo h3 { margin: 0; }"
+    },
+    {
+      "name": "Atajo Chip",
+      "kind": "chip",
+      "refersTo": "atajo-chip",
+      "description": "Section shortcut on the Trabajos pages (nav.atajos-trabajos, between the trimester banner and main). Pill link, 44px tall, in a single horizontally scrolling row with a fade at the end and the last chip left cut as a hint. No active state (no aria-current). Hidden when the side index is active (min-width 1440px, fine pointer, no reduced motion).",
+      "html": "<nav class=\"ds-atajos\" aria-label=\"Atajos de esta página\"><a class=\"ds-atajo-chip\" href=\"#tareas\">Tareas</a><a class=\"ds-atajo-chip\" href=\"#entrega\">Entregar</a><a class=\"ds-atajo-chip\" href=\"#rubricas\">Rúbricas</a><a class=\"ds-atajo-chip\" href=\"#actividades\">Actividades</a><a class=\"ds-atajo-chip\" href=\"#proyectos\">Proyectos</a></nav>",
+      "css": ".ds-atajos { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding: 0.5rem 1.5rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); } .ds-atajos::-webkit-scrollbar { display: none; } .ds-atajo-chip { display: inline-flex; align-items: center; flex-shrink: 0; min-height: 44px; padding: 0 1rem; background-color: var(--color-superficie-alterna); color: var(--color-texto); border: 1px solid var(--color-texto-suave); border-radius: var(--radio-full); font-size: var(--tamano-fuente-secundario); font-weight: 600; white-space: nowrap; text-decoration: none; } .ds-atajo-chip:hover { background-color: var(--color-superficie); border-color: var(--color-texto); } .ds-atajo-chip:focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }"
+    },
+    {
+      "name": "Estado de carga",
+      "kind": "custom",
+      "refersTo": "estado-carga",
+      "description": "Single loading/error component for student progress (crearEstadoCarga). Cargando: role=\"status\", CSS ring (static ⏳ with prefers-reduced-motion). Error: role=\"alert\", message, help text and a 44px Reintentar button, border and icon in --color-error-formulario. A query error is never painted as an empty list or \"0 de N\"; after 10 s without an answer the state becomes error. A discreet one-line variant (\"Progreso no disponible\") accompanies a full notice.",
+      "html": "<div class=\"ds-estado-carga\" data-estado=\"cargando\" role=\"status\"><span class=\"ds-estado-carga__icono\" aria-hidden=\"true\">⏳</span><p class=\"ds-estado-carga__texto\">Cargando tu progreso…</p></div><div class=\"ds-estado-carga\" data-estado=\"error\" role=\"alert\"><span class=\"ds-estado-carga__icono\" aria-hidden=\"true\">⚠️</span><p class=\"ds-estado-carga__texto\">No se pudo cargar tu progreso</p><p class=\"ds-estado-carga__ayuda\">Revisa tu conexión e inténtalo de nuevo.</p><button type=\"button\" class=\"ds-estado-carga__reintentar\">Reintentar</button></div>",
+      "css": ".ds-estado-carga { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 0.75rem; row-gap: 0.25rem; box-sizing: border-box; min-height: 4rem; margin: 0 0 0.75rem; padding: 0.85rem 1rem; background-color: var(--color-superficie); color: var(--color-texto); border: 1px solid var(--color-borde); border-radius: var(--radio-md); } .ds-estado-carga[data-estado=\"error\"] { border: 2px solid var(--color-error-formulario); } .ds-estado-carga__icono { grid-column: 1; grid-row: 1 / span 3; align-self: start; display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; font-size: 1.5rem; line-height: 1; } .ds-estado-carga[data-estado=\"error\"] .ds-estado-carga__icono { color: var(--color-error-formulario); } .ds-estado-carga__texto, .ds-estado-carga__ayuda { grid-column: 2; margin: 0; color: var(--color-texto); } .ds-estado-carga__texto { font-size: var(--tamano-fuente-cuerpo); font-weight: 700; } .ds-estado-carga__ayuda { font-size: var(--tamano-fuente-secundario); } .ds-estado-carga__reintentar { grid-column: 2; justify-self: start; margin-top: 0.35rem; min-height: 44px; background-color: transparent; color: var(--color-texto); border: 2px solid var(--color-borde); border-radius: var(--radio-md); padding: 0.55rem 1.1rem; font-weight: 700; cursor: pointer; } .ds-estado-carga__reintentar:focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }"
     }
   ],
   "narrative": {
@@ -145,6 +319,11 @@
         "name": "The One-Shadow Rule",
         "body": "Every resting surface uses the same ambient shadow token. Don't invent a second elevation tier for a \"more important\" card — reach for color, border, or the confirmed hover lift (translateY(-4px) + border→turquoise) instead.",
         "section": "elevation"
+      },
+      {
+        "name": "The Status Vocabulary Rule",
+        "body": "Delivery state has one vocabulary across the whole site (ESTADOS_ENTREGA): ✅ Entregado, Por hacer, ⏰ Vence hoy, ⚠️ Vencido. A state is always word + icon + color, never color alone; Vence hoy and Vencido draw their border with theme-aware tokens (--color-borde-vencido, --color-borde-vence-hoy) so it reaches 3:1 in every theme. Recuperación 3°C keeps Abierto/Cerrado and the diagnostic exam keeps Completada/Pendiente because they are not deliveries. A failed progress query is shown as an error with Reintentar, never as an empty state.",
+        "section": "components"
       }
     ],
     "dos": [
@@ -153,7 +332,8 @@
       "Do reserve the four status colors (estado-completado/progreso/pendiente/vencido) exclusively for progress, completion badges, and rubric-level indicators — see the Status-Color Exclusivity Rule.",
       "Do default to the pill shape (border-radius: 9999px) for buttons, tabs, and badges; reach for 8–16px radii only for larger containers (cards, modals).",
       "Do give every hover-capable card the same signature: translateY(-4px) + border-color → turquoise, 0.2s ease transition.",
-      "Do reference the existing CSS custom properties (var(--color-*), var(--radio-*), var(--espacio-*)) instead of hardcoding a new hex or px value the token system already covers."
+      "Do reference the existing CSS custom properties (var(--color-*), var(--radio-*), var(--espacio-*)) instead of hardcoding a new hex or px value the token system already covers.",
+      "Do draw every focus ring with var(--color-foco) (3px, offset 2px); it resolves per theme to at least 3:1. Never hardcode a focus color."
     ],
     "donts": [
       "Don't introduce a second accent hue. Turquoise is the only accent; a new \"brand color\" would break the two-hue identity this whole system is built on.",
