@@ -121,6 +121,13 @@ const PARES_CONTRASTE = [
     nota: "Anillo de foco (:focus-visible global, riel, barra inferior) - no texto, 3:1",
   },
   {
+    // Texto del :hover de la barra inferior (color-texto) sobre su fondo.
+    fg: "--color-texto",
+    bg: "--color-superficie-baja",
+    tamano: "normal",
+    nota: "Barra inferior: hover vs fondo",
+  },
+  {
     // No texto (1.4.11): summary y enlaces sobre secciones alternas
     // (p. ej. secuencias en trimestre-N-practica). Es el par más justo
     // en claros: menta-tecnologico ~3.13, fin-de-curso ~3.42.
