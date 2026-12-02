@@ -7064,7 +7064,7 @@ function crearTarjetaRecuperacion(item) {
   return tarjeta;
 }
 
-// Oculta/muestra la sección, sus 2 enlaces del submenú (flyout + sheet) y
+// Oculta/muestra la sección, sus 2 enlaces del submenú (flyout del riel) y
 // su chip de atajos (.atajos-trabajos) con la misma condición. Una sección
 // oculta nunca intersecta, así que activarResaltadoDeNavegacion() y las
 // migas de pan la ignoran solas.
@@ -10244,7 +10244,7 @@ function agendarAutodesaparicion(toast, ms) {
 }
 
 // mensaje: texto corto de una sola línea. opciones.icono: string, por
-// defecto "✅". Misma sensación de animación que los flyouts/sheets
+// defecto "✅". Misma sensación de animación que los flyouts del riel
 // (opacity + translateY, 0.2s ease, ver css/style.css) — mismo timing
 // ya usado en el sitio, no uno nuevo. Se autodesaparece a los 2.5s.
 function mostrarToast(mensaje, opciones = {}) {
@@ -10418,8 +10418,8 @@ let eventoActivo = null;
 
 // Aplica un tema (slug de TEMAS_DISPONIBLES, o de EVENTOS_DISPONIBLES
 // cuando hay un evento forzado) al <html> y sincroniza el ícono/
-// aria-label de cada .boton-tema (hay 2 por página: riel flyout desktop
-// + sheet de la barra inferior en móvil). Ya no alterna entre 2 — el
+// aria-label de .boton-tema (uno por página, en el flyout de Ajustes del
+// riel de escritorio). Ya no alterna entre 2 temas — el
 // botón ahora abre el selector (ver activarSelectorTema); esta función
 // solo refleja cuál es el tema ACTUAL, no calcula "el siguiente".
 function aplicarTema(tema) {
@@ -11215,8 +11215,8 @@ function activarPreviewTemaEnVivo(grid, preview) {
   grid.addEventListener("focusout", alSalir);
 }
 
-// Engancha los 2 botones .boton-tema por página (riel flyout desktop +
-// sheet de la barra inferior en móvil): al hacer clic abren #modal-tema
+// Engancha los botones .boton-tema (flyout de Ajustes del riel de
+// escritorio): al hacer clic abren #modal-tema
 // con el grid de 10 temas recién armado (construirGridTemas), en vez de
 // alternar el tema directo como antes. Cierre por el botón ✕, click en
 // el ::backdrop y ESC nativo del <dialog> — mismo patrón ya usado por
@@ -11948,8 +11948,8 @@ function activarSubmenusSidebar() {
   });
 }
 
-// ---- Motor genérico de paneles con disparador (flyouts del riel y
-// bottom sheets de la barra inferior comparten esta misma mecánica) ----
+// ---- Motor genérico de paneles con disparador (hoy lo usan los flyouts
+// del riel de escritorio) ----
 // Cada botón con aria-haspopup="true" dentro de selectorDisparadores abre
 // su panel asociado, indicado por aria-controls. Reglas de cierre: clic
 // fuera del panel Y de su botón trigger, tecla Escape, o clic de nuevo en
@@ -11957,9 +11957,9 @@ function activarSubmenusSidebar() {
 // usa <dialog> (no cubre el patrón trigger/panel ni "clic afuera"), así
 // que el retorno de foco al trigger se implementa a mano en cada cierre.
 // opciones.alAbrir/alCerrar son ganchos opcionales para efectos extra
-// (bloqueo de scroll, backdrop) que solo necesitan los sheets móviles.
+// (bloqueo de scroll, backdrop); los flyouts del riel no las usan.
 // Devuelve un controlador con cerrarPanel() para que el llamador pueda
-// cerrar el panel abierto desde fuera (ej. gesto de swipe).
+// cerrar el panel abierto desde fuera.
 function activarPanelesConDisparador(selectorDisparadores, claseVisible, opciones = {}) {
   const disparadores = Array.from(document.querySelectorAll(selectorDisparadores));
   if (disparadores.length === 0) return null;
@@ -12026,8 +12026,8 @@ function activarPanelesConDisparador(selectorDisparadores, claseVisible, opcione
 
 // Aplica el multiplicador del nivel (slug de NIVELES_ESCALA_TEXTO) al
 // <html> y sincroniza el estado (etiqueta + disabled de A−/A+) de cada
-// .control-escala-texto — hay 2 por página, igual que .boton-tema
-// (flyout de escritorio + sheet de Perfil en móvil).
+// .control-escala-texto — uno por página, igual que .boton-tema
+// (flyout de Ajustes del riel de escritorio).
 function aplicarEscalaTexto(slug) {
   const indice = NIVELES_ESCALA_TEXTO.findIndex((nivel) => nivel.slug === slug);
   const nivel = NIVELES_ESCALA_TEXTO[indice] || NIVELES_ESCALA_TEXTO[0];
@@ -12114,9 +12114,8 @@ function construirControlEscalaTexto() {
 }
 
 // Inserta el control justo después de "Elegir tema" (.riel-flyout__tema)
-// en los 2 paneles de Ajustes del sitio: #flyout-ajustes (riel de
-// escritorio) y #sheet-perfil (sheet de Perfil en móvil, ver el
-// subtítulo "Ajustes" dentro de ese sheet). Se ancla en
+// en el panel de Ajustes del sitio: #flyout-ajustes (riel de escritorio;
+// la barra inferior de 4 enlaces en móvil no tiene panel de Ajustes). Se ancla en
 // .riel-flyout__tema y no en .boton-tema a secas: admin.html también
 // tiene un .boton-tema propio (header del panel docente) que no lleva
 // esa clase extra, así que queda fuera a propósito — el panel docente no
@@ -12209,58 +12208,6 @@ function activarTooltipsInfo() {
 // Riel de navegación (Discord/Notion-style, desktop ≥1024px).
 function activarFlyoutsRiel() {
   activarPanelesConDisparador('.riel [aria-haspopup="true"]', "riel-flyout--visible");
-}
-
-// Barra inferior + bottom sheets (móvil <1024px): mismo motor que el
-// riel, con dos extras propios de un sheet — backdrop semitransparente
-// detrás y bloqueo de scroll del body mientras está abierto — y cierre
-// adicional por swipe hacia abajo sobre el propio sheet.
-function activarSheetsMovil() {
-  const backdrop = document.getElementById("sheet-backdrop");
-  const prefiereMovimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DURACION_MS = prefiereMovimientoReducido ? 0 : 220;
-
-  const controlador = activarPanelesConDisparador(
-    '.barra-inferior [aria-haspopup="true"]',
-    "bottom-sheet--visible",
-    {
-      duracionMs: DURACION_MS,
-      alAbrir: () => {
-        document.body.classList.add("body--sheet-abierto");
-        if (!backdrop) return;
-        backdrop.hidden = false;
-        void backdrop.offsetWidth;
-        backdrop.classList.add("sheet-backdrop--visible");
-      },
-      alCerrar: () => {
-        document.body.classList.remove("body--sheet-abierto");
-        if (!backdrop) return;
-        backdrop.classList.remove("sheet-backdrop--visible");
-        setTimeout(() => { backdrop.hidden = true; }, DURACION_MS);
-      },
-    }
-  );
-  if (!controlador) return;
-
-  // Cierre por swipe hacia abajo: umbral simple de distancia vertical
-  // entre touchstart y touchend, sin inercia ni seguimiento visual del
-  // dedo (el sheet ya anima su salida vía CSS al recibir la clase
-  // "visible" — ver activarPanelesConDisparador).
-  const UMBRAL_SWIPE_PX = 60;
-  document.querySelectorAll(".bottom-sheet").forEach((sheet) => {
-    let inicioY = null;
-
-    sheet.addEventListener("touchstart", (evento) => {
-      inicioY = evento.touches[0].clientY;
-    }, { passive: true });
-
-    sheet.addEventListener("touchend", (evento) => {
-      if (inicioY == null) return;
-      const distancia = evento.changedTouches[0].clientY - inicioY;
-      inicioY = null;
-      if (distancia > UMBRAL_SWIPE_PX) controlador.cerrarPanel();
-    }, { passive: true });
-  });
 }
 
 // Los enlaces de la barra lateral que apuntan a secciones dentro de una
@@ -12363,8 +12310,7 @@ function actualizarEnlacesEstudiarTrabajos() {
   });
 }
 
-// Puebla a la vez el flyout de Trimestre del riel (desktop) y el sheet de
-// Trimestre de la barra inferior (móvil): mismo dato (badge, píldora
+// Puebla el flyout de Trimestre del riel (escritorio): mismo dato (badge, píldora
 // "Activo", candados, anclas, tab activa), dos contenedores según
 // breakpoint — por eso todas las consultas de abajo son de página
 // completa (querySelectorAll/[data-*]), no escopeadas a un único flyout.
@@ -12377,7 +12323,7 @@ function actualizarEnlacesTrimestreEnSidebar() {
   // Con historial el resultado sería idéntico, así que no se repite.
   if (!tieneHistorialTrimestre) reescribirEnlacesTrimestreMenu();
 
-  // Píldora "Activo" junto al título del flyout/sheet: solo si el
+  // Píldora "Activo" junto al título del flyout: solo si el
   // trimestre que se está mostrando ahí (TRIMESTRE_ACTUAL en páginas de
   // trimestre, el destino del menú en el resto) es el mismo que
   // trimestreDesbloqueado — no simplemente "el que se visitó por última
@@ -12402,8 +12348,8 @@ function actualizarEnlacesTrimestreEnSidebar() {
   });
 }
 
-// Selector Teoría/Práctica dentro de #flyout-trimestre y #sheet-trimestre
-// (2 copias en el DOM, mismo patrón que el resto de esta sección: alterna
+// Selector Teoría/Práctica dentro de #flyout-trimestre
+// (riel de escritorio; mismo patrón que el resto de esta sección: alterna
 // cuál de las 2 listas de .riel-flyout__lista hermanas se muestra, sin
 // navegar — por eso son <button>, no <a>). data-modo-defecto en
 // .riel-flyout__modo-selector fija qué mitad se ve al cargar: "teoria" en
@@ -12539,8 +12485,8 @@ function actualizarMigaDeSeccion(enlaceActivo) {
 
 // Botón flotante simple "Volver arriba" (desktop y móvil). Antes era un
 // FAB expandible con tema/trimestre-pills/"Ir a..." además de esto; esas
-// tres cosas ya tienen equivalente propio (Ajustes del riel/sheet Perfil,
-// mini-tabs de Trimestre, contenido de los flyouts/sheets) y se quitaron
+// tres cosas ya tienen equivalente propio (Ajustes del riel,
+// mini-tabs de Trimestre, contenido de los flyouts) y se quitaron
 // de aquí para no duplicar la misma función en dos lugares de la interfaz.
 function activarBotonVolverArriba() {
   const boton = document.getElementById("boton-volver-arriba");
@@ -12586,11 +12532,9 @@ function activarBotonVolverArriba() {
 function activarResaltadoDeNavegacion() {
   if (typeof IntersectionObserver === "undefined") return;
 
-  // .nav-anclas marca las listas de enlaces de Inicio/Trimestre tanto en
-  // los flyouts del riel (desktop) como en los sheets de la barra
-  // inferior (móvil) — el resaltado debe marcar el enlace activo en
-  // ambos contenedores a la vez, aunque solo uno sea visible según el
-  // breakpoint.
+  // .nav-anclas marca las listas de enlaces de Inicio/Trimestre en
+  // los flyouts del riel (escritorio) — el resaltado debe marcar el enlace activo en
+  // todas las listas a la vez, aunque el flyout esté cerrado.
   const enlaces = Array.from(document.querySelectorAll('.nav-anclas a[href^="#"]'));
   if (enlaces.length === 0) return;
 
@@ -12611,7 +12555,7 @@ function activarResaltadoDeNavegacion() {
 
   function marcarActivo(enlaceActivo) {
     // Comparación por href (no por referencia): el mismo destino existe
-    // dos veces en el DOM (flyout de escritorio + sheet móvil) y ambas
+    // más de una vez en el DOM (p. ej. en varios flyouts) y todas
     // copias deben resaltarse juntas, no solo la que disparó el cálculo.
     const hrefActivo = enlaceActivo.getAttribute("href");
     enlaces.forEach((enlace) => {
@@ -12700,10 +12644,9 @@ async function renderizarTodo() {
   activarExpansionReglamento();
 }
 
-// .selector-grupo-control: hay dos <select> físicos en el DOM (uno en el
-// flyout Ajustes del riel, otro en el sheet Perfil de la barra inferior —
-// no pueden compartir id), sincronizados por esta misma función en vez de
-// duplicarla. Mismo patrón que ya usa aplicarTema() con .boton-tema.
+// .selector-grupo-control: hoy hay un solo <select> por página (flyout
+// Ajustes del riel); se recorre por clase y no por id para sincronizar
+// todas las copias si algún día vuelve a haber más de una. Mismo patrón que ya usa aplicarTema() con .boton-tema.
 //
 // La primera <option> ("Todos los grupos" en el HTML) solo es real para
 // docentes; para el resto se convierte en el marcador "Elige tu grupo",
@@ -12724,9 +12667,9 @@ function sincronizarSelectorGrupo(valor) {
 // pertenece como texto fijo (no lo puede cambiar); el <select> manual
 // solo aplica a visitantes sin sesión y a docentes. Se llama desde
 // aplicarEstadoGrupo(), con modoGrupo/grupoActual ya resueltos. Actualiza
-// a la vez el flyout de escritorio y el sheet Perfil de móvil (selectores
+// a la vez los flyouts del riel de escritorio (selectores
 // .campo-grupo-selector-slot/.texto-grupo-alumno-slot, uno de cada por
-// contenedor) — mismo dato, dos contenedores según breakpoint.
+// contenedor).
 function actualizarFlyoutAjustesGrupo() {
   const camposSelector = document.querySelectorAll(".campo-grupo-selector-slot");
   const textosFijos = document.querySelectorAll(".texto-grupo-alumno-slot");
@@ -13347,15 +13290,14 @@ async function sincronizarTemaConCuenta(temaPreferido) {
 
 // Avatar con inicial: con nombre conocido (alumno o docente, cualquiera
 // con sesión iniciada) reemplaza el emoji 👤 genérico por un círculo con
-// la inicial, en los tres lugares donde vive un ícono de Perfil — el
-// disparador del riel (desktop), el disparador de la barra inferior y la
-// cabecera del propio sheet (ambos móvil). Sin nombre (visitante sin
-// sesión) los tres vuelven al emoji. En admin.html #riel-boton-perfil es
+// la inicial, en los lugares donde vive un ícono de Perfil — el
+// disparador del riel (escritorio) y el disparador de la barra inferior
+// (móvil). Sin nombre (visitante sin sesión) ambos vuelven al emoji. En admin.html #riel-boton-perfil es
 // un <span> decorativo (sin flyout ni comportamiento de clic, ver
 // admin.html) — esta función solo le pinta la inicial, igual que a los
 // disparadores reales de las demás páginas.
 function actualizarAvatarPerfil(nombre) {
-  document.querySelectorAll("#riel-boton-perfil, #boton-inferior-perfil, #sheet-perfil-avatar").forEach((destino) => {
+  document.querySelectorAll("#riel-boton-perfil, #boton-inferior-perfil").forEach((destino) => {
     const contenido = document.createElement("span");
     contenido.setAttribute("aria-hidden", "true");
     if (nombre) {
@@ -13394,7 +13336,7 @@ async function actualizarUISesion() {
   // cambio; candidata a limpieza en un pase aparte junto con la barra
   // lateral legada. .perfil-nivel-pill es el patrón vigente: la píldora
   // vive aparte del disparador, una copia por contenedor (flyout de
-  // escritorio y sheet Perfil de la barra inferior).
+  // escritorio del riel).
   const elementos = document.querySelectorAll("[data-boton-cuenta]");
   const etiquetasNivel = document.querySelectorAll(".perfil-nivel-pill");
 
@@ -13434,8 +13376,7 @@ async function actualizarUISesion() {
   const avanceGeneral = perfil && paginaConNivel ? await calcularAvanceGeneralAlumno(perfil) : null;
   const nivelAlumno = avanceGeneral != null ? calcularNivelAlumno(avanceGeneral) : null;
 
-  // Pill de Nivel del flyout Perfil (riel) y del sheet Perfil (barra
-  // inferior) — misma etiqueta que ya arma construirTarjetaNivel() en
+  // Pill de Nivel del flyout Perfil (riel) — misma etiqueta que ya arma construirTarjetaNivel() en
   // progreso.html, no un cálculo nuevo. Se oculta fuera de las páginas
   // con gate de nivel (paginaConNivel) o si el alumno aún no tiene avance
   // calculable.
@@ -26843,7 +26784,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   actualizarUISesion();
   activarSubmenusSidebar();
   activarFlyoutsRiel();
-  activarSheetsMovil();
   activarSelectorModoTrimestre();
   activarControlEscalaTexto();
   activarTooltipsInfo();

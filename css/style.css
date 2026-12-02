@@ -9705,7 +9705,7 @@ summary {
 /* ---------- Botón flotante "Volver arriba" ----------
    Antes era un FAB expandible (tema, trimestre-pills, "Ir a..." además de
    esto); las tres se retiraron por tener ya equivalente propio en el
-   riel/sheets — ver activarBotonVolverArriba() en js/main.js. Conserva la
+   riel y la barra inferior — ver activarBotonVolverArriba() en js/main.js. Conserva la
    posición/z-index/paleta que ya tenía el FAB. */
 .fab-volver-arriba {
   position: fixed;
@@ -9767,9 +9767,7 @@ summary {
     transition: none;
   }
 
-  .riel-flyout,
-  .bottom-sheet,
-  .sheet-backdrop {
+  .riel-flyout {
     transition: none;
   }
 
@@ -9805,7 +9803,7 @@ summary {
    desde que la navegación pasó a .riel/.barra-inferior (ver la
    nota en "RIEL DE NAVEGACIÓN" más abajo en este archivo) — así que no hay
    nada arriba de lo que esquivar en ninguna página ni breakpoint.
-   Mismos opacity+translateY a 0.2s ease que ya usan los flyouts/sheets —
+   Mismos opacity+translateY a 0.2s ease que ya usan los flyouts del riel —
    no se inventa timing nuevo.
 
    4 variantes por color vía [data-tipo] (mismo patrón que .badge-estado
@@ -10630,7 +10628,7 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 }
 
 /* Selector Teoría/Práctica (Opción B: tarjetas grandes) — vive dentro de
-   #flyout-trimestre y #sheet-trimestre, entre los tabs 1°/2°/3° y la
+   #flyout-trimestre, entre los tabs 1°/2°/3° y la
    lista de enlaces. Alterna qué mitad de esa lista se muestra (ver
    activarSelectorModoTrimestre() en js/main.js); son <button>, no <a>,
    porque no navegan por sí solos. */
@@ -10741,7 +10739,7 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 }
 
 /* Control de tamaño de texto (accesibilidad visual) — inyectado por JS
-   justo después de .riel-flyout__tema en #flyout-ajustes/#sheet-perfil,
+   justo después de .riel-flyout__tema en #flyout-ajustes,
    ver activarControlEscalaTexto() en js/main.js. También lleva la clase
    .riel-flyout__campo (etiqueta arriba, control abajo, mismo espaciado
    que el campo "Grupo"), así que solo hace falta layout propio para la
@@ -10761,7 +10759,7 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 
 /* Mismo patrón de botón circular que .calendario__flecha (stepper de
    mes): tamaño, bordes y estado disabled ya probados en el resto del
-   sitio, solo cambia el contexto (superficie del flyout/sheet). */
+   sitio, solo cambia el contexto (superficie del flyout). */
 .control-escala-texto__boton {
   display: inline-flex;
   align-items: center;
@@ -11117,13 +11115,9 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
   font-weight: 600;
 }
 
-/* .barra-inferior__item[aria-expanded="true"]: mismo resaltado que
-   :hover/--activo mientras el sheet de ese ícono está abierto (Inicio,
-   Trimestre, Perfil son <button> con aria-expanded; FAQ/Padres son <a>
-   simples y nunca lo tienen). */
+/* Ítem activo (página actual): color de texto pleno. */
 .barra-inferior__item--activo,
-.barra-inferior__item[aria-current="page"],
-.barra-inferior__item[aria-expanded="true"] {
+.barra-inferior__item[aria-current="page"] {
   color: var(--color-texto);
 }
 
@@ -11156,112 +11150,8 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 
 @media (hover: hover) and (pointer: fine) {
   .barra-inferior__item:hover {
-    color: var(--md-secondary);
+    color: var(--color-texto);
   }
-}
-
-/* Envoltura relativa para el badge del ícono "Trimestre" (.trimestre-badge,
-   reutiliza el posicionamiento absoluto de .riel__badge) — sin esto el
-   badge se ubicaría respecto a todo el botón (icono+texto) en vez de solo
-   el icono. */
-.barra-inferior__icono-envoltura {
-  position: relative;
-  display: inline-flex;
-}
-
-/* ---------- Bottom sheet (barra inferior, móvil): mismo contenido que
-   los flyouts del riel — reutiliza tal cual .riel-flyout__titulo/
-   __titulo-fila/__pill-activo/__lista/__enlace/__trimestre-tabs/__campo/
-   __texto-grupo/__tema/__nivel dentro de .bottom-sheet — solo cambia el
-   contenedor exterior: se desliza desde abajo con esquinas redondeadas
-   arriba y un backdrop detrás, en vez de aparecer pegado a una columna
-   lateral. Ver activarSheetsMovil() en js/main.js. ---------- */
-.bottom-sheet {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-height: min(75vh, 520px);
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  background-color: var(--color-superficie);
-  border-top: 1px solid var(--color-borde);
-  border-radius: var(--radio-lg) var(--radio-lg) 0 0;
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
-  padding: 0.5rem var(--espacio-base) calc(1rem + env(safe-area-inset-bottom, 0));
-  overflow-y: auto;
-  z-index: 95;
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.22s ease, transform 0.22s ease;
-  pointer-events: none;
-}
-
-.bottom-sheet--visible {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-/* Manija visual (decorativa, aria-hidden): indica que el panel es
-   arrastrable, mismo criterio del cierre por swipe hacia abajo. */
-.bottom-sheet__manija {
-  align-self: center;
-  width: 36px;
-  height: 4px;
-  border-radius: var(--radio-full);
-  background-color: var(--color-borde);
-  margin-bottom: 0.4rem;
-  flex-shrink: 0;
-}
-
-/* Subtítulo "Ajustes" dentro del sheet Perfil, separando la sección
-   plegada (grupo + tema) del resto del contenido de perfil. */
-.bottom-sheet__subtitulo {
-  margin-top: 0.75rem;
-}
-
-/* Cabecera del sheet Perfil: avatar + píldora de Nivel lado a lado. El
-   avatar por defecto (emoji, sin sesión) se ve más grande que el ícono
-   normal de riel/barra inferior para que la cabecera no se vea vacía. */
-.sheet-perfil__cabecera {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.5rem;
-}
-
-.sheet-perfil__cabecera .riel__avatar {
-  width: 44px;
-  height: 44px;
-  font-size: var(--tamano-fuente-subtitulo-tarjeta);
-}
-
-.sheet-perfil__cabecera span[aria-hidden="true"]:not(.riel__avatar) {
-  font-size: var(--tamano-fuente-avatar-hero);
-  line-height: 1;
-}
-
-/* ---------- Backdrop semitransparente detrás del sheet abierto ---------- */
-.sheet-backdrop {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  z-index: 94;
-  opacity: 0;
-  transition: opacity 0.22s ease;
-  pointer-events: none;
-}
-
-.sheet-backdrop--visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* ---------- Bloqueo de scroll del body con un sheet abierto ---------- */
-.body--sheet-abierto {
-  overflow: hidden;
 }
 
 /* ---------- Foco accesible en los componentes nuevos ---------- */
@@ -11271,10 +11161,7 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 .riel-flyout button:focus-visible,
 .riel-flyout select:focus-visible,
 .barra-inferior a:focus-visible,
-.barra-inferior button:focus-visible,
-.bottom-sheet a:focus-visible,
-.bottom-sheet button:focus-visible,
-.bottom-sheet select:focus-visible {
+.barra-inferior button:focus-visible {
   outline: 3px solid var(--color-foco);
   outline-offset: 2px;
 }
@@ -11297,15 +11184,6 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 
   .barra-inferior {
     display: none;
-  }
-
-  /* Cinturón de seguridad: si un sheet quedó abierto en móvil y la
-     ventana cruza a escritorio (resize, no solo carga inicial), no debe
-     seguir flotando sobre el riel — activarSheetsMovil() no escucha
-     cambios de breakpoint, así que esto se resuelve solo con CSS. */
-  .bottom-sheet,
-  .sheet-backdrop {
-    display: none !important;
   }
 
   body:has(.riel) {
@@ -16217,8 +16095,6 @@ button.badge-estado {
   .riel,
   .barra-inferior,
   .riel-flyout,
-  .bottom-sheet,
-  .sheet-backdrop,
   .migas-de-pan,
   .fab-volver-arriba,
   #contenedor-toast,
@@ -17503,7 +17379,7 @@ body.modo-demo-toast-visible {
   position: sticky;
   top: var(--desplazo-barra-grupo);
   margin-top: var(--desplazo-barra-grupo);
-  z-index: var(--capa-barra); /* debajo de barra-inferior y sheets (80+) */
+  z-index: var(--capa-barra); /* debajo de la barra-inferior (80+) */
   display: flex;
   align-items: center;
   justify-content: space-between;
