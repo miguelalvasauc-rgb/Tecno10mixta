@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Valida contraste WCAG AA de la paleta institucional en los 10 temas
+ * Valida contraste WCAG AA de la paleta institucional en los 20 temas
  * de Tecno10mixta. Standalone, sin dependencias — solo Node nativo (fs).
  *
  * Uso: node scripts/validate_palette.js
@@ -151,9 +151,8 @@ const PARES_CONTRASTE = [
 ];
 
 // Orden del selector de 10 temas (TEMAS_DISPONIBLES en js/main.js).
-// Cualquier otro bloque :root[data-theme="..."] encontrado en el CSS
-// (p.ej. temas de evento como navidad/dia-de-muertos) se reporta aparte,
-// como bonus, sin bloquear el exit code por sí solo.
+// Cualquier otro bloque completo :root[data-theme="..."] del CSS (temas de
+// evento/recompensa) tambien se evalua y cuenta para el exit code.
 const TEMAS_SELECTOR = [
   "claro",
   "oscuro",
@@ -354,7 +353,7 @@ function evaluarTema(nombreTema, mapaFusionado) {
 }
 
 function imprimirTema(nombreTema, filas, esBonus) {
-  const etiqueta = esBonus ? `${nombreTema} (evento, fuera del selector de 10)` : nombreTema;
+  const etiqueta = esBonus ? `${nombreTema} (evento/recompensa, fuera del selector de 10)` : nombreTema;
   console.log(`\n=== Tema: ${etiqueta} ===`);
   for (const fila of filas) {
     const parTxt = `${fila.fg} sobre ${fila.bg} [${fila.tamano}]`;
@@ -386,7 +385,13 @@ function main() {
   const nombresDisponibles = Object.keys(temaTokens);
   const temasSelector = TEMAS_SELECTOR.filter((t) => nombresDisponibles.includes(t));
   const temasFaltantes = TEMAS_SELECTOR.filter((t) => !nombresDisponibles.includes(t));
-  const temasBonus = nombresDisponibles.filter((t) => !TEMAS_SELECTOR.includes(t));
+  // Temas de evento/recompensa: bloques completos (con --color-fondo) que
+  // no estan en el selector. Se evaluan igual que los del selector y SI
+  // cuentan para el exit code. Los bloques parciales se omiten.
+  const temasExtra = nombresDisponibles.filter(
+    (t) => !TEMAS_SELECTOR.includes(t) && temaTokens[t]["--color-fondo"]
+  );
+  const temasEvaluar = [...temasSelector, ...temasExtra];
 
   if (temasFaltantes.length) {
     console.log(
@@ -402,10 +407,10 @@ function main() {
   console.log("Validación de contraste WCAG AA — paleta institucional Tecno10mixta");
   console.log(`Umbrales: texto normal >= 4.5:1 · texto grande/bold >= 3:1`);
 
-  for (const nombreTema of temasSelector) {
+  for (const nombreTema of temasEvaluar) {
     const mapaFusionado = { ...globalTokens, ...temaTokens[nombreTema] };
     const filas = evaluarTema(nombreTema, mapaFusionado);
-    imprimirTema(nombreTema, filas, false);
+    imprimirTema(nombreTema, filas, temasExtra.includes(nombreTema));
     for (const f of filas) {
       totalPares++;
       if (f.estado === "falla") {
@@ -417,22 +422,8 @@ function main() {
     }
   }
 
-  if (temasBonus.length) {
-    console.log(`\n--- Temas de evento adicionales encontrados (no bloquean el resultado) ---`);
-    for (const nombreTema of temasBonus) {
-      const mapaFusionado = { ...globalTokens, ...temaTokens[nombreTema] };
-      const filas = evaluarTema(nombreTema, mapaFusionado);
-      // Solo se listan si tienen los tokens base de un tema completo
-      // (evita ruido de bloques parciales tipo overrides puntuales).
-      if (!mapaFusionado["--color-fondo"]) continue;
-      imprimirTema(nombreTema, filas, true);
-      // No suman a huboFallo/exit code: no son parte del selector de 10
-      // temas, son overrides temporales de config_sitio.tema_evento_activo.
-    }
-  }
-
   console.log(
-    `\nResumen: ${totalPares} pares evaluados en ${temasSelector.length} temas · ${totalFallos} fallo(s) · ${totalSinDatos} sin datos`
+    `\nResumen: ${totalPares} pares evaluados en ${temasEvaluar.length} temas (${temasSelector.length} del selector + ${temasExtra.length} de evento/recompensa) · ${totalFallos} fallo(s) · ${totalSinDatos} sin datos`
   );
 
   process.exit(huboFallo ? 1 : 0);
