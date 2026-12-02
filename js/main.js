@@ -6656,7 +6656,8 @@ function activarAperturaPlegablesPorAncla() {
 // vuelve a crear dentro de un grupo cerrado y nadie lo reabría. Ahí abre
 // los plegables y recoloca solo si el destino no se ve, para no mover a
 // quien ya está donde estaba. Con las secciones fijas de Trabajos
-// (ANCLAS_PRACTICA) la restauración del navegador también falla: vuelve a la
+// (ANCLAS_PRACTICA, y cualquier <section id> hija de #main-content en las
+// prácticas) la restauración del navegador también falla: vuelve a la
 // posición guardada antes de que el contenido de arriba termine de crecer.
 // Para ellas no se sigue cada cambio de alto: una sola revisión al
 // asentarse la carga, y solo si la sección no se ve.
@@ -6673,8 +6674,10 @@ function sostenerAnclaEnCarga() {
   const tipo = navegacion?.type;
   if (hash.length < 2 || !["navigate", "reload", "back_forward"].includes(tipo)) return () => {};
   const esTarjeta = /^#(tarea|actividad|proyecto)-/.test(hash);
+  const destinoHash = obtenerDestinoDeAncla(hash);
   const esSeccionFija =
-    /-practica\.html$/.test(window.location.pathname) && ANCLAS_PRACTICA.includes(obtenerDestinoDeAncla(hash)?.id);
+    /-practica\.html$/.test(window.location.pathname) &&
+    (ANCLAS_PRACTICA.includes(destinoHash?.id) || destinoHash?.matches?.("#main-content > section[id]") === true);
   if (tipo !== "navigate" && !esTarjeta && !esSeccionFija) return () => {};
   const soloSiNoSeVe = tipo !== "navigate";
   const soloAlAsentarse = soloSiNoSeVe && !esTarjeta;
@@ -7061,16 +7064,17 @@ function crearTarjetaRecuperacion(item) {
   return tarjeta;
 }
 
-// Oculta/muestra la sección y sus 2 enlaces del submenú (flyout + sheet)
-// con la misma condición. Una sección oculta nunca intersecta, así que
-// activarResaltadoDeNavegacion() y las migas de pan la ignoran solas.
+// Oculta/muestra la sección, sus 2 enlaces del submenú (flyout + sheet) y
+// su chip de atajos (.atajos-trabajos) con la misma condición. Una sección
+// oculta nunca intersecta, así que activarResaltadoDeNavegacion() y las
+// migas de pan la ignoran solas.
 async function renderizarRecuperacion3C() {
   const seccion = document.getElementById("recuperacion-3c");
   if (!seccion) return;
 
   const visible = recuperacion3CVisible();
   seccion.hidden = !visible;
-  document.querySelectorAll('.nav-anclas a[href="#recuperacion-3c"]').forEach((enlace) => {
+  document.querySelectorAll('.nav-anclas a[href="#recuperacion-3c"], .atajos-trabajos a[href="#recuperacion-3c"]').forEach((enlace) => {
     enlace.hidden = !visible;
   });
   if (!visible) return;
@@ -7134,7 +7138,7 @@ async function renderizarProyectos3E() {
 
   const visible = proyectos3EVisible();
   seccion.hidden = !visible;
-  document.querySelectorAll('.nav-anclas a[href="#proyectos-3e"]').forEach((enlace) => {
+  document.querySelectorAll('.nav-anclas a[href="#proyectos-3e"], .atajos-trabajos a[href="#proyectos-3e"]').forEach((enlace) => {
     enlace.hidden = !visible;
   });
   if (!visible) return;

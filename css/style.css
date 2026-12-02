@@ -1752,6 +1752,78 @@ a {
   }
 }
 
+/* 3F: atajos de Trabajos (trimestre-N-practica.html), entre el banner y
+   <main>. Una sola fila con scroll horizontal sin barra visible; los chips
+   no tienen estado activo (son atajos, no navegación con "página actual").
+   Tokens del chip copiados de .filtro-burbuja-chip (que no se toca).
+   Indicio de "hay más": degradado a transparente en el borde final (~2rem)
+   y el último chip queda cortado. El padding vertical (8px) es mayor que
+   ancho + offset del anillo de foco (3px + 2px) para que no se recorte. */
+.atajos-trabajos {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 0.5rem 1.5rem; /* 1.5rem = padding lateral de .seccion */
+  scroll-padding-inline: 1.5rem 3rem; /* un chip enfocado no queda bajo el degradado */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+}
+
+.atajos-trabajos::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .atajos-trabajos {
+    padding-inline: var(--margen-desktop);
+    scroll-padding-inline: var(--margen-desktop) 3rem;
+  }
+}
+
+.atajo-chip {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 44px; /* objetivo táctil */
+  padding: 0 1rem;
+  background-color: var(--color-superficie-alterna);
+  color: var(--color-texto);
+  /* No hay token de borde fuerte: --color-texto-suave da >=3:1 contra
+     --color-fondo (medido en los 20 temas, ver reporte 3F). */
+  border: 1px solid var(--color-texto-suave);
+  border-radius: var(--radio-full);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.atajo-chip[hidden] {
+  display: none; /* inline-flex le ganaría al atributo hidden */
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atajo-chip:hover {
+    background-color: var(--color-superficie);
+    border-color: var(--color-texto);
+  }
+}
+
+.atajo-chip:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+/* Con el índice lateral activo los atajos sobran. Misma consulta que
+   CONSULTA_ACTIVACION de js/indice-scroll.js: si cambia allá, cambia aquí. */
+@media (min-width: 1440px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .atajos-trabajos {
+    display: none;
+  }
+}
+
 /* ---------- Navegación ---------- */
 .nav-principal {
   display: flex;
