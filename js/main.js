@@ -8409,7 +8409,7 @@ function renderizarMiSemana(perfil, conFecha, grupo) {
     sr.className = "sr-only";
     sr.textContent =
       (esHoy ? "hoy, " : "") + fechaEnPalabras(iso) + ", " +
-      (n === 0 ? "sin entregas" : n === 1 ? "1 entrega" : n + " entregas");
+      (n === 0 ? "sin entregas" : n === 1 ? "1 entrega por hacer" : n + " entregas por hacer");
     li.appendChild(sr);
     lista.appendChild(li);
   });
@@ -8423,7 +8423,7 @@ function renderizarMiSemana(perfil, conFecha, grupo) {
     punto.className = "mi-semana__punto";
     punto.setAttribute("aria-hidden", "true");
     punto.textContent = icono;
-    leyenda.append(punto, document.createTextNode("Entrega pendiente"));
+    leyenda.append(punto, document.createTextNode("Por hacer"));
     cont.appendChild(leyenda);
   } else {
     const vacio = document.createElement("p");
