@@ -34,6 +34,8 @@
   --md-on-surface: #f5f0e6;
   --md-surface-container-low: #32302a;
   --md-outline-variant: #434749;
+  /* A2-2: borde del contador activo de Trabajos; navy en claros, el foco en oscuros (>=3:1 sobre superficie y fondo). */
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="claro"] {
@@ -62,6 +64,8 @@
   --color-primario-texto: #E8EEF4;
   --color-primario-texto-suave: #C7D4E4;
   --sombra: 0 8px 20px rgba(27, 58, 107, 0.12);
+  /* A2-2: borde del contador activo de Trabajos; navy en claros, el foco en oscuros (>=3:1 sobre superficie y fondo). */
+  --color-borde-activo: #1B3A6B;
 }
 
 /* ---------- 8 temas nuevos (selector de temas, Fase 2) ----------
@@ -121,6 +125,7 @@
      (fallback del :root base) sin importar el tema activo. */
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="gamer-rgb"] {
@@ -158,6 +163,7 @@
   /* Fase 16: solo encabezados (--font-cuerpo se queda en Inter) — ver
      @font-face de Rajdhani junto a Quicksand/Inter/IBM Plex Mono. */
   --font-encabezados: "Rajdhani", var(--fuente-titulos);
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="cyberpunk-gold"] {
@@ -187,6 +193,7 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="galaxia"] {
@@ -208,6 +215,7 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="rosa-pastel"] {
@@ -250,6 +258,7 @@
   /* Fase 16: solo encabezados (--font-cuerpo se queda en Inter) — ver
      @font-face de Fredoka junto a Quicksand/Inter/IBM Plex Mono. */
   --font-encabezados: "Fredoka", var(--fuente-titulos);
+  --color-borde-activo: #1B3A6B;
 }
 
 :root[data-theme="bosque-calido"] {
@@ -278,6 +287,7 @@
   /* Fase 16: solo encabezados (--font-cuerpo se queda en Inter) — ver
      @font-face de Fraunces junto a Quicksand/Inter/IBM Plex Mono. */
   --font-encabezados: "Fraunces", var(--fuente-titulos);
+  --color-borde-activo: #1B3A6B;
 }
 
 :root[data-theme="menta-tecnologico"] {
@@ -316,6 +326,7 @@
   --sombra: 0 8px 20px rgba(13, 148, 136, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: #1B3A6B;
 }
 
 :root[data-theme="editorial-sepia"] {
@@ -344,6 +355,7 @@
   /* Fase 16: solo encabezados (--font-cuerpo se queda en Inter) — ver
      @font-face de Playfair Display junto a Quicksand/Inter/IBM Plex Mono. */
   --font-encabezados: "Playfair Display", var(--fuente-titulos);
+  --color-borde-activo: #1B3A6B;
 }
 
 /* "Tema de evento" — Navidad, el primero de una serie (Día de Muertos,
@@ -377,6 +389,7 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 /* Segundo "tema de evento" — Día de Muertos, mismo patrón que Navidad
@@ -412,6 +425,7 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 /* Tercer "tema de evento" — Regreso a Clases, mismo patrón que Navidad/
@@ -469,6 +483,7 @@
   --sombra: 0 8px 20px rgba(29, 99, 216, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: #1B3A6B;
 }
 
 /* Cuarto "tema de evento" — Independencia, mismo patrón que los 3
@@ -510,6 +525,7 @@
   --sombra: 0 8px 20px rgba(0, 99, 65, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: #1B3A6B;
 }
 
 /* Quinto "tema de evento" — Amor y Amistad, mismo patrón que los 4
@@ -563,6 +579,7 @@
   --sombra: 0 8px 20px rgba(187, 38, 90, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: #1B3A6B;
 }
 
 /* Sexto "tema de evento" — Día del Maestro, mismo patrón que los 5
@@ -599,6 +616,7 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 /* Séptimo "tema de evento" — Fin de Curso, mismo patrón que los 6
@@ -645,6 +663,7 @@
   --sombra: 0 8px 20px rgba(2, 132, 199, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: #1B3A6B;
 }
 
 /* ---------- 3 temas de recompensa nuevos (Fase 10) ----------
@@ -682,6 +701,7 @@
      único real 400, declarado como rango "400 900" para que 600/700
      usen el glifo tal cual sin negrita sintética). */
   --font-encabezados: "Anton", var(--fuente-titulos);
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="laboratorio-ciencia"] {
@@ -709,6 +729,7 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="terminal-cian"] {
@@ -742,6 +763,7 @@
      está activo — el resto de temas/páginas nunca la descargan. */
   --font-encabezados: "IBM Plex Mono", var(--fuente-titulos);
   --font-cuerpo: "IBM Plex Mono", var(--fuente-base);
+  --color-borde-activo: var(--color-foco);
 }
 
 /* Turquesa siempre disponible como color secundario de marca (badges, tags) */
@@ -1822,6 +1844,125 @@ a {
   .atajos-trabajos {
     display: none;
   }
+}
+
+/* A2-2: contadores de Trabajos (#contadores-trabajos, trimestre-N-practica.html),
+   dentro de <main> antes de Próximas fechas. Mismo ancho y márgenes que
+   .aviso-progreso-trabajos. Ocultos con [data-oculto] (no con [hidden]: la
+   regla global [hidden] lleva !important y no dejaría reservar el alto);
+   mientras el progreso carga (html[data-estado-progreso="cargando"]) se
+   reserva su alto con visibility para que nada salte cuando aparecen; con
+   "error" no se muestran (el aviso con Reintentar ocupa su lugar). Colores
+   de estado = .badge-estado[data-estado] (fijos en todos los temas);
+   Vencido: superficie + texto + contorno rojo. */
+.contadores-trabajos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 0;
+  container: contadores-trabajos / inline-size;
+}
+
+.contadores-trabajos[data-oculto] {
+  display: none;
+}
+
+html[data-estado-progreso="cargando"] .contadores-trabajos,
+html[data-estado-progreso="cargando"] .contadores-trabajos[data-oculto] {
+  display: grid;
+  visibility: hidden;
+}
+
+html[data-estado-progreso="error"] .contadores-trabajos {
+  display: none;
+}
+
+.contador-trabajo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: 4.5rem;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid var(--color-texto-suave);
+  border-radius: var(--radio-md);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.contador-trabajo__numero {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ícono y palabra en una sola línea (mismos íconos que .badge-estado: ✅
+   Entregado, Por hacer sin ícono, ⚠️ Vencido). Si el bloque es tan angosto
+   que "✅ Entregado" no cabe, la container query de abajo apila ícono
+   sobre palabra en los 3 contadores a la vez, nunca en uno solo. El corte
+   va en rem: escala con --escala-texto igual que el texto. Medido: los 3
+   en una línea piden ~18.94rem de bloque; a 360 px el bloque mide 19.5rem
+   con texto Normal (cabe) y menos de 17rem con Grande/Muy grande (apila). */
+.contador-trabajo__etiqueta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@container contadores-trabajos (max-width: 19.25rem) {
+  .contador-trabajo__etiqueta {
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+}
+
+.contador-trabajo[data-estado="pendiente"] {
+  background-color: var(--color-estado-pendiente);
+  color: #2A1D02;
+}
+
+.contador-trabajo[data-estado="completada"] {
+  background-color: var(--color-estado-completado);
+  color: #04211D;
+}
+
+/* Contorno con box-shadow inset (no outline) para dejar el outline libre
+   a los anillos de foco y de activo. */
+.contador-trabajo[data-estado="atrasada"] {
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: inset 0 0 0 2px var(--color-borde-vencido);
+}
+
+/* Activo (filtro, A2-2d): anillo --color-borde-activo separado 3px del
+   botón, así queda sobre el fondo de la página (par validado) y se
+   distingue también del relleno turquesa de Entregado en temas oscuros.
+   Con foco de teclado, el anillo de :focus-visible lo reemplaza. */
+.contador-trabajo[aria-pressed="true"] {
+  outline: 3px solid var(--color-borde-activo);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contador-trabajo:hover {
+    border-color: var(--color-texto);
+  }
+}
+
+.contador-trabajo:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 5px;
 }
 
 /* ---------- Navegación ---------- */
@@ -11211,14 +11352,16 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
      secciones normales (antes invadía ese padding). */
   body:has(.riel) .seccion:not(.seccion--alterna),
   body:has(.riel) .seccion--alterna > *,
-  body:has(.riel) .aviso-progreso-trabajos {
+  body:has(.riel) .aviso-progreso-trabajos,
+  body:has(.riel) .contadores-trabajos {
     margin-left: max(0px, calc(50% - 590px - 30px));
     margin-right: auto;
   }
 
   body:has(.barra-lateral) .seccion:not(.seccion--alterna),
   body:has(.barra-lateral) .seccion--alterna > *,
-  body:has(.barra-lateral) .aviso-progreso-trabajos {
+  body:has(.barra-lateral) .aviso-progreso-trabajos,
+  body:has(.barra-lateral) .contadores-trabajos {
     margin-left: max(0px, calc(50% - 590px - 128px));
     margin-right: auto;
   }

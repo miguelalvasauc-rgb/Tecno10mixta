@@ -5092,6 +5092,30 @@ function obtenerPendientesOrdenados(pendientes, grupo) {
     .sort((a, b) => a.iso.localeCompare(b.iso));
 }
 
+// A2-2: trabajo "más próximo" entre candidatos [{ tipo, item }] ya filtrados
+// por grupo: el primero sin entregar con la fecha más antigua, vencido
+// incluido — la misma regla que "Lo que te toca ahora" de Inicio. Sin DOM:
+// la usan construirTarjetaAhora() (Inicio) y las prácticas (TRIMESTRE_ACTUAL).
+// Devuelve { tipo, item, iso } o null si no queda ningún pendiente con fecha.
+function elegirTrabajoProximo(trimestre, grupo, candidatos) {
+  const pendientes = candidatos.filter(({ tipo, item }) => !itemEstaCompletado(tipo, item.id, trimestre));
+  return obtenerPendientesOrdenados(pendientes, grupo)[0] || null;
+}
+
+// A2-2: conteos de los contadores de Trabajos (trimestre-N-practica.html).
+// Mismo estado que Inicio (estadoEntregaInicio): "Por hacer" agrupa
+// pendiente, vence-hoy y los trabajos sin fecha. Sin DOM.
+function contarEstadosTrabajos(trimestre, grupo, candidatos) {
+  const conteo = { porHacer: 0, entregado: 0, vencido: 0 };
+  candidatos.forEach(({ tipo, item }) => {
+    const estado = estadoEntregaInicio(tipo, item, trimestre, grupo);
+    if (estado === "completada") conteo.entregado++;
+    else if (estado === "atrasada") conteo.vencido++;
+    else conteo.porHacer++;
+  });
+  return conteo;
+}
+
 // Estado del semáforo (verde/amarillo/rojo) a partir de una lista ya
 // ordenada por obtenerPendientesOrdenados(). Rojo: al menos un pendiente
 // vencido (itemEstaVencido). Amarillo: nada vencido, pero algo vence en
@@ -6279,7 +6303,8 @@ function calcularEstadoProgresoItem(tipo, item) {
   if (itemEstaCompletado(tipo, item.id)) {
     return { estado: "completada", texto: textoEstadoEntrega("completada") };
   }
-  if (itemEstaVencido(tipo, item, perfil.grupo)) {
+  // Docente con grupo elegido: vencimiento con ese grupo (grupoEntregasInicio), no con perfil.grupo.
+  if (itemEstaVencido(tipo, item, grupoEntregasInicio(perfil))) {
     return { estado: "atrasada", texto: textoEstadoEntrega("atrasada") };
   }
   return { estado: "pendiente", texto: textoEstadoEntrega("pendiente") };
@@ -6787,6 +6812,12 @@ function sostenerAnclaEnCarga() {
   return marcarRenderListo;
 }
 
+// A2-2: listas ya filtradas por grupo que pintó el último render de cada
+// sección de Trabajos; pintarContadoresTrabajos() las reutiliza para contar
+// sin volver a consultar fechas_override. Sin Recuperación 3°C ni
+// Proyectos 3°E (viven en sus propios renders).
+const trabajosPintados = { tarea: [], actividad: [], proyecto: [] };
+
 async function renderizarTareas() {
   const contenedor = document.getElementById("contenedor-tareas");
   if (!contenedor) return;
@@ -6801,6 +6832,7 @@ async function renderizarTareas() {
   }
 
   const datos = (await obtenerTareas(TRIMESTRE_ACTUAL)).filter(elementoCoincideConGrupo);
+  trabajosPintados.tarea = datos;
 
   if (datos.length === 0) {
     mostrarSinResultados(contenedor, mensajeSeccionVacia("No hay tareas registradas para este grupo."), "📝");
@@ -7180,6 +7212,7 @@ async function renderizarActividades() {
   }
 
   const datos = (await obtenerActividades(TRIMESTRE_ACTUAL)).filter(elementoCoincideConGrupo);
+  trabajosPintados.actividad = datos;
 
   if (datos.length === 0) {
     mostrarSinResultados(contenedor, mensajeSeccionVacia("No hay actividades registradas para este grupo."), "🎯");
@@ -7320,6 +7353,7 @@ async function renderizarProyectos() {
   }
 
   const datos = (await obtenerProyectos(TRIMESTRE_ACTUAL)).filter(elementoCoincideConGrupo);
+  trabajosPintados.proyecto = datos;
 
   if (datos.length === 0) {
     mostrarSinResultados(contenedor, mensajeSeccionVacia("No hay proyectos registrados para este grupo."), "🚀");
@@ -8825,8 +8859,8 @@ function grupoEntregasInicio(perfil) {
   return perfil.rol === "docente" ? grupoActual : perfil.grupo;
 }
 
-// Tarjeta "Lo que te toca ahora": el pendiente más urgente (conFecha[0],
-// ya ordenado ascendente por obtenerPendientesOrdenados()) como única
+// Tarjeta "Lo que te toca ahora": el pendiente más urgente (elegirTrabajoProximo(),
+// misma regla que las prácticas) como única
 // tarjeta destacada de la portada. Sin pendientes muestra "Estás al día"
 // sin badge, fecha, aviso ni botón Entregar. El estado combina ícono +
 // palabra (ESTADOS_ENTREGA) para no depender solo del color.
@@ -8863,7 +8897,8 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
     return tarjeta;
   }
 
-  if (conFecha.length === 0) {
+  const proximo = elegirTrabajoProximo(trimestre, grupo, conFecha);
+  if (!proximo) {
     titulo.textContent = "Estás al día";
     fecha.hidden = true;
     aviso.hidden = true;
@@ -8871,7 +8906,7 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
     return tarjeta;
   }
 
-  const { tipo, item, iso } = conFecha[0];
+  const { tipo, item, iso } = proximo;
   const dias = diasHastaISO(iso);
 
   const estadoEl = document.createElement("span");
@@ -12614,6 +12649,39 @@ function activarResaltadoDeNavegacion() {
   secciones.forEach((seccion) => observador.observe(seccion));
 }
 
+// A2-2: contadores Por hacer / Entregado / Vencido de Trabajos
+// (#contadores-trabajos, solo en trimestre-N-practica.html). Se pinta tras
+// los renders de cada renderizarTodo() (carga, Reintentar, cambio de grupo,
+// inicio/cierre de sesión). Ocultos sin sesión, con progreso no "listo"
+// (nunca un "0" falso; el CSS reserva su alto mientras carga y los quita
+// con error) y sin un grupo concreto (docente con "Todos"). Grupo =
+// grupoEntregasInicio(): el del perfil del alumno o el elegido por el docente.
+function pintarContadoresTrabajos() {
+  const bloque = document.getElementById("contadores-trabajos");
+  if (!bloque) return;
+
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  if (estadoCargaProgreso !== "listo" || !perfil || (grupo !== "3C" && grupo !== "3E")) {
+    bloque.toggleAttribute("data-oculto", true);
+    return;
+  }
+
+  const candidatos = [
+    ...trabajosPintados.tarea.map((item) => ({ tipo: "tarea", item })),
+    ...trabajosPintados.actividad.map((item) => ({ tipo: "actividad", item })),
+    ...trabajosPintados.proyecto.map((item) => ({ tipo: "proyecto", item })),
+  ];
+  const conteo = contarEstadosTrabajos(TRIMESTRE_ACTUAL, grupo, candidatos);
+  const cifras = { pendiente: conteo.porHacer, completada: conteo.entregado, atrasada: conteo.vencido };
+
+  bloque.querySelectorAll(".contador-trabajo").forEach((boton) => {
+    const numero = boton.querySelector('[data-rol="contador-numero"]');
+    if (numero) numero.textContent = String(cifras[boton.dataset.estado] ?? 0);
+  });
+  bloque.toggleAttribute("data-oculto", false);
+}
+
 async function renderizarTodo() {
   await Promise.all([
     renderizarAvisos(),
@@ -12633,6 +12701,7 @@ async function renderizarTodo() {
     renderizarPresentaciones(),
     renderizarSeccionAplicaConocimientos(),
   ]);
+  pintarContadoresTrabajos();
   // Secuenciadas a propósito (no dentro del Promise.all de arriba):
   // ambas piden el mismo detalle por trimestre vía
   // calcularProgresoDetalladoPorTrimestre() (ver cacheProgresoDetallado) —

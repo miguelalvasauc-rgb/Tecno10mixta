@@ -155,6 +155,30 @@ const PARES_CONTRASTE = [
     tamano: "normal",
     nota: "Texto del toast persistente de Modo Demo (#toast-modo-demo) sobre --color-toast-advertencia",
   },
+  {
+    fg: "#2A1D02",
+    bg: "--color-estado-pendiente",
+    tamano: "normal",
+    nota: "Contador Por hacer de Trabajos (.contador-trabajo[data-estado=pendiente]) y .badge-estado pendiente",
+  },
+  {
+    fg: "#04211D",
+    bg: "--color-estado-completado",
+    tamano: "normal",
+    nota: "Contador Entregado de Trabajos (.contador-trabajo[data-estado=completada]) y .badge-estado completada",
+  },
+  {
+    fg: "--color-borde-activo",
+    bg: "--color-superficie",
+    tamano: "grande",
+    nota: "Anillo del contador activo de Trabajos (.contador-trabajo[aria-pressed=true]) - no texto, 3:1",
+  },
+  {
+    fg: "--color-borde-activo",
+    bg: "--color-fondo",
+    tamano: "grande",
+    nota: "Anillo del contador activo de Trabajos sobre el fondo de <main> - no texto, 3:1",
+  },
 ];
 
 // Orden del selector de 10 temas (TEMAS_DISPONIBLES en js/main.js).

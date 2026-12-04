@@ -295,6 +295,27 @@
          anuncio. -->
     <div id="aviso-progreso-trabajos" class="aviso-progreso-trabajos" hidden></div>
 
+    <!-- Contadores de Trabajos (A2-2): Por hacer (incluye Vence hoy y los
+         trabajos sin fecha), Entregado y Vencido de Tareas + Actividades +
+         Proyectos de este trimestre y grupo (sin Recuperación 3°C ni
+         Proyectos 3°E). Los llena y muestra pintarContadoresTrabajos() en
+         js/main.js; ocultos sin sesión, con "Todos" y si la carga falla.
+         Mientras carga, el CSS reserva su alto sin mostrar cifras. -->
+    <div id="contadores-trabajos" class="contadores-trabajos" role="group" aria-label="Tus trabajos de este trimestre" data-oculto>
+      <button type="button" class="contador-trabajo" data-estado="pendiente" aria-pressed="false">
+        <span class="contador-trabajo__numero" data-rol="contador-numero">0</span>
+        <span class="contador-trabajo__etiqueta">Por hacer</span>
+      </button>
+      <button type="button" class="contador-trabajo" data-estado="completada" aria-pressed="false">
+        <span class="contador-trabajo__numero" data-rol="contador-numero">0</span>
+        <span class="contador-trabajo__etiqueta"><span aria-hidden="true">✅</span> Entregado</span>
+      </button>
+      <button type="button" class="contador-trabajo" data-estado="atrasada" aria-pressed="false">
+        <span class="contador-trabajo__numero" data-rol="contador-numero">0</span>
+        <span class="contador-trabajo__etiqueta"><span aria-hidden="true">⚠️</span> Vencido</span>
+      </button>
+    </div>
+
     <!-- ===================== PRÓXIMAS FECHAS ===================== -->
     <section id="proximas-fechas-trimestre" class="seccion" data-indice="Fechas">
       <div class="seccion__encabezado">
