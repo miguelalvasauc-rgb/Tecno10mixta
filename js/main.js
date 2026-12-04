@@ -8850,9 +8850,6 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
   const fecha = document.createElement("p");
   fecha.className = "tarjeta-ahora__fecha";
 
-  const faltan = document.createElement("p");
-  faltan.className = "tarjeta-ahora__faltan";
-
   const aviso = document.createElement("p");
   aviso.className = "tarjeta-ahora__aviso";
   aviso.textContent = "Si ya enviaste, se actualiza en un momento.";
@@ -8861,18 +8858,16 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
     // Docente con "Todos" (o sin grupo): no hay entregas de un grupo concreto.
     titulo.textContent = "Elige un grupo (3°C o 3°E) para ver sus entregas";
     fecha.hidden = true;
-    faltan.hidden = true;
     aviso.hidden = true;
-    tarjeta.append(encabezado, titulo, fecha, faltan, aviso);
+    tarjeta.append(encabezado, titulo, fecha, aviso);
     return tarjeta;
   }
 
   if (conFecha.length === 0) {
     titulo.textContent = "Estás al día";
     fecha.hidden = true;
-    faltan.hidden = true;
     aviso.hidden = true;
-    tarjeta.append(encabezado, titulo, fecha, faltan, aviso);
+    tarjeta.append(encabezado, titulo, fecha, aviso);
     return tarjeta;
   }
 
@@ -8886,14 +8881,20 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
 
   titulo.textContent = item.titulo;
 
-  if (dias === 0) fecha.textContent = "Vence hoy";
-  else if (dias === 1) fecha.textContent = "Vence mañana";
-  else if (dias > 1) fecha.textContent = "Vence el " + fechaEnPalabras(iso);
-  else fecha.textContent = "Venció el " + fechaEnPalabras(iso);
-
-  if (dias > 1) faltan.textContent = "Faltan " + dias + " días";
-  else if (dias === 1) faltan.textContent = "Falta 1 día";
-  else faltan.hidden = true;
+  if (dias === 0) {
+    fecha.textContent = "Vence hoy";
+  } else if (dias === 1) {
+    fecha.textContent = "Vence mañana, " + fechaEnPalabras(iso);
+  } else if (dias > 1) {
+    // "· faltan N días" va en un span que no se parte: si no cabe, baja entero.
+    fecha.append("Vence el " + fechaEnPalabras(iso) + " ");
+    const faltan = document.createElement("span");
+    faltan.className = "tarjeta-ahora__faltan";
+    faltan.textContent = "· faltan " + dias + " días";
+    fecha.appendChild(faltan);
+  } else {
+    fecha.textContent = "Venció el " + fechaEnPalabras(iso);
+  }
 
   const acciones = document.createElement("div");
   acciones.className = "tarjeta-ahora__acciones";
@@ -8909,7 +8910,7 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
   instrucciones.textContent = "Instrucciones y rúbrica";
 
   acciones.append(entregar, instrucciones);
-  tarjeta.append(encabezado, titulo, fecha, faltan, acciones, aviso);
+  tarjeta.append(encabezado, titulo, fecha, acciones, aviso);
   return tarjeta;
 }
 
@@ -9804,7 +9805,8 @@ async function renderizarCalendario() {
   const primerDiaDelMes = new Date(anioVisible, mesVisible, 1);
   const nombreMes = primerDiaDelMes.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
   const nombreMesSolo = primerDiaDelMes.toLocaleDateString("es-MX", { month: "long" });
-  cabecera.textContent = nombreMes;
+  // Solo la primera letra en mayúscula: "Diciembre de 2026" (no "Diciembre De 2026").
+  cabecera.textContent = nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1);
 
   // --- Cuadrícula del mes visible ---
   const grid = document.getElementById("calendario-grid");

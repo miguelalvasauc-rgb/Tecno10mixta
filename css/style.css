@@ -2359,10 +2359,8 @@ summary {
 }
 
 .tarjeta-ahora__faltan {
-  margin: 0;
-  font-size: var(--tamano-fuente-cuerpo);
+  white-space: nowrap;
   font-weight: 700;
-  color: var(--color-texto);
 }
 
 .tarjeta-ahora__acciones {
@@ -2384,8 +2382,7 @@ summary {
   color: var(--color-texto-suave);
 }
 
-.tarjeta-ahora__aviso[hidden],
-.tarjeta-ahora__faltan[hidden] {
+.tarjeta-ahora__aviso[hidden] {
   display: none;
 }
 
@@ -3170,7 +3167,6 @@ summary {
   font-size: var(--tamano-fuente-meta-micro);
   font-weight: 600;
   color: var(--color-texto-suave);
-  text-transform: uppercase;
 }
 
 .aviso-tarjeta__cuerpo {
@@ -5161,8 +5157,6 @@ summary {
 .resumen-asistencia__etiqueta {
   font-size: var(--tamano-fuente-meta-micro);
   color: var(--color-texto-suave);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .indicador-progreso {
@@ -6464,7 +6458,6 @@ summary {
   text-align: center;
   font-weight: 700;
   color: var(--color-texto);
-  text-transform: capitalize;
 }
 
 .calendario__grid {
@@ -6628,7 +6621,6 @@ summary {
   font-size: var(--tamano-fuente-meta-micro);
   font-weight: 600;
   color: var(--color-texto-suave);
-  text-transform: uppercase;
 }
 
 .evento-item__info h4 {
@@ -8357,14 +8349,6 @@ summary {
   color: var(--color-texto);
 }
 
-.entrega__actualizacion-automatica strong {
-  color: var(--color-primario);
-}
-
-:root[data-theme="oscuro"] .entrega__actualizacion-automatica strong {
-  color: var(--color-turquesa);
-}
-
 /* ---------- Perfil del docente ---------- */
 .tarjeta-docente {
   display: flex;
@@ -8636,9 +8620,7 @@ summary {
 .tabla-horario thead th {
   color: var(--color-texto-suave);
   font-weight: 700;
-  text-transform: uppercase;
   font-size: var(--tamano-fuente-encabezado-tabla);
-  letter-spacing: 0.03em;
 }
 
 .tabla-horario tbody tr:last-child td {
@@ -9406,9 +9388,7 @@ summary {
 .tabla-materiales thead th {
   color: var(--color-texto-suave);
   font-weight: 700;
-  text-transform: uppercase;
   font-size: var(--tamano-fuente-encabezado-tabla);
-  letter-spacing: 0.03em;
   white-space: nowrap;
 }
 
