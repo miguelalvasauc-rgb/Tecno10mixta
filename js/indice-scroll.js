@@ -24,7 +24,8 @@
 
    Solo se activa con ≥1440px, puntero fino y sin prefers-reduced-motion
    (ver CONSULTA_ACTIVACION). Fuera de eso no se crea nada en el DOM y la
-   navegación queda como antes (flyouts del riel / sheets móviles).
+   navegación queda como antes (flyouts del riel en escritorio / barra
+   inferior de 4 enlaces en móvil).
 
    Las letras viven en una capa aria-hidden; el índice accesible es un
    <nav> real con un <a href="#id"> por sección, cuya caja se recoloca

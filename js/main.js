@@ -4403,6 +4403,407 @@ let perfilActivoCache = null;
 // itemEstaCompletado() la lee de forma síncrona igual que obtenerPerfilActivo().
 let progresoCache = [];
 
+/* ---------- Estado de carga del progreso (Etapa 3, grupo 3D) ----------
+   Hasta ahora una consulta lenta o fallida a perfiles/progreso dejaba las
+   caches vacías y los renders pintaban "0 de N", "Por hacer" o "Vencido"
+   falsos, o la invitación "Identifícate" a un alumno que sí tiene sesión.
+   estadoCargaProgreso lo distingue:
+     null       sin sesión (visitante): no se pinta ningún estado.
+     "cargando" hay sesión y las consultas siguen en vuelo.
+     "listo"    las dos consultas respondieron sin error (un alumno nuevo
+                con progreso [] es válido y se pinta normal).
+     "error"    una consulta devolvió error, lanzó una excepción o pasó
+                LIMITE_CARGA_PROGRESO_MS sin responder.
+   Un error NUNCA se infiere de una lista vacía. */
+let estadoCargaProgreso = null;
+// Cada sincronizarPerfilActivo() toma un número: una respuesta que llega
+// después del timeout solo se aplica si sigue siendo la sincronización más
+// reciente (no pisa a una más nueva).
+let generacionCargaProgreso = 0;
+let sincronizacionProgresoEnCurso = null;
+const LIMITE_CARGA_PROGRESO_MS = 10000;
+const TEXTO_CARGANDO_PROGRESO = "Cargando tu progreso…";
+const TEXTO_ERROR_PROGRESO = "No se pudo cargar tu progreso";
+const TEXTO_AYUDA_ERROR_PROGRESO = "Revisa tu conexión e inténtalo de nuevo.";
+const TEXTO_PROGRESO_NO_DISPONIBLE = "Progreso no disponible";
+
+// Fija el estado y lo refleja en <html data-estado-progreso>: el CSS usa ese
+// atributo para ocultar (con su espacio reservado) las insignias, los
+// conteos "X de N" y las tarjetas de progreso mientras no sean confiables,
+// sin recorrer el DOM ni esperar a un nuevo render. Solo "cargando" y
+// "error" dejan atributo.
+function fijarEstadoCargaProgreso(valor) {
+  estadoCargaProgreso = valor;
+  const raiz = document.documentElement;
+  if (valor === "cargando" || valor === "error") raiz.dataset.estadoProgreso = valor;
+  else delete raiz.dataset.estadoProgreso;
+  // Antes de que cualquier render cambie el contenido de las regiones.
+  ajustarAriaLiveProgreso(valor);
+}
+
+// En Trabajos hay 3 resúmenes aria-live="polite" (más Próximas fechas) y
+// anunciarían "Cargando tu progreso…" o "Progreso no disponible" 3 veces.
+// Se reparte quién anuncia: con "cargando" solo el primer resumen del
+// documento conserva su aria-live; con "error" ninguno (el único anuncio es
+// el role="alert" de #aviso-progreso-trabajos) y tampoco Próximas fechas; con
+// "listo"/null todos recuperan su valor original (guardado en
+// data-aria-live-original) para que "X de N" se anuncie como siempre. Solo
+// cambia atributos de accesibilidad, nunca el layout.
+function ajustarAriaLiveProgreso(valor) {
+  const resumenes = ["tareas", "actividades", "proyectos"]
+    .map((sufijo) => document.getElementById("resumen-progreso-" + sufijo))
+    .filter(Boolean);
+  const proximas = document.getElementById("contenedor-proximas-fechas-trimestre");
+
+  const silenciar = (el) => {
+    if (!el) return;
+    if (!el.hasAttribute("data-aria-live-original")) {
+      el.setAttribute("data-aria-live-original", el.getAttribute("aria-live") || "");
+    }
+    el.removeAttribute("aria-live");
+  };
+  const restaurar = (el) => {
+    if (!el || !el.hasAttribute("data-aria-live-original")) return;
+    const original = el.getAttribute("data-aria-live-original");
+    if (original) el.setAttribute("aria-live", original);
+    el.removeAttribute("data-aria-live-original");
+  };
+
+  // Reintento desde el aviso de Trabajos: el aviso muestra su propio
+  // "cargando" (role="status"), que es el único anuncio. contenedorFocoReintento
+  // ya está fijado: el click lo guarda antes de llamar a reintentarCargaProgreso().
+  const retornoEnAviso = Boolean(contenedorFocoReintento && contenedorFocoReintento.id === "aviso-progreso-trabajos");
+  if (valor === "cargando" && retornoEnAviso) {
+    resumenes.forEach(silenciar);
+    restaurar(proximas);
+  } else if (valor === "cargando") {
+    resumenes.forEach((el, i) => (i === 0 ? restaurar(el) : silenciar(el)));
+    restaurar(proximas);
+  } else if (valor === "error") {
+    resumenes.forEach(silenciar);
+    silenciar(proximas);
+  } else {
+    resumenes.forEach(restaurar);
+    restaurar(proximas);
+  }
+}
+
+// Contenedor donde vivía el botón Reintentar pulsado. Sirve para devolver el
+// foco (que se pierde al reemplazar el botón) al nodo de error nuevo, o al
+// título del bloque cuando todo termina bien. Se limpia al terminar la
+// recarga; la llegada tardía tras un timeout nunca mueve el foco.
+let contenedorFocoReintento = null;
+
+// ¿El foco está libre (body/nada) o dentro de "contenedor"? Así no se roba
+// el foco si la persona ya se movió a otra parte.
+function focoLibreEn(contenedor) {
+  const activo = document.activeElement;
+  return !activo || activo === document.body || Boolean(contenedor && contenedor.contains(activo));
+}
+
+// Enfoca un nodo no enfocable por defecto (nodo de estado, título): le pone
+// tabindex="-1" solo mientras lo tiene, sin scroll, y lo retira al perder el
+// foco. Si ya tenía tabindex no lo toca. Sin estilos de foco nuevos: se usa el
+// outline global (--color-foco).
+function enfocarTemporalmente(nodo) {
+  if (!nodo) return;
+  if (!nodo.hasAttribute("tabindex")) {
+    nodo.setAttribute("tabindex", "-1");
+    nodo.addEventListener("blur", () => nodo.removeAttribute("tabindex"), { once: true });
+  }
+  nodo.focus({ preventScroll: true });
+}
+
+function progresoNoDisponible() {
+  return estadoCargaProgreso === "cargando" || estadoCargaProgreso === "error";
+}
+
+// Decide si las dos respuestas de sincronizarPerfilActivo() son un error.
+// perfiles usa .single(): sin fila para ese alumno PostgREST responde con
+// code "PGRST116" ("0 rows"). Eso NO es un fallo de carga: es el caso
+// "sesión sin perfil", que hoy lleva a "sin-identificar" y debe seguir así.
+// Cualquier otro error de perfiles, o cualquier error de progreso, sí lo es.
+function evaluarRespuestaCargaProgreso(resPerfil, resProgreso) {
+  const errorPerfil = resPerfil && resPerfil.error && resPerfil.error.code !== "PGRST116";
+  const errorProgreso = resProgreso && resProgreso.error;
+  return errorPerfil || errorProgreso ? "error" : "listo";
+}
+
+// Componente único .estado-carga. Siempre devuelve un nodo NUEVO (al cambiar
+// de estado no se muta el role de uno existente) y el listener de Reintentar
+// vive y muere con ese nodo. Todo el texto va por textContent.
+//   tipo "cargando": role="status", anillo + "Cargando tu progreso…".
+//   tipo "error":    role="alert", aviso completo con botón Reintentar.
+//   tipo "discreto": línea "Progreso no disponible", sin role ni botón, para
+//                    secciones que acompañan a un aviso completo.
+function crearEstadoCarga(tipo, { onReintentar = null } = {}) {
+  if (tipo === "discreto") {
+    const linea = document.createElement("p");
+    linea.className = "estado-carga estado-carga--discreto";
+    linea.dataset.estado = "discreto";
+    linea.textContent = TEXTO_PROGRESO_NO_DISPONIBLE;
+    return linea;
+  }
+
+  const esError = tipo === "error";
+  const nodo = document.createElement("div");
+  nodo.className = "estado-carga";
+  nodo.dataset.estado = esError ? "error" : "cargando";
+  nodo.setAttribute("role", esError ? "alert" : "status");
+
+  // Con movimiento permitido el CSS lo oculta y dibuja el anillo; con
+  // prefers-reduced-motion: reduce se queda el ⏳ estático.
+  const icono = document.createElement("span");
+  icono.className = "estado-carga__icono";
+  icono.setAttribute("aria-hidden", "true");
+  icono.textContent = esError ? "⚠️" : "⏳";
+
+  const texto = document.createElement("p");
+  texto.className = "estado-carga__texto";
+  texto.textContent = esError ? TEXTO_ERROR_PROGRESO : TEXTO_CARGANDO_PROGRESO;
+  nodo.append(icono, texto);
+
+  if (esError) {
+    const ayuda = document.createElement("p");
+    ayuda.className = "estado-carga__ayuda";
+    ayuda.textContent = TEXTO_AYUDA_ERROR_PROGRESO;
+
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "boton-secundario estado-carga__reintentar";
+    boton.textContent = "Reintentar";
+    boton.addEventListener("click", () => {
+      // Antes de reintentar: el botón desaparecerá y el foco con él.
+      contenedorFocoReintento = nodo.parentElement;
+      Promise.resolve(onReintentar ? onReintentar() : null).catch(() => {});
+    });
+    nodo.append(ayuda, boton);
+  }
+  return nodo;
+}
+
+// Reemplaza el contenido de "contenedor" por un estado nuevo. Si el
+// contenedor ya es (o vive dentro de) una región aria-live, el nodo no lleva
+// role propio: la región ya lo anuncia y un role="status"/"alert" anidado
+// duplicaría el anuncio.
+function mostrarEstadoCarga(contenedor, tipo) {
+  if (!contenedor) return;
+  const nodo = crearEstadoCarga(tipo, { onReintentar: reintentarCargaProgreso });
+  if (contenedor.closest("[aria-live]")) nodo.removeAttribute("role");
+  // Tras Reintentar, el estado nuevo (cargando o error, nunca el discreto)
+  // recibe el foco que se perdió con el botón, y solo si sigue libre.
+  const devolverFoco = tipo !== "discreto" && contenedor === contenedorFocoReintento && focoLibreEn(contenedor);
+  contenedor.replaceChildren(nodo);
+  if (devolverFoco) enfocarTemporalmente(nodo);
+}
+
+// Pinta (o limpia) el estado de carga en los contenedores que existan en la
+// página actual; los que no existen se saltan sin error. Con "cargando" o
+// "error" muestra el estado; con "listo"/null solo retira lo que ningún
+// render posterior sobrescribe (aviso de Trabajos, línea de la tarjeta del
+// trimestre, plantilla de impresión). Un solo botón Reintentar por página:
+// donde hay varios bloques, solo uno lleva el aviso completo y el resto la
+// variante discreta.
+function pintarEstadoCargaProgreso() {
+  const estado = estadoCargaProgreso;
+  const enEspera = estado === "cargando" || estado === "error";
+  const esError = estado === "error";
+
+  // Trabajos (trimestre-N-practica.html): un aviso completo arriba y la
+  // variante discreta en cada resumen de sección.
+  const avisoTrabajos = document.getElementById("aviso-progreso-trabajos");
+  if (avisoTrabajos) {
+    if (esError) {
+      mostrarEstadoCarga(avisoTrabajos, "error");
+      avisoTrabajos.hidden = false;
+    } else if (estado === "cargando" && contenedorFocoReintento === avisoTrabajos) {
+      // Solo en un reintento: el aviso sigue visible con "cargando" para no
+      // perder el foco ni saltar de altura. Mismo apilado que los resúmenes:
+      // el aviso de error anterior queda como reserva invisible (aria-hidden,
+      // inert) y el "cargando" normal encima, alineado arriba.
+      const libre = focoLibreEn(avisoTrabajos);
+      let reserva = avisoTrabajos.querySelector(".resumen-progreso__reserva");
+      if (!reserva) {
+        const errorActual = avisoTrabajos.querySelector(".estado-carga");
+        reserva = document.createElement("div");
+        reserva.className = "resumen-progreso__reserva";
+        if (errorActual) {
+          const copia = errorActual.cloneNode(true);
+          copia.removeAttribute("role");
+          reserva.appendChild(copia);
+        }
+        reserva.setAttribute("aria-hidden", "true");
+        reserva.inert = true;
+      }
+      const cargandoNuevo = crearEstadoCarga("cargando");
+      const apilado = document.createElement("div");
+      apilado.className = "resumen-progreso__apilado";
+      apilado.append(reserva, cargandoNuevo);
+      avisoTrabajos.replaceChildren(apilado);
+      avisoTrabajos.hidden = false;
+      if (libre) enfocarTemporalmente(cargandoNuevo);
+    } else {
+      avisoTrabajos.replaceChildren();
+      avisoTrabajos.hidden = true;
+    }
+  }
+  if (enEspera) {
+    ["tareas", "actividades", "proyectos"].forEach((sufijo) => {
+      const resumen = document.getElementById("resumen-progreso-" + sufijo);
+      if (!resumen) return;
+      // Ya pintado por actualizarResumenProgreso(): solo se cambia el estado
+      // apilado, para que el resumen no cambie de altura entre cargando y error.
+      const apilado = resumen.querySelector(".resumen-progreso__apilado");
+      if (apilado) {
+        const estadoNuevo = crearEstadoCarga(esError ? "discreto" : "cargando");
+        estadoNuevo.classList.add("estado-carga--compacto");
+        estadoNuevo.removeAttribute("role");
+        apilado.querySelector(".estado-carga").replaceWith(estadoNuevo);
+      } else {
+        mostrarEstadoCarga(resumen, esError ? "discreto" : "cargando");
+        const previo = resumen.querySelector(".estado-carga");
+        if (previo) {
+          previo.classList.add("estado-carga--compacto");
+          // Su aria-live puede haberse retirado (ver ajustarAriaLiveProgreso):
+          // sin role propio para no anunciarlo.
+          previo.removeAttribute("role");
+        }
+      }
+    });
+  }
+
+  // Línea de la tarjeta "Tu progreso del trimestre" (portada).
+  const estadoTrimestre = document.getElementById("progreso-trimestre-estado");
+  if (estadoTrimestre && !esError) estadoTrimestre.replaceChildren();
+
+  // Plantilla de impresión de progreso.html: con error, un impreso (incluso
+  // con Ctrl+P) dice "Progreso no disponible" en vez de cifras falsas.
+  const plantilla = document.getElementById("plantilla-impresion-progreso");
+  if (plantilla) {
+    if (esError) plantilla.replaceChildren(crearEstadoCarga("discreto"));
+    else if (enEspera || plantilla.querySelector(".estado-carga")) plantilla.replaceChildren();
+  }
+
+  if (!enEspera) return;
+
+  // Panel de progreso: con sesión y sin datos todavía NO se muestra la
+  // invitación a identificarse (sería falsa para quien sí tiene sesión).
+  const sinPerfil = document.getElementById("progreso-sin-perfil");
+  const conPerfil = document.getElementById("progreso-con-perfil");
+  if (sinPerfil && conPerfil) {
+    sinPerfil.hidden = true;
+    conPerfil.hidden = false;
+    const subtitulo = document.getElementById("progreso-subtitulo");
+    if (subtitulo) subtitulo.hidden = true;
+  }
+
+  // Portada: "Lo que te toca ahora" lleva el aviso completo (único alert y
+  // único Reintentar de la página); "Mi semana" y la tarjeta del trimestre
+  // llevan la variante discreta.
+  const pendientes = document.getElementById("progreso-pendientes");
+  if (pendientes) {
+    mostrarEstadoCarga(pendientes, estado);
+    const mensaje = document.getElementById("progreso-mensaje");
+    if (mensaje) mensaje.textContent = "";
+
+    const miSemana = document.getElementById("mi-semana");
+    if (miSemana) {
+      if (esError) {
+        mostrarEstadoCarga(miSemana, "discreto");
+        miSemana.hidden = false;
+      } else {
+        miSemana.replaceChildren();
+        miSemana.hidden = true;
+      }
+    }
+
+    const seccionTrimestre = document.getElementById("progreso-trimestre");
+    if (seccionTrimestre && estadoTrimestre) {
+      if (esError) {
+        mostrarEstadoCarga(estadoTrimestre, "discreto");
+        seccionTrimestre.hidden = false;
+      } else {
+        estadoTrimestre.replaceChildren();
+        seccionTrimestre.hidden = true;
+      }
+    }
+  }
+
+  // progreso.html: el resumen lleva el aviso completo; el detalle por
+  // trimestre, la variante discreta. Sin perfil leído no hay a quién
+  // nombrar ni qué imprimir.
+  const detalleTrimestres = document.getElementById("progreso-detalle-trimestres");
+  if (detalleTrimestres) {
+    mostrarEstadoCarga(document.getElementById("progreso-resumen-general"), estado);
+    if (esError) mostrarEstadoCarga(detalleTrimestres, "discreto");
+    else detalleTrimestres.replaceChildren();
+    const mensaje = document.getElementById("progreso-mensaje");
+    if (mensaje) mensaje.textContent = "";
+    const infoAlumno = document.getElementById("progreso-alumno-info");
+    if (infoAlumno) infoAlumno.hidden = true;
+    const botonImprimir = document.getElementById("boton-imprimir-progreso");
+    if (botonImprimir) botonImprimir.hidden = true;
+  }
+}
+
+// Vuelve a pedir perfil y progreso desde cero (botón Reintentar). Varios
+// clics comparten UNA sola carga: mientras haya una en curso se devuelve esa
+// misma promesa. Limpia también la carga del chip de secuencia del hero para
+// que se repita si había fallado. cacheProgresoDetallado ya lo invalida
+// sincronizarPerfilActivo().
+function reintentarCargaProgreso() {
+  if (sincronizacionProgresoEnCurso) return sincronizacionProgresoEnCurso;
+
+  itemsHeroInicio = null;
+  cargaHeroInicioPromesa = null;
+  cargaHeroInicioClave = null;
+
+  sincronizacionProgresoEnCurso = (async () => {
+    await sincronizarPerfilActivo();
+    await renderizarTodo();
+  })().finally(() => {
+    // Terminó bien: el aviso de error ya no existe, el foco se devuelve al
+    // título del bloque. Terminó en error: mostrarEstadoCarga() ya enfocó el
+    // nodo nuevo. En ambos casos se limpia el contenedor recordado.
+    if (estadoCargaProgreso === "listo" && contenedorFocoReintento && focoLibreEn(contenedorFocoReintento)) {
+      const titulo = contenedorFocoReintento.id === "aviso-progreso-trabajos"
+        ? document.querySelector("#proximas-fechas-trimestre h2")
+        : (contenedorFocoReintento.closest("section") || document).querySelector("h2") ||
+          document.querySelector("main h2");
+      enfocarTemporalmente(titulo);
+    }
+    contenedorFocoReintento = null;
+    sincronizacionProgresoEnCurso = null;
+  });
+  return sincronizacionProgresoEnCurso;
+}
+
+// ¿Hay una sesión de Supabase guardada en este navegador? Comprobación
+// SÍNCRONA (getSession() es asíncrona): sin ella, la portada pintaría la
+// invitación "Aún no te has identificado" un instante a alumnos que sí
+// tienen sesión. supabase-js la guarda en localStorage con la clave por
+// defecto sb-<ref del proyecto>-auth-token (createClient no define
+// storageKey); el ref sale del subdominio de SUPABASE_URL. Es solo una
+// pista para el primer pintado: si luego resulta no haber sesión,
+// sincronizarPerfilActivo() fija null y el render restaura la vista de
+// visitante.
+function haySesionGuardadaLocal() {
+  try {
+    const ref = new URL(SUPABASE_URL).hostname.split(".")[0];
+    const crudo = localStorage.getItem("sb-" + ref + "-auth-token");
+    if (!crudo) return false;
+    const sesion = JSON.parse(crudo);
+    return Boolean(sesion && (sesion.refresh_token || sesion.access_token));
+  } catch {
+    return false;
+  }
+}
+
+if (haySesionGuardadaLocal()) {
+  fijarEstadoCargaProgreso("cargando");
+  pintarEstadoCargaProgreso();
+}
+
 // Registro por alumno (no una bandera global) de quién ya contestó el
 // Examen de Diagnóstico (ver #examen-diagnostico). Es necesario por
 // alumno porque el dispositivo se comparte entre compañeros: si fuera un
@@ -4410,6 +4811,10 @@ let progresoCache = [];
 // Alumno B aunque este no haya contestado nada. La clave de cada alumno
 // reutiliza el mismo formato grupo+nombre que usa idAlumnoExamenDiagnostico().
 const CLAVE_EXAMEN_DIAGNOSTICO_POR_ALUMNO = "examenDiagnosticoPorAlumno";
+// Interruptor reversible: con false se ocultan en Inicio el banner
+// #examen-diagnostico, la fila de diagnóstico del resumen y la nota
+// #nota-criterios-diagnostico. progreso.html no se ve afectado.
+const MOSTRAR_DIAGNOSTICO_EN_INICIO = false;
 
 // Mismo Google Form que #enlace-examen-diagnostico en el banner de la
 // portada (ver index.html); se reutiliza aquí para el enlace de la fila
@@ -4457,6 +4862,76 @@ function resolverValorFechaPorGrupo(valorFecha, grupo) {
   if (valorFecha == null) return null;
   if (typeof valorFecha === "string") return valorFecha;
   return valorFecha[grupo] || null;
+}
+
+// ---- Helpers de fecha en hora LOCAL (sin UTC) ----
+// Nunca usar new Date("YYYY-MM-DD") sin hora: se interpreta como UTC y en
+// México retrocede un día. Reutilizables (Inicio, y luego Progreso).
+const DIAS_SEMANA_ES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+// "YYYY-MM-DD" -> Date a medianoche local.
+function fechaLocalDesdeISO(iso) {
+  const [y, m, d] = String(iso).split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+// Date -> "YYYY-MM-DD" con los campos locales (sin pasar por UTC).
+function isoDesdeFechaLocal(fecha) {
+  return fecha.getFullYear() + "-" + String(fecha.getMonth() + 1).padStart(2, "0") + "-" + String(fecha.getDate()).padStart(2, "0");
+}
+
+// Día calendario local de hoy como "YYYY-MM-DD".
+function hoyLocalISO() {
+  return isoDesdeFechaLocal(new Date());
+}
+
+// Días calendario entre hoy local y iso: 0 = hoy, 1 = mañana, negativo = pasado.
+// Math.round absorbe las 23/25 h de los cambios de horario.
+function diasHastaISO(iso) {
+  const ahora = new Date();
+  const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+  return Math.round((fechaLocalDesdeISO(iso) - hoy) / 86400000);
+}
+
+// "jueves 3 de diciembre" (sin toLocaleDateString: evita la coma).
+function fechaEnPalabras(iso) {
+  const f = fechaLocalDesdeISO(iso);
+  return DIAS_SEMANA_ES[f.getDay()] + " " + f.getDate() + " de " + MESES_ES[f.getMonth()];
+}
+
+// { dia: "jue", numero: "3" } para la columna de fecha de la lista Después.
+function diaSemanaCorto(iso) {
+  const f = fechaLocalDesdeISO(iso);
+  return { dia: DIAS_SEMANA_ES[f.getDay()].slice(0, 3), numero: String(f.getDate()) };
+}
+
+// Diccionario compartido de estados de entrega de todo el sitio (Inicio,
+// checklists de progreso, Próximas fechas, panel de progreso, impresión):
+// ícono (decorativo, opcional) + palabra, para no depender solo del color.
+// Claves = valores de .badge-estado[data-estado].
+const ESTADOS_ENTREGA = {
+  completada: { icono: "✅", palabra: "Entregado" },
+  pendiente: { icono: "", palabra: "Por hacer" },
+  "vence-hoy": { icono: "⏰", palabra: "Vence hoy" },
+  atrasada: { icono: "⚠️", palabra: "Vencido" },
+};
+
+// Texto plano de un estado: "icono palabra", o solo la palabra si no hay ícono.
+function textoEstadoEntrega(estado) {
+  const { icono, palabra } = ESTADOS_ENTREGA[estado];
+  return icono ? icono + " " + palabra : palabra;
+}
+
+// Estado de un ítem para la tarjeta/lista de la portada.
+function estadoEntregaInicio(tipo, item, trimestre, grupo) {
+  if (itemEstaCompletado(tipo, item.id, trimestre)) return "completada";
+  const iso = fechaLimiteISO(tipo, item, grupo);
+  if (!iso) return "pendiente";
+  const dias = diasHastaISO(iso);
+  if (dias < 0) return "atrasada";
+  if (dias === 0) return "vence-hoy";
+  return "pendiente";
 }
 
 // Resuelve el valor de fechaEntrega/fecha de un ítem a texto ya formateado.
@@ -4607,8 +5082,8 @@ function enlacePendiente(trimestre, tipo, id) {
 // Pendientes con fecha límite resuelta, ordenados ascendente (el más
 // próximo primero) — capa de datos pura reutilizada por el semáforo +
 // "próxima entrega" de progreso.html (construirSemaforoPendientes) y por
-// "Misión de hoy"/"Próximas entregas" del panel de Progreso de la
-// portada (construirDashboardPendientes). El llamador ya debe pasar
+// tarjeta "Lo que te toca ahora"/"Después" del panel de Progreso de la
+// portada (construirTarjetaAhora/construirListaDespues). El llamador ya debe pasar
 // solo pendientes sin completar; esta función no filtra completado.
 function obtenerPendientesOrdenados(pendientes, grupo) {
   return pendientes
@@ -4713,6 +5188,33 @@ function actualizarResumenProgreso(idResumen, datos, tipo, etiqueta) {
   relleno.className = "barra-progreso__relleno";
   relleno.style.width = porcentaje + "%";
   barra.appendChild(relleno);
+
+  // Sin progreso confiable (cargando o error) la cifra sería un "0 de N"
+  // falso. Para que el resumen conserve EXACTAMENTE su altura (en cualquier
+  // tamaño de texto) sin números fijos, el bloque normal se arma igual pero
+  // va invisible y fuera del árbol de accesibilidad (.resumen-progreso__reserva),
+  // y el estado compacto se apila encima en la misma celda de grid. Con
+  // error, el aviso completo vive arriba de la página
+  // (#aviso-progreso-trabajos) y aquí va la variante discreta.
+  if (progresoNoDisponible()) {
+    const apilado = document.createElement("div");
+    apilado.className = "resumen-progreso__apilado";
+
+    const reserva = document.createElement("div");
+    reserva.className = "resumen-progreso__reserva";
+    reserva.setAttribute("aria-hidden", "true");
+    reserva.append(texto, barra);
+
+    const estado = crearEstadoCarga(estadoCargaProgreso === "error" ? "discreto" : "cargando");
+    estado.classList.add("estado-carga--compacto");
+    // El resumen ya es una región aria-live: sin role propio (ver
+    // mostrarEstadoCarga()).
+    estado.removeAttribute("role");
+
+    apilado.append(reserva, estado);
+    resumen.appendChild(apilado);
+    return;
+  }
 
   resumen.append(texto, barra);
 }
@@ -5763,24 +6265,24 @@ async function renderizarRubricas() {
   });
 }
 
-// Estado de progreso personal (Entregado/Pendiente/Vencido/sin sesión) de
+// Estado de progreso personal (Entregado/Por hacer/Vencido/sin sesión) de
 // una tarea, actividad o proyecto — extraído de crearChecklistProgreso()
 // para que #proximas-fechas-trimestre pueda pintar su propio badge
-// compacto (solo emoji + tooltip) sin duplicar esta lógica. Devuelve null
+// sin duplicar esta lógica. Devuelve null
 // cuando no hay sesión activa (mismo caso que el aviso "Inicia sesión..."
-// de abajo); si no, { estado, texto } con el mismo texto exacto que ya
-// mostraba el badge completo.
+// de abajo); si no, { estado, texto } con el texto del diccionario
+// compartido ESTADOS_ENTREGA (vía textoEstadoEntrega).
 function calcularEstadoProgresoItem(tipo, item) {
   const perfil = obtenerPerfilActivo();
   if (!perfil) return null;
 
   if (itemEstaCompletado(tipo, item.id)) {
-    return { estado: "completada", texto: "🟢 Entregado" };
+    return { estado: "completada", texto: textoEstadoEntrega("completada") };
   }
   if (itemEstaVencido(tipo, item, perfil.grupo)) {
-    return { estado: "atrasada", texto: "🔒 Vencido sin entregar" };
+    return { estado: "atrasada", texto: textoEstadoEntrega("atrasada") };
   }
-  return { estado: "pendiente", texto: "🟡 Pendiente" };
+  return { estado: "pendiente", texto: textoEstadoEntrega("pendiente") };
 }
 
 // Indicador de solo lectura del progreso personal de una tarjeta de tarea,
@@ -5803,11 +6305,7 @@ function crearChecklistProgreso(tipo, item, tarjeta) {
 
   tarjeta.classList.toggle("tarjeta--completada", resultado.estado === "completada");
 
-  const badge = document.createElement("span");
-  badge.className = "badge-estado";
-  badge.dataset.estado = resultado.estado;
-  badge.textContent = resultado.texto;
-  indicador.appendChild(badge);
+  indicador.appendChild(construirBadgeEstadoEntrega(resultado.estado));
 
   return indicador;
 }
@@ -6022,14 +6520,128 @@ function activarPestanaDesdeHash() {
   objetivo.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
+// Plegables de la portada (#calendario, #informacion-curso y todo lo que
+// vive dentro de este último): un enlace a un #ancla cuyo destino queda
+// dentro de un <details> cerrado no llega a ningún lado, así que se abren
+// antes de que el navegador (o indice-scroll.js) desplace.
+function obtenerDestinoDeAncla(hash) {
+  let id = String(hash ?? "");
+  if (id.startsWith("#")) id = id.slice(1);
+  if (!id) return null;
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // Hash mal codificado: se usa tal cual.
+  }
+  return document.getElementById(id);
+}
+
+// Primer <details> cerrado que impide ver el destino: un ancestro o, si el
+// destino es una sección con su propio plegable de sección, ese plegable.
+function plegableCerradoDeDestino(destino) {
+  const ancestro = destino.closest("details:not([open])");
+  if (ancestro) return ancestro;
+  if (destino.tagName === "SECTION") {
+    return destino.querySelector(":scope > details.plegable:not([open])");
+  }
+  return null;
+}
+
+function abrirPlegableDeAncla(hash) {
+  const destino = obtenerDestinoDeAncla(hash);
+  if (!destino) return false;
+  for (let cerrado = plegableCerradoDeDestino(destino); cerrado; cerrado = plegableCerradoDeDestino(destino)) {
+    cerrado.open = true;
+  }
+  return destino;
+}
+
+// La animación de entrada de las tarjetas (aparecerTarjeta en css/style.css)
+// va ligada al scroll y arranca con translateY(32px): una tarjeta que aún no
+// entró en pantalla (o que vive en un <details> recién abierto) sigue 32 px
+// más abajo mientras el navegador calcula el salto, y al llegar queda tapada
+// por la barra. Solo para el destino de un ancla se quita la animación antes
+// de medir (por CSSOM); las demás tarjetas la conservan. Con movimiento
+// reducido la animación no existe y no se toca nada. Devuelve si la quitó.
+function quitarEntradaDeDestino(destino) {
+  if (typeof destino.getAnimations !== "function") return false;
+  const conEntrada = destino.getAnimations().some((animacion) => animacion.animationName === "aparecerTarjeta");
+  if (!conEntrada) return false;
+  destino.style.setProperty("animation", "none");
+  return true;
+}
+
+function activarAperturaPlegablesPorAncla() {
+  // (a) Cambio de hash (atrás/adelante, enlaces que cambian el hash): el
+  // navegador ya desplazó con el contenido cerrado o con la tarjeta todavía
+  // desplazada por su animación de entrada; tras corregirlo, se recoloca una
+  // sola vez. "instant" (como sostenerAnclaEnCarga) para no heredar el
+  // scroll-behavior: smooth del CSS ni animar con movimiento reducido.
+  window.addEventListener("hashchange", () => {
+    const destino = obtenerDestinoDeAncla(window.location.hash);
+    if (!destino) return;
+    const estabaCerrado = Boolean(plegableCerradoDeDestino(destino));
+    if (estabaCerrado) abrirPlegableDeAncla(window.location.hash);
+    const teniaEntrada = quitarEntradaDeDestino(destino);
+    if (estabaCerrado || teniaEntrada) {
+      destino.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+    // El salto nativo mueve la vista pero no el foco: se lleva al destino
+    // para que el siguiente Tab siga desde ahí y el lector de pantalla lo anuncie.
+    enfocarTemporalmente(destino);
+  });
+
+  // (b) Clic en un enlace a un ancla de esta misma página: se abre en la
+  // fase de captura, antes del listener del enlace (p. ej. el índice
+  // lateral) y del desplazamiento nativo. Sin preventDefault.
+  const normalizarRuta = (ruta) => ruta.replace(/(^|\/)index(\.html)?$/, "$1");
+  document.addEventListener(
+    "click",
+    (evento) => {
+      if (evento.button !== 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+      const enlace = evento.target instanceof Element
+        ? evento.target.closest('a[href^="#"], a[href*="index.html#"]')
+        : null;
+      if (!enlace) return;
+      let url;
+      try {
+        url = new URL(enlace.href, window.location.href);
+      } catch {
+        return;
+      }
+      if (normalizarRuta(url.pathname) !== normalizarRuta(window.location.pathname)) return;
+      if (url.hash.length < 2) return;
+      // Antes del salto nativo: así el desplazamiento (suave o no) ya se
+      // calcula sin los 32 px de la animación de entrada y el hashchange de
+      // después no tiene nada que corregir.
+      const destinoClic = abrirPlegableDeAncla(url.hash);
+      if (destinoClic) quitarEntradaDeDestino(destinoClic);
+      // El foco va después del salto nativo (y del preventDefault del índice
+      // lateral, que ya enfoca su sección). Si el hash es el mismo que el
+      // actual no hay hashchange, por eso también se hace aquí; si el destino
+      // ya tiene el foco no se repite.
+      setTimeout(() => {
+        const destino = obtenerDestinoDeAncla(url.hash);
+        if (destino && document.activeElement !== destino) enfocarTemporalmente(destino);
+      }, 0);
+    },
+    true
+  );
+
+  // (c) Carga con #ancla (navigate, reload o back_forward): se abre ya, sin
+  // desplazar. En "navigate" sostenerAnclaEnCarga() coloca el destino; en
+  // reload/back_forward el navegador restaura la posición guardada.
+  if (window.location.hash.length > 1) abrirPlegableDeAncla(window.location.hash);
+}
+
 // Enlace directo a un #ancla: el navegador salta en cuanto puede, pero
 // casi todo lo que hay arriba del destino se dibuja después con datos de
 // Supabase, así que el salto queda corto por cientos o miles de píxeles.
 // Mientras la página termina de cargar, esto recoloca el destino cada vez
-// que cambia el alto del body. Solo en navegación nueva: al recargar o al
-// volver con "atrás", la posición la restaura el navegador. El usuario
-// manda: cualquier intento suyo de moverse lo detiene al instante, y el
-// foco no se toca. Devuelve la función que avisa que el primer
+// que cambia el alto del body. En navegación nueva siempre; al recargar o al
+// volver con "atrás", la posición la restaura el navegador (ver abajo). El
+// usuario manda: cualquier intento suyo de moverse lo detiene al instante.
+// Devuelve la función que avisa que el primer
 // renderizarTodo() ya terminó.
 //
 // El tope de 5 s cuenta desde que la carga ya está lista (render inicial,
@@ -6037,6 +6649,21 @@ function activarPestanaDesdeHash() {
 // render inicial terminaba después de los 5 s, la tarjeta destino se
 // volvía a dibujar y ya nadie la recolocaba. El tope absoluto de 20 s es
 // solo el respaldo para que nunca quede activo para siempre.
+//
+// En reload/back_forward solo actúa con ids que crea JS (#tarea-x,
+// #actividad-x, #proyecto-x): la tarjeta puede existir ya al arrancar (con
+// datos en caché o del Modo Demo), pero el siguiente renderizarTodo() la
+// vuelve a crear dentro de un grupo cerrado y nadie lo reabría. Ahí abre
+// los plegables y recoloca solo si el destino no se ve, para no mover a
+// quien ya está donde estaba. Con las secciones fijas de Trabajos
+// (ANCLAS_PRACTICA, y cualquier <section id> hija de #main-content en las
+// prácticas) la restauración del navegador también falla: vuelve a la
+// posición guardada antes de que el contenido de arriba termine de crecer.
+// Para ellas no se sigue cada cambio de alto: una sola revisión al
+// asentarse la carga, y solo si la sección no se ve.
+// El foco pasa al destino únicamente al terminar por quietud (carga
+// asentada), nunca por gesto del usuario ni por tope, y solo si el usuario
+// no puso ya el foco en otro elemento.
 const TOPE_ANCLA_EN_CARGA_MS = 5000;
 const TOPE_ABSOLUTO_ANCLA_EN_CARGA_MS = 20000;
 const QUIETUD_ANCLA_EN_CARGA_MS = 400;
@@ -6044,7 +6671,24 @@ const QUIETUD_ANCLA_EN_CARGA_MS = 400;
 function sostenerAnclaEnCarga() {
   const hash = window.location.hash;
   const navegacion = performance.getEntriesByType("navigation")[0];
-  if (hash.length < 2 || navegacion?.type !== "navigate") return () => {};
+  const tipo = navegacion?.type;
+  if (hash.length < 2 || !["navigate", "reload", "back_forward"].includes(tipo)) return () => {};
+  const esTarjeta = /^#(tarea|actividad|proyecto)-/.test(hash);
+  const destinoHash = obtenerDestinoDeAncla(hash);
+  const esSeccionFija =
+    /-practica\.html$/.test(window.location.pathname) &&
+    (ANCLAS_PRACTICA.includes(destinoHash?.id) || destinoHash?.matches?.("#main-content > section[id]") === true);
+  if (tipo !== "navigate" && !esTarjeta && !esSeccionFija) return () => {};
+  const soloSiNoSeVe = tipo !== "navigate";
+  const soloAlAsentarse = soloSiNoSeVe && !esTarjeta;
+
+  // Visible: su borde superior queda bajo las barras fijas (scroll-padding-top)
+  // y dentro de la ventana.
+  function destinoVisible(objetivo) {
+    const relleno = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const { top } = objetivo.getBoundingClientRect();
+    return top >= relleno - 2 && top < window.innerHeight;
+  }
 
   const parada = new AbortController();
   let cargaLista = false;
@@ -6054,7 +6698,7 @@ function sostenerAnclaEnCarga() {
 
   function colocar() {
     if (parada.signal.aborted) return;
-    const objetivo = document.getElementById(hash.slice(1));
+    const objetivo = obtenerDestinoDeAncla(hash);
     if (!objetivo) return;
 
     // Las tarjetas se crean después del parseo, así que el navegador no
@@ -6068,7 +6712,7 @@ function sostenerAnclaEnCarga() {
     }
 
     // "instant" y no "auto": "auto" hereda el scroll-behavior del CSS.
-    if (objetivo.getClientRects().length > 0) {
+    if (objetivo.getClientRects().length > 0 && !(soloSiNoSeVe && destinoVisible(objetivo))) {
       objetivo.scrollIntoView({ behavior: "instant", block: "start" });
     }
   }
@@ -6076,7 +6720,7 @@ function sostenerAnclaEnCarga() {
   // Dos cuadros: al llegar termina la animación de entrada de la tarjeta
   // destino, y sin ella su posición real es otra.
   function programarColocacion() {
-    if (cuadroPendiente) return;
+    if (soloAlAsentarse || cuadroPendiente) return;
     cuadroPendiente = true;
     window.requestAnimationFrame(() => {
       cuadroPendiente = false;
@@ -6098,7 +6742,16 @@ function sostenerAnclaEnCarga() {
     clearTimeout(temporizadorQuietud);
     temporizadorQuietud = setTimeout(() => {
       colocar();
+      const abortadoAntes = parada.signal.aborted;
       terminar();
+      // Foco solo si esta rama cerró la carga (no un gesto) y el usuario no
+      // lo movió a otro elemento.
+      if (abortadoAntes) return;
+      const destino = obtenerDestinoDeAncla(hash);
+      const activo = document.activeElement;
+      if (destino && destino.getClientRects().length > 0 && (!activo || activo === document.body)) {
+        enfocarTemporalmente(destino);
+      }
     }, QUIETUD_ANCLA_EN_CARGA_MS);
   }
 
@@ -6298,9 +6951,12 @@ function recuperacion3CVisible() {
 function estadoTrabajoRecuperacion(item) {
   const iso = fechaLimiteISO("tarea", item, "3C");
   if (!iso) return null;
-  if (itemEstaVencido("tarea", item, "3C")) return { estado: "atrasada", texto: "🔒 Cerrado" };
-  if (iso === formatearClaveFecha(new Date())) return { estado: "pendiente", texto: "⏰ Vence hoy" };
-  return { estado: null, texto: "📂 Abierto" };
+  if (itemEstaVencido("tarea", item, "3C")) return { estado: "atrasada", icono: "🔒", palabra: "Cerrado" };
+  if (iso === formatearClaveFecha(new Date())) {
+    const { icono, palabra } = ESTADOS_ENTREGA["vence-hoy"];
+    return { estado: "pendiente", icono, palabra };
+  }
+  return { estado: null, icono: "📂", palabra: "Abierto" };
 }
 
 function crearBloqueRecuperacion(titulo) {
@@ -6356,7 +7012,10 @@ function crearTarjetaRecuperacion(item) {
     const badge = document.createElement("span");
     badge.className = "badge-estado";
     if (estado.estado) badge.dataset.estado = estado.estado;
-    badge.textContent = estado.texto;
+    const iconoEstado = document.createElement("span");
+    iconoEstado.setAttribute("aria-hidden", "true");
+    iconoEstado.textContent = estado.icono;
+    badge.append(iconoEstado, " " + estado.palabra);
     meta.appendChild(badge);
     resumen.appendChild(meta);
   }
@@ -6405,16 +7064,17 @@ function crearTarjetaRecuperacion(item) {
   return tarjeta;
 }
 
-// Oculta/muestra la sección y sus 2 enlaces del submenú (flyout + sheet)
-// con la misma condición. Una sección oculta nunca intersecta, así que
-// activarResaltadoDeNavegacion() y las migas de pan la ignoran solas.
+// Oculta/muestra la sección, sus 2 enlaces del submenú (flyout del riel) y
+// su chip de atajos (.atajos-trabajos) con la misma condición. Una sección
+// oculta nunca intersecta, así que activarResaltadoDeNavegacion() y las
+// migas de pan la ignoran solas.
 async function renderizarRecuperacion3C() {
   const seccion = document.getElementById("recuperacion-3c");
   if (!seccion) return;
 
   const visible = recuperacion3CVisible();
   seccion.hidden = !visible;
-  document.querySelectorAll('.nav-anclas a[href="#recuperacion-3c"]').forEach((enlace) => {
+  document.querySelectorAll('.nav-anclas a[href="#recuperacion-3c"], .atajos-trabajos a[href="#recuperacion-3c"]').forEach((enlace) => {
     enlace.hidden = !visible;
   });
   if (!visible) return;
@@ -6478,7 +7138,7 @@ async function renderizarProyectos3E() {
 
   const visible = proyectos3EVisible();
   seccion.hidden = !visible;
-  document.querySelectorAll('.nav-anclas a[href="#proyectos-3e"]').forEach((enlace) => {
+  document.querySelectorAll('.nav-anclas a[href="#proyectos-3e"], .atajos-trabajos a[href="#proyectos-3e"]').forEach((enlace) => {
     enlace.hidden = !visible;
   });
   if (!visible) return;
@@ -6830,57 +7490,38 @@ async function renderizarProyectos() {
 // consistencia intencional, no un set de íconos aparte para esta lista.
 const ICONO_PROXIMAS_FECHAS_POR_TIPO = { tarea: "📝", actividad: "🎯", proyecto: "🚀" };
 
-// Badge de estado COMPACTO (solo emoji, ver .badge-estado--compacto ya
-// usado en el panel de calificaciones) para una fila de
-// #proximas-fechas-trimestre: a diferencia de las tarjetas de Tareas/
-// Actividades/Proyectos, aquí no hay espacio para el texto completo del
-// badge sin volver la fila demasiado alta con 21+ items reales. Reutiliza
-// calcularEstadoProgresoItem() (misma lógica exacta que
-// crearChecklistProgreso()) y expone el texto completo vía tooltip +
-// aria-describedby, nunca solo visualmente: mismo criterio que ya usan
-// los íconos ⓘ de criterio-tarjeta__info (activarTooltipsInfo(), más
-// abajo). "sin-cuenta" reutiliza el mismo data-estado/color que ya usa
-// tabla-calificacion para alumnos sin cuenta — mismo eje semántico
-// (progreso no disponible), no un token nuevo.
+// Badge de estado de una fila de #proximas-fechas-trimestre: las 4 palabras
+// del diccionario compartido ESTADOS_ENTREGA siempre visibles (sin tooltip ni
+// texto sr-only duplicado: el lector de pantalla lee el texto visible una
+// sola vez). Reutiliza calcularEstadoProgresoItem() (misma lógica exacta que
+// crearChecklistProgreso()) y construirBadgeEstadoEntrega(). "sin-cuenta"
+// reutiliza el mismo data-estado/color que ya usa tabla-calificacion para
+// alumnos sin cuenta — mismo eje semántico (progreso no disponible), no un
+// token nuevo. Devuelve un array para expandirlo con ... en la llamada.
 function crearBadgeEstadoCompacto(tipo, item, idBase, li) {
   const resultado = calcularEstadoProgresoItem(tipo, item);
   li.classList.toggle("tarjeta--completada", resultado?.estado === "completada");
 
-  const estado = resultado ? resultado.estado : "sin-cuenta";
-  const texto = resultado ? resultado.texto.slice(resultado.texto.indexOf(" ") + 1) : "Inicia sesión para ver tu progreso";
-  const emoji = resultado ? resultado.texto.slice(0, resultado.texto.indexOf(" ")) : "🔑";
-  const idTexto = "proximas-fechas-estado-" + idBase;
-
-  const disparador = document.createElement("span");
-  disparador.className = "badge-estado badge-estado--compacto tooltip-disparador";
-  disparador.dataset.estado = estado;
-  disparador.tabIndex = 0;
-  disparador.title = texto;
-  disparador.setAttribute("aria-describedby", idTexto);
-
-  const iconoVisible = document.createElement("span");
-  iconoVisible.setAttribute("aria-hidden", "true");
-  iconoVisible.textContent = emoji;
-
-  const tooltip = document.createElement("span");
-  tooltip.className = "tooltip-flotante";
-  tooltip.setAttribute("aria-hidden", "true");
-  tooltip.textContent = texto;
-
-  disparador.append(iconoVisible, tooltip);
-
-  const textoSR = document.createElement("span");
-  textoSR.id = idTexto;
-  textoSR.className = "sr-only";
-  textoSR.textContent = texto;
-
-  return [disparador, textoSR];
+  let badge;
+  if (resultado) {
+    badge = construirBadgeEstadoEntrega(resultado.estado);
+  } else {
+    badge = document.createElement("span");
+    badge.className = "badge-estado";
+    badge.dataset.estado = "sin-cuenta";
+    const iconoEl = document.createElement("span");
+    iconoEl.setAttribute("aria-hidden", "true");
+    iconoEl.textContent = "🔑";
+    badge.append(iconoEl, " Inicia sesión para ver tu progreso");
+  }
+  badge.classList.add("proximas-fechas-trimestre__estado");
+  return [badge];
 }
 
 // "Próximas fechas" del trimestre (#proximas-fechas-trimestre en
 // trimestre-1/2/3.html): lista cronológica con línea de tiempo
 // (.linea-tiempo, ver css/style.css — misma clase que ya usa el feed de
-// Actividad reciente del Dashboard). El badge de estado es compacto
+// Actividad reciente del Dashboard). El badge de estado
 // (crearBadgeEstadoCompacto arriba) — NO reutiliza crearChecklistProgreso()
 // directamente, esa función sigue intacta para Tareas/Actividades/
 // Proyectos, que sí tienen espacio para el texto completo.
@@ -6896,6 +7537,10 @@ async function renderizarProximasFechasTrimestre() {
   }
 
   contenedor.innerHTML = "";
+  // La lista y sus fechas son datos locales y no dependen del progreso; solo
+  // las insignias de estado, que el CSS oculta (con su espacio) mientras
+  // <html data-estado-progreso> esté puesto. Con error se avisa aquí.
+  if (estadoCargaProgreso === "error") contenedor.appendChild(crearEstadoCarga("discreto"));
   const lista = document.createElement("ul");
   lista.className = "linea-tiempo proximas-fechas-trimestre__lista";
 
@@ -7165,6 +7810,13 @@ function construirListaExamenDiagnostico(perfil) {
 function actualizarVisibilidadBannerExamenDiagnostico() {
   const seccion = document.getElementById("examen-diagnostico");
   if (!seccion) return;
+
+  const nota = document.getElementById("nota-criterios-diagnostico");
+  if (nota) nota.hidden = !MOSTRAR_DIAGNOSTICO_EN_INICIO;
+  if (!MOSTRAR_DIAGNOSTICO_EN_INICIO) {
+    seccion.hidden = true;
+    return;
+  }
 
   const boton = document.getElementById("boton-ya-lo-conteste");
   const avisoSesion = document.getElementById("texto-inicia-sesion-examen");
@@ -7489,6 +8141,326 @@ async function calcularAvanceGeneralAlumno(perfil, estaCompletado = itemEstaComp
   return (await calcularAvanceGeneralAlumnoDetallado(perfil, estaCompletado)).avance;
 }
 
+// Los 7 días (lunes a domingo, "YYYY-MM-DD") de la semana que contiene hoy.
+function semanaActualISO() {
+  const hoy = fechaLocalDesdeISO(hoyLocalISO());
+  const aLunes = (hoy.getDay() + 6) % 7;
+  const dias = [];
+  for (let i = 0; i < 7; i++) {
+    dias.push(isoDesdeFechaLocal(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - aLunes + i)));
+  }
+  return dias;
+}
+
+// ---- Encabezado de Inicio: saludo + chips (grupo, trimestre, secuencia) ----
+
+// Primer nombre del perfil ("" si no hay perfil o nombre).
+function primerNombre(perfil) {
+  const nombre = perfil && typeof perfil.nombre === "string" ? perfil.nombre.trim() : "";
+  return nombre ? nombre.split(/\s+/)[0] : "";
+}
+
+// Número de la secuencia de la próxima entrega con fecha >= hoyISO del
+// grupo dado, dentro del trimestre dado; null si no hay. PURA: sin DOM,
+// sin localStorage y sin leer la hora (hoyISO llega de fuera, "YYYY-MM-DD"
+// local, comparado como cadena igual que el resto del código). Mira tareas,
+// actividades y proyectos. `items` es opcional: { tarea, actividad,
+// proyecto } (arrays, p. ej. ya con fechas_override aplicadas, que son
+// asíncronas y por eso se cargan fuera de esta función); sin `items` (o sin
+// alguna de sus claves) usa los datos del código DATOS_*[trimestre], sin
+// overrides. Ignora ítems sin fecha, sin "Secuencia N" en su título
+// (Recuperación 3°C, Proyectos 3°E) y de otro grupo ("todos" aplica a
+// ambos). Si dos entregas comparten la fecha más próxima, gana la de menor
+// número de secuencia.
+function calcularSecuenciaActual(trimestre, grupo, hoyISO, items) {
+  if (grupo !== "3C" && grupo !== "3E") return null;
+  const fuentes = [
+    ["tarea", (items && items.tarea) || DATOS_TAREAS[trimestre] || []],
+    ["actividad", (items && items.actividad) || DATOS_ACTIVIDADES[trimestre] || []],
+    ["proyecto", (items && items.proyecto) || DATOS_PROYECTOS[trimestre] || []],
+  ];
+  let mejorISO = null;
+  let mejorNumero = null;
+  fuentes.forEach(([tipo, lista]) => {
+    lista.forEach((item) => {
+      if (item.grupo !== "todos" && item.grupo !== grupo) return;
+      const coincidencia = /Secuencia\s+(\d+)/.exec(item.secuencia || "");
+      if (!coincidencia) return;
+      const iso = fechaLimiteISO(tipo, item, grupo);
+      if (!iso || iso < hoyISO) return;
+      const numero = Number(coincidencia[1]);
+      if (mejorISO === null || iso < mejorISO || (iso === mejorISO && numero < mejorNumero)) {
+        mejorISO = iso;
+        mejorNumero = numero;
+      }
+    });
+  });
+  return mejorNumero;
+}
+
+// Tareas/actividades/proyectos del trimestre vigente CON fechas_override
+// aplicadas, solo para el chip de secuencia del hero. No depende del perfil
+// (funciona sin sesión y para el docente). Estado de la funcionalidad:
+//   itemsHeroInicio: null | { trimestre (string), tarea, actividad, proyecto }
+//   cargaHeroInicioPromesa/Clave: la carga en curso (o ya hecha) y su trimestre
+let itemsHeroInicio = null;
+let cargaHeroInicioPromesa = null;
+let cargaHeroInicioClave = null;
+const LIMITE_CARGA_HERO_INICIO_MS = 6000;
+
+// Una sola carga por página y trimestre: si ya hay items guardados, vuelve
+// de inmediato; si hay una carga en curso, devuelve LA MISMA promesa (no
+// duplica las 3 consultas a fechas_override). Nunca rechaza. Si alguna
+// consulta falla, o no responde en LIMITE_CARGA_HERO_INICIO_MS, guarda los
+// arrays originales del código y repinta el hero para que el chip de
+// secuencia no quede oculto para siempre; si la carga real llega después del
+// límite, sobrescribe con los corregidos y repinta otra vez.
+function cargarItemsHeroInicio(trimestre) {
+  const clave = String(trimestre);
+  if (itemsHeroInicio && itemsHeroInicio.trimestre === clave) return Promise.resolve();
+  if (cargaHeroInicioPromesa && cargaHeroInicioClave === clave) return cargaHeroInicioPromesa;
+
+  cargaHeroInicioClave = clave;
+  const guardarOriginales = () => {
+    itemsHeroInicio = {
+      trimestre: clave,
+      tarea: DATOS_TAREAS[clave] || [],
+      actividad: DATOS_ACTIVIDADES[clave] || [],
+      proyecto: DATOS_PROYECTOS[clave] || [],
+    };
+  };
+  let temporizador = null;
+  let vencido = false;
+
+  const cargaReal = Promise.all([obtenerTareas(clave), obtenerActividades(clave), obtenerProyectos(clave)])
+    .then(([tarea, actividad, proyecto]) => {
+      itemsHeroInicio = { trimestre: clave, tarea, actividad, proyecto };
+      // Llegó pasado el límite: ya se había pintado con los originales.
+      if (vencido) renderizarHeroInicio();
+    })
+    .catch(() => {
+      if (!itemsHeroInicio || itemsHeroInicio.trimestre !== clave) guardarOriginales();
+    })
+    .finally(() => clearTimeout(temporizador));
+
+  const limite = new Promise((resolver) => {
+    temporizador = setTimeout(() => {
+      vencido = true;
+      if (!itemsHeroInicio || itemsHeroInicio.trimestre !== clave) guardarOriginales();
+      resolver();
+    }, LIMITE_CARGA_HERO_INICIO_MS);
+  });
+
+  cargaHeroInicioPromesa = Promise.race([cargaReal, limite]);
+  return cargaHeroInicioPromesa;
+}
+
+// Chip informativo (span, sin botón ni tabindex) del encabezado de Inicio.
+// partes: nodos/strings ya listos; el texto siempre va por nodos de texto.
+function crearChipInicio(extraClase, ...partes) {
+  const chip = document.createElement("span");
+  chip.className = "inicio-dato" + (extraClase ? " " + extraClase : "");
+  chip.append(...partes);
+  return chip;
+}
+
+// Texto solo para lector de pantalla (clase .sr-only existente).
+function crearTextoSoloLector(texto) {
+  const span = document.createElement("span");
+  span.className = "sr-only";
+  span.textContent = texto;
+  return span;
+}
+
+// Pinta el saludo (#inicio-saludo) y los chips (#inicio-datos) de Inicio.
+// Se llama desde aplicarEstadoGrupo() (modo/grupo ya resueltos) y desde
+// renderizarProgreso() (perfil ya sincronizado y trimestreDesbloqueado ya
+// leído). Con modoGrupo "cargando" no toca nada: #inicio-datos conserva su
+// min-height (una fila de chips) y el saludo sigue oculto. Si
+// trimestreDesbloqueado aún es null, el chip de trimestre y el de secuencia
+// se omiten; la llamada de renderizarProgreso() los completa después.
+function renderizarHeroInicio() {
+  const saludo = document.getElementById("inicio-saludo");
+  const datos = document.getElementById("inicio-datos");
+  if (!saludo || !datos) return;
+  if (modoGrupo === "cargando") return;
+
+  // Saludo: solo con sesión (alumno, docente o sin-identificar con perfil).
+  const perfil = obtenerPerfilActivo();
+  if (modoGrupo === "visitante" || !perfil) {
+    saludo.replaceChildren();
+    saludo.hidden = true;
+  } else {
+    const nombre = primerNombre(perfil);
+    const titulo = document.createElement("p");
+    titulo.className = "inicio-saludo__titulo";
+    titulo.textContent = nombre ? "Hola, " + nombre : "Hola";
+    saludo.replaceChildren(titulo);
+    saludo.hidden = false;
+  }
+
+  const chips = [];
+
+  // Chip de grupo.
+  const grupoValido = grupoActual === "3C" || grupoActual === "3E";
+  if (modoGrupo === "alumno" && grupoValido) {
+    const icono = document.createElement("span");
+    icono.className = "inicio-dato__icono";
+    icono.setAttribute("aria-hidden", "true");
+    icono.textContent = "🔒";
+    const visible = document.createElement("span");
+    visible.setAttribute("aria-hidden", "true");
+    visible.textContent = textoGrupo(grupoActual);
+    chips.push(
+      crearChipInicio(
+        "inicio-dato--candado",
+        icono,
+        crearTextoSoloLector("Tu grupo: " + textoGrupo(grupoActual) + ". No se puede cambiar."),
+        visible
+      )
+    );
+  } else if (grupoValido) {
+    chips.push(crearChipInicio("", crearTextoSoloLector("Grupo: "), textoGrupo(grupoActual)));
+  } else if (grupoActual === "todos") {
+    chips.push(crearChipInicio("", "Todos los grupos"));
+  } else if (modoGrupo === "sin-identificar") {
+    chips.push(crearChipInicio("", "Grupo sin identificar"));
+  } else {
+    chips.push(crearChipInicio("", "Elige tu grupo"));
+  }
+
+  // Chip de trimestre (valor leído de trimestreDesbloqueado, nunca escrito).
+  const trimestre = Number(trimestreDesbloqueado);
+  if (Number.isInteger(trimestre) && trimestre >= 1) {
+    chips.push(crearChipInicio("", crearTextoSoloLector("Trimestre vigente: "), "Trimestre " + trimestre));
+
+    // Chip de secuencia: solo con grupo 3C/3E y alguna entrega por venir.
+    // Oculto mientras no haya items (con fechas_override) guardados para este
+    // trimestre: cargarItemsHeroInicio() los trae y repinta. Cambiar de grupo
+    // recalcula con lo ya guardado, sin consultar de nuevo.
+    const items = itemsHeroInicio && itemsHeroInicio.trimestre === String(trimestre) ? itemsHeroInicio : null;
+    const secuencia = items ? calcularSecuenciaActual(trimestre, grupoActual, hoyLocalISO(), items) : null;
+    if (secuencia !== null) {
+      chips.push(crearChipInicio("", crearTextoSoloLector("Secuencia actual: "), "Secuencia " + secuencia));
+    }
+  }
+
+  datos.replaceChildren(...chips);
+  datos.hidden = chips.length === 0;
+}
+
+// Tira "Mi semana" de la portada: lunes a viernes siempre; sábado y domingo
+// solo si tienen entregas. conFecha = pendientes no entregados con fecha.
+function renderizarMiSemana(perfil, conFecha, grupo) {
+  const cont = document.getElementById("mi-semana");
+  if (!cont) return;
+  if (!perfil || (grupo !== "3C" && grupo !== "3E")) {
+    cont.replaceChildren();
+    cont.hidden = true;
+    return;
+  }
+
+  const conteo = new Map();
+  conFecha.forEach(({ iso }) => conteo.set(iso, (conteo.get(iso) || 0) + 1));
+  const hoyISO = hoyLocalISO();
+  const semana = semanaActualISO();
+  // Marcador propio de la tira (no es el estado "Por hacer", que ya no tiene ícono).
+  const icono = "📝";
+
+  const titulo = document.createElement("h2");
+  titulo.id = "mi-semana-titulo";
+  titulo.className = "mi-semana__titulo";
+  titulo.textContent = "Mi semana";
+
+  const lista = document.createElement("ol");
+  lista.className = "mi-semana__dias";
+  let hayEntregas = false;
+  semana.forEach((iso, i) => {
+    const n = conteo.get(iso) || 0;
+    const finSemana = i >= 5;
+    if (finSemana && n === 0) return;
+    if (n > 0) hayEntregas = true;
+    const esHoy = iso === hoyISO;
+
+    const li = document.createElement("li");
+    li.className = "mi-semana__dia" + (finSemana ? " mi-semana__dia--fin-semana" : "") + (esHoy ? " mi-semana__dia--hoy" : "");
+    if (esHoy) li.setAttribute("aria-current", "date");
+
+    const corto = diaSemanaCorto(iso);
+    const nombre = document.createElement("span");
+    nombre.className = "mi-semana__dia-nombre";
+    nombre.setAttribute("aria-hidden", "true");
+    nombre.textContent = corto.dia;
+    const numero = document.createElement("span");
+    numero.className = "mi-semana__dia-numero";
+    numero.setAttribute("aria-hidden", "true");
+    numero.textContent = corto.numero;
+    li.append(nombre, numero);
+
+    if (n > 0) {
+      const punto = document.createElement("span");
+      punto.className = "mi-semana__punto";
+      punto.setAttribute("aria-hidden", "true");
+      punto.textContent = icono;
+      li.appendChild(punto);
+    }
+
+    const sr = document.createElement("span");
+    sr.className = "sr-only";
+    sr.textContent =
+      (esHoy ? "hoy, " : "") + fechaEnPalabras(iso) + ", " +
+      (n === 0 ? "sin entregas" : n === 1 ? "1 entrega por hacer" : n + " entregas por hacer");
+    li.appendChild(sr);
+    lista.appendChild(li);
+  });
+
+  cont.replaceChildren(titulo, lista);
+  if (hayEntregas) {
+    const leyenda = document.createElement("p");
+    leyenda.className = "mi-semana__leyenda";
+    leyenda.setAttribute("aria-hidden", "true");
+    const punto = document.createElement("span");
+    punto.className = "mi-semana__punto";
+    punto.setAttribute("aria-hidden", "true");
+    punto.textContent = icono;
+    leyenda.append(punto, document.createTextNode("Por hacer"));
+    cont.appendChild(leyenda);
+  } else {
+    const vacio = document.createElement("p");
+    vacio.className = "mi-semana__vacio";
+    vacio.textContent = "Sin entregas esta semana";
+    cont.appendChild(vacio);
+  }
+  cont.hidden = false;
+}
+
+// Tarjeta "Tu progreso del trimestre" (trimestre activo) de la portada.
+// El docente no tiene progreso propio: la sección queda oculta.
+function renderizarTarjetaProgresoTrimestre(perfil, entradaActiva, trimestreActivo) {
+  const seccion = document.getElementById("progreso-trimestre");
+  if (!seccion) return;
+  const texto = document.getElementById("progreso-trimestre-texto");
+  const barra = document.getElementById("progreso-trimestre-barra");
+  const relleno = document.getElementById("progreso-trimestre-relleno");
+  if (!texto || !barra || !relleno) return;
+  if (!perfil || perfil.rol === "docente" || !entradaActiva) {
+    seccion.hidden = true;
+    return;
+  }
+
+  const { total, completadas } = entradaActiva;
+  const porcentaje = total === 0 ? 0 : Math.round((completadas / total) * 100);
+  texto.textContent =
+    total === 0
+      ? "Trimestre " + trimestreActivo + ": todavía no hay tareas, actividades ni proyectos registrados."
+      : "Trimestre " + trimestreActivo + ": " + completadas + " de " + total + " completadas (" + porcentaje + "\u00a0%)";
+  barra.setAttribute("aria-valuenow", String(completadas));
+  barra.setAttribute("aria-valuemax", String(total));
+  barra.setAttribute("aria-valuetext", completadas + " de " + total + " completadas");
+  relleno.style.width = porcentaje + "%";
+  seccion.hidden = false;
+}
+
 // Panel de "Progreso" de la portada: solo existe en index.html (los
 // contenedores se buscan por id y, si no están, la función no hace
 // nada), y solo muestra datos si hay un alumno identificado (ver sección
@@ -7500,19 +8472,55 @@ async function renderizarProgreso() {
   const conPerfil = document.getElementById("progreso-con-perfil");
   if (!sinPerfil || !conPerfil) return;
 
+  renderizarHeroInicio();
+  // Chip de secuencia: la carga arranca ya, sin bloquear el resto de esta
+  // función, y repinta el hero al terminar con .then (no await al final) para
+  // cubrir también los return tempranos (sin perfil). Solo en la portada
+  // (donde existe #inicio-datos) y con trimestre vigente entero >= 1.
+  const trimestreHero = Number(trimestreDesbloqueado);
+  if (document.getElementById("inicio-datos") && Number.isInteger(trimestreHero) && trimestreHero >= 1) {
+    cargarItemsHeroInicio(String(trimestreHero)).then(renderizarHeroInicio);
+  }
+
+  // Cargando o con error: ni invitación a identificarse ni cifras falsas.
+  // Debe ir ANTES de decidir sinPerfil/conPerfil con la caché, que en estos
+  // estados puede estar vacía aunque haya sesión.
+  if (progresoNoDisponible()) {
+    pintarEstadoCargaProgreso();
+    return;
+  }
+
   const perfil = obtenerPerfilActivo();
   sinPerfil.hidden = Boolean(perfil);
   conPerfil.hidden = !perfil;
-  if (!perfil) return;
+  // Subtítulo "Identifícate…" de la portada: sobra con sesión iniciada.
+  const subtitulo = document.getElementById("progreso-subtitulo");
+  if (subtitulo) subtitulo.hidden = Boolean(perfil);
+  if (!perfil) {
+    renderizarMiSemana(null, [], null);
+    renderizarTarjetaProgresoTrimestre(null, null, null);
+    return;
+  }
 
   // Misma data (tareas/actividades/proyectos por trimestre, ya filtrados
   // por el grupo del alumno, con sus contadores) que ya arma
   // calcularProgresoDetalladoPorTrimestre() para progreso.html — antes se
   // recalculaba aquí con un bucle propio que descartaba los arreglos de
-  // items, así que el semáforo/"Misión de hoy"/"Próximas entregas" de
+  // items, así que el semáforo/tarjeta "Lo que te toca ahora"/"Después" de
   // abajo no podían armarse sin recalcular todo de nuevo. Reutilizarla
   // tal cual evita esa duplicación.
-  const { porTrimestre, totalGeneral, completadasGeneral } = await calcularProgresoDetalladoPorTrimestre(perfil);
+  // Si el cálculo lanza (renderizarTodo usa Promise.all sin catch), los
+  // bloques quedarían sin pintar: se pasa a "error" y se muestra el aviso
+  // con Reintentar en su lugar.
+  let detalleProgreso;
+  try {
+    detalleProgreso = await calcularProgresoDetalladoPorTrimestre(perfil);
+  } catch {
+    fijarEstadoCargaProgreso("error");
+    pintarEstadoCargaProgreso();
+    return;
+  }
+  const { porTrimestre, totalGeneral, completadasGeneral } = detalleProgreso;
 
   // Resuelto ANTES de tocar el DOM a propósito: si renderizarTodo() corre
   // dos veces solapado (DOMContentLoaded + onAuthStateChange, ver comentario
@@ -7532,27 +8540,39 @@ async function renderizarProgreso() {
     mensaje.textContent = MENSAJES_MOTIVACIONALES[completadasGeneral % MENSAJES_MOTIVACIONALES.length];
   }
 
-  // Semáforo + "Misión de hoy" + "Próximas entregas" + "Accesos rápidos"
+  // Tarjeta "Lo que te toca ahora" + "Después" + semáforo + "Accesos rápidos"
   // del trimestre DESBLOQUEADO (no de los 3): mismo criterio que ya usa
   // renderizarProgresoDetallado() para su propio semáforo en
   // progreso.html — trimestreDesbloqueado es el trimestre realmente
   // activo, ultimoTrimestreVisto solo sirve para los enlaces del sidebar.
   const pendientesEl = document.getElementById("progreso-pendientes");
+  const trimestreActivo = String(trimestreDesbloqueado);
+  const entradaActiva = porTrimestre.find((p) => p.trimestre === trimestreActivo);
+  const pendientes = entradaActiva
+    ? [
+        ...entradaActiva.tareas.map((item) => ({ tipo: "tarea", item })),
+        ...entradaActiva.actividades.map((item) => ({ tipo: "actividad", item })),
+        ...entradaActiva.proyectos.map((item) => ({ tipo: "proyecto", item })),
+      ].filter(({ tipo, item }) => !itemEstaCompletado(tipo, item.id, trimestreActivo))
+    : [];
+
+  // Alumno: su grupo de perfil. Docente: el del selector "Estás viendo".
+  const grupoEntregas = grupoEntregasInicio(perfil);
+  const conFecha = obtenerPendientesOrdenados(pendientes, grupoEntregas);
+
+  // Tira "Mi semana" y tarjeta de progreso del trimestre (solo escritura síncrona).
+  renderizarMiSemana(perfil, conFecha, grupoEntregas);
+  renderizarTarjetaProgresoTrimestre(perfil, entradaActiva, trimestreActivo);
+
   if (pendientesEl) {
     pendientesEl.innerHTML = "";
-    const trimestreActivo = String(trimestreDesbloqueado);
-    const entradaActiva = porTrimestre.find((p) => p.trimestre === trimestreActivo);
-    const pendientes = entradaActiva
-      ? [
-          ...entradaActiva.tareas.map((item) => ({ tipo: "tarea", item })),
-          ...entradaActiva.actividades.map((item) => ({ tipo: "actividad", item })),
-          ...entradaActiva.proyectos.map((item) => ({ tipo: "proyecto", item })),
-        ].filter(({ tipo, item }) => !itemEstaCompletado(tipo, item.id, trimestreActivo))
-      : [];
-
-    const conFecha = obtenerPendientesOrdenados(pendientes, perfil.grupo);
-    pendientesEl.appendChild(construirFilaSemaforo(calcularEstadoSemaforo(conFecha, perfil.grupo)));
-    pendientesEl.appendChild(construirDashboardPendientes(conFecha, trimestreActivo, perfil.grupo));
+    pendientesEl.appendChild(construirTarjetaAhora(conFecha, trimestreActivo, grupoEntregas));
+    pendientesEl.appendChild(construirListaDespues(conFecha, trimestreActivo, grupoEntregas));
+    // Docente con "Todos" o sin grupo no tiene entregas de un grupo concreto
+    // (mismo criterio que construirTarjetaAhora).
+    if (grupoEntregas === "3C" || grupoEntregas === "3E") {
+      pendientesEl.appendChild(construirFilaSemaforo(calcularEstadoSemaforo(conFecha, grupoEntregas)));
+    }
     pendientesEl.appendChild(construirAccesosRapidos(trimestreActivo));
   }
 
@@ -7561,8 +8581,14 @@ async function renderizarProgreso() {
     resumen.innerHTML = "";
     const texto = document.createElement("p");
     texto.className = "resumen-progreso__texto";
-    texto.textContent =
-      completadasGeneral + " de " + totalGeneral + " tareas, actividades y proyectos completados";
+    // En la portada el resumen acumulado vive bajo la tarjeta del trimestre
+    // activo: se aclara que suma todos los desbloqueados. En progreso.html
+    // (que también pasa por aquí antes de renderizarProgresoDetallado())
+    // se conserva el texto original.
+    const enPortada = Boolean(document.getElementById("progreso-trimestre"));
+    texto.textContent = enPortada
+      ? "Entre todos tus trimestres desbloqueados: " + completadasGeneral + " de " + totalGeneral + " completadas"
+      : completadasGeneral + " de " + totalGeneral + " tareas, actividades y proyectos completados";
 
     const barra = document.createElement("div");
     barra.className = "barra-progreso";
@@ -7576,7 +8602,8 @@ async function renderizarProgreso() {
     relleno.style.width = porcentaje + "%";
     barra.appendChild(relleno);
 
-    resumen.append(texto, barra, construirListaExamenDiagnostico(perfil));
+    resumen.append(texto, barra);
+    if (MOSTRAR_DIAGNOSTICO_EN_INICIO || !enPortada) resumen.appendChild(construirListaExamenDiagnostico(perfil));
 
     if (tarjetaRacha) resumen.appendChild(tarjetaRacha);
 
@@ -7709,8 +8736,8 @@ const TEXTO_SEMAFORO = {
 // Solo el punto+texto del semáforo (sin "próxima entrega"): pieza mínima
 // reutilizada tal cual por construirSemaforoPendientes() (que le agrega
 // el bloque de próxima entrega debajo) y por el panel de Progreso de la
-// portada (que en vez de eso agrega ahí mismo "Misión de hoy"/"Próximas
-// entregas" como bloques propios — ver construirDashboardPendientes()).
+// portada (que en vez de eso agrega ahí mismo la tarjeta "Lo que te toca
+// ahora" y la lista "Después" — ver construirTarjetaAhora()).
 function construirFilaSemaforo(estado) {
   const tarjeta = document.createElement("div");
   tarjeta.className = "semaforo-progreso";
@@ -7790,84 +8817,185 @@ function construirSemaforoPendientes(pendientes, trimestre, grupo) {
   return tarjeta;
 }
 
-// "Misión de hoy" (el pendiente más urgente, destacado) + "Próximas
-// entregas" (hasta 4, la MISMA lista ordenada — el primer elemento es el
-// mismo ítem que "Misión de hoy", sin recalcularlo aparte) para el panel
-// de Progreso de la portada. conFecha ya viene ordenado ascendente por
-// obtenerPendientesOrdenados().
-function construirDashboardPendientes(conFecha, trimestre, grupo) {
-  const contenedor = document.createDocumentFragment();
+// Grupo con el que se resuelven las fechas de la tarjeta "Lo que te toca
+// ahora"/"Después": el alumno usa el de su perfil; el docente, el que
+// eligió en el selector "Estás viendo" (grupoActual, el mismo que usa la
+// barra de grupo). "todos"/sin grupo → la tarjeta pide elegir uno.
+function grupoEntregasInicio(perfil) {
+  return perfil.rol === "docente" ? grupoActual : perfil.grupo;
+}
 
-  if (conFecha.length === 0) {
-    const vacio = document.createElement("p");
-    vacio.className = "progreso-sin-pendientes";
-    vacio.textContent = "🎉 No tienes pendientes en este trimestre. ¡Sigue así!";
-    contenedor.appendChild(vacio);
-    return contenedor;
+// Tarjeta "Lo que te toca ahora": el pendiente más urgente (conFecha[0],
+// ya ordenado ascendente por obtenerPendientesOrdenados()) como única
+// tarjeta destacada de la portada. Sin pendientes muestra "Estás al día"
+// sin badge, fecha, aviso ni botón Entregar. El estado combina ícono +
+// palabra (ESTADOS_ENTREGA) para no depender solo del color.
+function construirTarjetaAhora(conFecha, trimestre, grupo) {
+  const tarjeta = document.createElement("article");
+  tarjeta.className = "tarjeta-ahora";
+  tarjeta.setAttribute("aria-labelledby", "tarjeta-ahora-rotulo");
+
+  const encabezado = document.createElement("div");
+  encabezado.className = "tarjeta-ahora__encabezado";
+
+  const rotulo = document.createElement("h3");
+  rotulo.id = "tarjeta-ahora-rotulo";
+  rotulo.className = "lista-despues__titulo";
+  rotulo.textContent = "Lo que te toca ahora";
+  encabezado.appendChild(rotulo);
+
+  const titulo = document.createElement("p");
+  titulo.className = "tarjeta-ahora__titulo";
+
+  const fecha = document.createElement("p");
+  fecha.className = "tarjeta-ahora__fecha";
+
+  const faltan = document.createElement("p");
+  faltan.className = "tarjeta-ahora__faltan";
+
+  const aviso = document.createElement("p");
+  aviso.className = "tarjeta-ahora__aviso";
+  aviso.textContent = "Si ya enviaste, se actualiza en un momento.";
+
+  if (grupo !== "3C" && grupo !== "3E") {
+    // Docente con "Todos" (o sin grupo): no hay entregas de un grupo concreto.
+    titulo.textContent = "Elige un grupo (3°C o 3°E) para ver sus entregas";
+    fecha.hidden = true;
+    faltan.hidden = true;
+    aviso.hidden = true;
+    tarjeta.append(encabezado, titulo, fecha, faltan, aviso);
+    return tarjeta;
   }
 
-  const primero = conFecha[0];
+  if (conFecha.length === 0) {
+    titulo.textContent = "Estás al día";
+    fecha.hidden = true;
+    faltan.hidden = true;
+    aviso.hidden = true;
+    tarjeta.append(encabezado, titulo, fecha, faltan, aviso);
+    return tarjeta;
+  }
 
-  const mision = document.createElement("div");
-  mision.className = "mision-de-hoy";
+  const { tipo, item, iso } = conFecha[0];
+  const dias = diasHastaISO(iso);
 
-  const etiqueta = document.createElement("p");
-  etiqueta.className = "mision-de-hoy__etiqueta";
-  etiqueta.textContent = "🎯 Misión de hoy";
+  const estadoEl = document.createElement("span");
+  estadoEl.className = "tarjeta-ahora__estado";
+  estadoEl.appendChild(construirBadgeEstadoEntrega(estadoEntregaInicio(tipo, item, trimestre, grupo)));
+  encabezado.appendChild(estadoEl);
 
-  const tituloMision = document.createElement("p");
-  tituloMision.className = "mision-de-hoy__titulo";
-  tituloMision.textContent = primero.item.titulo;
+  titulo.textContent = item.titulo;
 
-  const fechaMision = document.createElement("p");
-  fechaMision.className = "mision-de-hoy__fecha";
-  fechaMision.textContent = "Vence: " + formatearFecha(primero.iso);
+  if (dias === 0) fecha.textContent = "Vence hoy";
+  else if (dias === 1) fecha.textContent = "Vence mañana";
+  else if (dias > 1) fecha.textContent = "Vence el " + fechaEnPalabras(iso);
+  else fecha.textContent = "Venció el " + fechaEnPalabras(iso);
 
-  const boton = document.createElement("a");
-  boton.className = "mision-de-hoy__boton";
-  boton.href = enlacePendiente(trimestre, primero.tipo, primero.item.id);
-  boton.textContent = ETIQUETAS_ENLACE_ITEM[primero.tipo];
+  if (dias > 1) faltan.textContent = "Faltan " + dias + " días";
+  else if (dias === 1) faltan.textContent = "Falta 1 día";
+  else faltan.hidden = true;
 
-  mision.append(etiqueta, tituloMision, fechaMision, boton);
-  contenedor.appendChild(mision);
+  const acciones = document.createElement("div");
+  acciones.className = "tarjeta-ahora__acciones";
 
-  const proximas = document.createElement("div");
-  proximas.className = "proximas-entregas";
+  const entregar = document.createElement("a");
+  entregar.className = "boton-primario";
+  entregar.href = "trimestre-" + trimestre + "-practica.html#entrega";
+  entregar.textContent = "Entregar";
 
-  const tituloProximas = document.createElement("p");
-  tituloProximas.className = "proximas-entregas__titulo";
-  tituloProximas.textContent = "Próximas entregas";
-  proximas.appendChild(tituloProximas);
+  const instrucciones = document.createElement("a");
+  instrucciones.className = "boton-secundario";
+  instrucciones.href = enlacePendiente(trimestre, tipo, item.id);
+  instrucciones.textContent = "Instrucciones y rúbrica";
+
+  acciones.append(entregar, instrucciones);
+  tarjeta.append(encabezado, titulo, fecha, faltan, acciones, aviso);
+  return tarjeta;
+}
+
+// Badge de estado (ícono aria-hidden + palabra) reutilizando
+// .badge-estado[data-estado]. Usado por la tarjeta y por las filas Después.
+function construirBadgeEstadoEntrega(estado) {
+  const { icono, palabra } = ESTADOS_ENTREGA[estado];
+  const badge = document.createElement("span");
+  badge.className = "badge-estado";
+  badge.dataset.estado = estado;
+  if (!icono) {
+    badge.append(palabra);
+    return badge;
+  }
+  const iconoEl = document.createElement("span");
+  iconoEl.setAttribute("aria-hidden", "true");
+  iconoEl.textContent = icono;
+  badge.append(iconoEl, " " + palabra);
+  return badge;
+}
+
+// Lista "Después": los siguientes hasta 4 pendientes tras el de la tarjeta
+// (conFecha.slice(1, 5), mismo conFecha). Badge solo si vence hoy o está
+// vencido; el resto queda neutro. Sin filas devuelve un fragmento vacío
+// (ni siquiera se pinta el título).
+function construirListaDespues(conFecha, trimestre, grupo) {
+  const fragmento = document.createDocumentFragment();
+  const siguientes = conFecha.slice(1, 5);
+  if (siguientes.length === 0) return fragmento;
+
+  const titulo = document.createElement("h3");
+  titulo.className = "lista-despues__titulo";
+  titulo.textContent = "Después";
 
   const lista = document.createElement("ul");
-  lista.className = "panel-progreso__lista";
-  conFecha.slice(0, 4).forEach(({ tipo, item, iso }) => {
-    const fila = document.createElement("li");
-    fila.className = "panel-progreso__item";
+  lista.className = "lista-despues";
 
-    const tituloItem = document.createElement("span");
-    tituloItem.className = "panel-progreso__item-titulo";
-    tituloItem.textContent = item.titulo;
-    fila.appendChild(tituloItem);
+  siguientes.forEach(({ tipo, item, iso }) => {
+    const li = document.createElement("li");
+    const fila = document.createElement("a");
+    fila.className = "fila-despues";
+    fila.href = enlacePendiente(trimestre, tipo, item.id);
 
-    const badge = document.createElement("span");
-    badge.className = "badge-estado";
-    badge.dataset.estado = itemEstaVencido(tipo, item, grupo) ? "atrasada" : "pendiente";
-    badge.textContent = formatearFecha(iso);
-    fila.appendChild(badge);
+    const { dia, numero } = diaSemanaCorto(iso);
+    const bloqueFecha = document.createElement("span");
+    bloqueFecha.className = "fila-despues__fecha";
+    bloqueFecha.setAttribute("aria-hidden", "true");
+    const diaEl = document.createElement("span");
+    diaEl.className = "fila-despues__dia";
+    diaEl.textContent = dia;
+    const numeroEl = document.createElement("span");
+    numeroEl.className = "fila-despues__numero";
+    numeroEl.textContent = numero;
+    bloqueFecha.append(diaEl, numeroEl);
 
-    const enlace = document.createElement("a");
-    enlace.href = enlacePendiente(trimestre, tipo, item.id);
-    enlace.className = "panel-progreso__item-enlace";
-    enlace.textContent = ETIQUETAS_ENLACE_ITEM[tipo];
-    fila.appendChild(enlace);
+    const lectura = document.createElement("span");
+    lectura.className = "sr-only";
+    lectura.textContent =
+      (diasHastaISO(iso) < 0 ? "Venció el " : "Vence el ") + fechaEnPalabras(iso) + ". ";
 
-    lista.appendChild(fila);
+    const tituloEl = document.createElement("span");
+    tituloEl.className = "fila-despues__titulo";
+    tituloEl.textContent = item.titulo;
+
+    fila.append(bloqueFecha, lectura, tituloEl);
+
+    const estado = estadoEntregaInicio(tipo, item, trimestre, grupo);
+    if (estado === "atrasada" || estado === "vence-hoy") {
+      const estadoEl = document.createElement("span");
+      estadoEl.className = "fila-despues__estado";
+      estadoEl.appendChild(construirBadgeEstadoEntrega(estado));
+      fila.appendChild(estadoEl);
+    }
+
+    const flecha = document.createElement("span");
+    flecha.className = "fila-despues__flecha";
+    flecha.setAttribute("aria-hidden", "true");
+    flecha.textContent = "→";
+    fila.appendChild(flecha);
+
+    li.appendChild(fila);
+    lista.appendChild(li);
   });
-  proximas.appendChild(lista);
-  contenedor.appendChild(proximas);
 
-  return contenedor;
+  fragmento.append(titulo, lista);
+  return fragmento;
 }
 
 // Accesos rápidos del panel de Progreso de la portada: Temario vive en
@@ -7916,6 +9044,12 @@ async function renderizarProgresoDetallado() {
   const conPerfil = document.getElementById("progreso-con-perfil");
   if (!sinPerfil || !conPerfil) return;
 
+  // Misma razón que en renderizarProgreso(): antes de decidir con la caché.
+  if (progresoNoDisponible()) {
+    pintarEstadoCargaProgreso();
+    return;
+  }
+
   const perfil = obtenerPerfilActivo();
   sinPerfil.hidden = Boolean(perfil);
   conPerfil.hidden = !perfil;
@@ -7924,7 +9058,7 @@ async function renderizarProgresoDetallado() {
   // Detalle itemizado por trimestre: SOLO existe en progreso.html. Este
   // guard debe correr ANTES de tocar mensaje/resumen-general, no después:
   // ambos ids también los llena renderizarProgreso() en la portada (que
-  // además le agrega el semáforo/"Misión de hoy"/"Próximas entregas"/
+  // además le agrega el semáforo/tarjeta "Lo que te toca ahora"/"Después"/
   // "Accesos rápidos" propios de índex.html) — si esta función siguiera
   // de largo aquí, su innerHTML = "" de más abajo podría BORRAR ese
   // contenido en la carrera entre los dos renderizarTodo() (Promise.all
@@ -7936,8 +9070,22 @@ async function renderizarProgresoDetallado() {
   const grupoEl = document.getElementById("progreso-alumno-grupo");
   if (nombreEl) nombreEl.textContent = perfil.nombre;
   if (grupoEl) grupoEl.textContent = textoGrupo(perfil.grupo);
+  // Se ocultan mientras no hay datos (ver pintarEstadoCargaProgreso()).
+  const infoAlumno = document.getElementById("progreso-alumno-info");
+  if (infoAlumno) infoAlumno.hidden = false;
+  const botonImprimir = document.getElementById("boton-imprimir-progreso");
+  if (botonImprimir) botonImprimir.hidden = false;
 
-  const { porTrimestre, totalGeneral, completadasGeneral } = await calcularProgresoDetalladoPorTrimestre(perfil);
+  let detalleProgreso;
+  try {
+    detalleProgreso = await calcularProgresoDetalladoPorTrimestre(perfil);
+  } catch {
+    // Mismo criterio que en renderizarProgreso().
+    fijarEstadoCargaProgreso("error");
+    pintarEstadoCargaProgreso();
+    return;
+  }
+  const { porTrimestre, totalGeneral, completadasGeneral } = detalleProgreso;
 
   // Resuelto ANTES de tocar el DOM — mismo motivo que en renderizarProgreso():
   // con la promesa ya resuelta aquí, el tramo de abajo (incluido el semáforo)
@@ -8098,11 +9246,7 @@ async function renderizarProgresoDetallado() {
         tituloItem.textContent = item.titulo;
         fila.appendChild(tituloItem);
 
-        const badge = document.createElement("span");
-        badge.className = "badge-estado";
-        badge.dataset.estado = completado ? "completada" : "pendiente";
-        badge.textContent = completado ? "✅ Completada" : "⏳ Pendiente";
-        fila.appendChild(badge);
+        fila.appendChild(construirBadgeEstadoEntrega(completado ? "completada" : "pendiente"));
 
         if (!completado) {
           const enlace = document.createElement("a");
@@ -8137,13 +9281,14 @@ async function renderizarProgresoDetallado() {
 }
 
 // Texto de estado para la vista de impresión: mismo criterio de 3 estados
-// que crearChecklistProgreso() (🟢 Entregado / 🟡 Pendiente / 🔒 Vencido),
-// pero como texto plano sin badge de color — una impresora en blanco y
-// negro no distingue el color de fondo del badge.
+// que crearChecklistProgreso() (✅ Entregado / Por hacer / ⚠️ Vencido, del
+// diccionario ESTADOS_ENTREGA vía textoEstadoEntrega), pero como texto plano
+// sin badge de color — una impresora en blanco y negro no distingue el color
+// de fondo del badge.
 function textoEstadoImpresion(tipo, item, trimestre, perfil) {
-  if (itemEstaCompletado(tipo, item.id, trimestre)) return "🟢 Entregado";
-  if (itemEstaVencido(tipo, item, perfil.grupo)) return "🔒 Vencido";
-  return "🟡 Pendiente";
+  if (itemEstaCompletado(tipo, item.id, trimestre)) return textoEstadoEntrega("completada");
+  if (itemEstaVencido(tipo, item, perfil.grupo)) return textoEstadoEntrega("atrasada");
+  return textoEstadoEntrega("pendiente");
 }
 
 // Vista de impresión del progreso personal (botón "🖨️ Imprimir mi
@@ -8161,6 +9306,13 @@ async function generarVistaImpresionProgreso() {
 
   const contenedor = document.getElementById("plantilla-impresion-progreso");
   if (!contenedor) return;
+
+  // Sin progreso confiable el impreso no lleva cifras: solo el aviso.
+  if (progresoNoDisponible()) {
+    contenedor.replaceChildren(crearEstadoCarga("discreto"));
+    window.print();
+    return;
+  }
 
   const { porTrimestre } = await calcularProgresoDetalladoPorTrimestre(perfil);
 
@@ -9092,7 +10244,7 @@ function agendarAutodesaparicion(toast, ms) {
 }
 
 // mensaje: texto corto de una sola línea. opciones.icono: string, por
-// defecto "✅". Misma sensación de animación que los flyouts/sheets
+// defecto "✅". Misma sensación de animación que los flyouts del riel
 // (opacity + translateY, 0.2s ease, ver css/style.css) — mismo timing
 // ya usado en el sitio, no uno nuevo. Se autodesaparece a los 2.5s.
 function mostrarToast(mensaje, opciones = {}) {
@@ -9266,8 +10418,8 @@ let eventoActivo = null;
 
 // Aplica un tema (slug de TEMAS_DISPONIBLES, o de EVENTOS_DISPONIBLES
 // cuando hay un evento forzado) al <html> y sincroniza el ícono/
-// aria-label de cada .boton-tema (hay 2 por página: riel flyout desktop
-// + sheet de la barra inferior en móvil). Ya no alterna entre 2 — el
+// aria-label de .boton-tema (uno por página, en el flyout de Ajustes del
+// riel de escritorio). Ya no alterna entre 2 temas — el
 // botón ahora abre el selector (ver activarSelectorTema); esta función
 // solo refleja cuál es el tema ACTUAL, no calcula "el siguiente".
 function aplicarTema(tema) {
@@ -10063,8 +11215,8 @@ function activarPreviewTemaEnVivo(grid, preview) {
   grid.addEventListener("focusout", alSalir);
 }
 
-// Engancha los 2 botones .boton-tema por página (riel flyout desktop +
-// sheet de la barra inferior en móvil): al hacer clic abren #modal-tema
+// Engancha los botones .boton-tema (flyout de Ajustes del riel de
+// escritorio): al hacer clic abren #modal-tema
 // con el grid de 10 temas recién armado (construirGridTemas), en vez de
 // alternar el tema directo como antes. Cierre por el botón ✕, click en
 // el ::backdrop y ESC nativo del <dialog> — mismo patrón ya usado por
@@ -10796,8 +11948,8 @@ function activarSubmenusSidebar() {
   });
 }
 
-// ---- Motor genérico de paneles con disparador (flyouts del riel y
-// bottom sheets de la barra inferior comparten esta misma mecánica) ----
+// ---- Motor genérico de paneles con disparador (hoy lo usan los flyouts
+// del riel de escritorio) ----
 // Cada botón con aria-haspopup="true" dentro de selectorDisparadores abre
 // su panel asociado, indicado por aria-controls. Reglas de cierre: clic
 // fuera del panel Y de su botón trigger, tecla Escape, o clic de nuevo en
@@ -10805,9 +11957,9 @@ function activarSubmenusSidebar() {
 // usa <dialog> (no cubre el patrón trigger/panel ni "clic afuera"), así
 // que el retorno de foco al trigger se implementa a mano en cada cierre.
 // opciones.alAbrir/alCerrar son ganchos opcionales para efectos extra
-// (bloqueo de scroll, backdrop) que solo necesitan los sheets móviles.
+// (bloqueo de scroll, backdrop); los flyouts del riel no las usan.
 // Devuelve un controlador con cerrarPanel() para que el llamador pueda
-// cerrar el panel abierto desde fuera (ej. gesto de swipe).
+// cerrar el panel abierto desde fuera.
 function activarPanelesConDisparador(selectorDisparadores, claseVisible, opciones = {}) {
   const disparadores = Array.from(document.querySelectorAll(selectorDisparadores));
   if (disparadores.length === 0) return null;
@@ -10874,8 +12026,8 @@ function activarPanelesConDisparador(selectorDisparadores, claseVisible, opcione
 
 // Aplica el multiplicador del nivel (slug de NIVELES_ESCALA_TEXTO) al
 // <html> y sincroniza el estado (etiqueta + disabled de A−/A+) de cada
-// .control-escala-texto — hay 2 por página, igual que .boton-tema
-// (flyout de escritorio + sheet de Perfil en móvil).
+// .control-escala-texto — uno por página, igual que .boton-tema
+// (flyout de Ajustes del riel de escritorio).
 function aplicarEscalaTexto(slug) {
   const indice = NIVELES_ESCALA_TEXTO.findIndex((nivel) => nivel.slug === slug);
   const nivel = NIVELES_ESCALA_TEXTO[indice] || NIVELES_ESCALA_TEXTO[0];
@@ -10962,9 +12114,8 @@ function construirControlEscalaTexto() {
 }
 
 // Inserta el control justo después de "Elegir tema" (.riel-flyout__tema)
-// en los 2 paneles de Ajustes del sitio: #flyout-ajustes (riel de
-// escritorio) y #sheet-perfil (sheet de Perfil en móvil, ver el
-// subtítulo "Ajustes" dentro de ese sheet). Se ancla en
+// en el panel de Ajustes del sitio: #flyout-ajustes (riel de escritorio;
+// la barra inferior de 4 enlaces en móvil no tiene panel de Ajustes). Se ancla en
 // .riel-flyout__tema y no en .boton-tema a secas: admin.html también
 // tiene un .boton-tema propio (header del panel docente) que no lleva
 // esa clase extra, así que queda fuera a propósito — el panel docente no
@@ -10972,6 +12123,11 @@ function construirControlEscalaTexto() {
 function activarControlEscalaTexto() {
   document.querySelectorAll(".riel-flyout__tema").forEach((botonTema) => {
     botonTema.insertAdjacentElement("afterend", construirControlEscalaTexto());
+  });
+  // Contenedores marcador (p. ej. Personalización en cuenta.html): mismo
+  // generador, así comparten localStorage y estado con los demás controles.
+  document.querySelectorAll("[data-control-escala-texto]").forEach((marcador) => {
+    marcador.replaceChildren(construirControlEscalaTexto());
   });
   aplicarEscalaTexto(escalaTextoActual);
 }
@@ -11054,58 +12210,6 @@ function activarFlyoutsRiel() {
   activarPanelesConDisparador('.riel [aria-haspopup="true"]', "riel-flyout--visible");
 }
 
-// Barra inferior + bottom sheets (móvil <1024px): mismo motor que el
-// riel, con dos extras propios de un sheet — backdrop semitransparente
-// detrás y bloqueo de scroll del body mientras está abierto — y cierre
-// adicional por swipe hacia abajo sobre el propio sheet.
-function activarSheetsMovil() {
-  const backdrop = document.getElementById("sheet-backdrop");
-  const prefiereMovimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DURACION_MS = prefiereMovimientoReducido ? 0 : 220;
-
-  const controlador = activarPanelesConDisparador(
-    '.barra-inferior [aria-haspopup="true"]',
-    "bottom-sheet--visible",
-    {
-      duracionMs: DURACION_MS,
-      alAbrir: () => {
-        document.body.classList.add("body--sheet-abierto");
-        if (!backdrop) return;
-        backdrop.hidden = false;
-        void backdrop.offsetWidth;
-        backdrop.classList.add("sheet-backdrop--visible");
-      },
-      alCerrar: () => {
-        document.body.classList.remove("body--sheet-abierto");
-        if (!backdrop) return;
-        backdrop.classList.remove("sheet-backdrop--visible");
-        setTimeout(() => { backdrop.hidden = true; }, DURACION_MS);
-      },
-    }
-  );
-  if (!controlador) return;
-
-  // Cierre por swipe hacia abajo: umbral simple de distancia vertical
-  // entre touchstart y touchend, sin inercia ni seguimiento visual del
-  // dedo (el sheet ya anima su salida vía CSS al recibir la clase
-  // "visible" — ver activarPanelesConDisparador).
-  const UMBRAL_SWIPE_PX = 60;
-  document.querySelectorAll(".bottom-sheet").forEach((sheet) => {
-    let inicioY = null;
-
-    sheet.addEventListener("touchstart", (evento) => {
-      inicioY = evento.touches[0].clientY;
-    }, { passive: true });
-
-    sheet.addEventListener("touchend", (evento) => {
-      if (inicioY == null) return;
-      const distancia = evento.changedTouches[0].clientY - inicioY;
-      inicioY = null;
-      if (distancia > UMBRAL_SWIPE_PX) controlador.cerrarPanel();
-    }, { passive: true });
-  });
-}
-
 // Los enlaces de la barra lateral que apuntan a secciones dentro de una
 // página de trimestre (identificados por data-enlace en el HTML),
 // separados según a qué página quedaron (Teoría: trimestre-N.html,
@@ -11182,8 +12286,31 @@ function reescribirEnlacesTrimestreMenu() {
   });
 }
 
-// Puebla a la vez el flyout de Trimestre del riel (desktop) y el sheet de
-// Trimestre de la barra inferior (móvil): mismo dato (badge, píldora
+// Enlaces data-enlace="estudiar" (→ trimestre-N.html) y
+// data-enlace="trabajos" (→ trimestre-N-practica.html), ambos sin ancla.
+// N = el trimestre de la página si es de trimestre; si no, el trimestre
+// DESBLOQUEADO (memoria, luego caché de localStorage), y "1" de respaldo.
+// A diferencia de trimestreDestinoMenu(), NO usa ultimoTrimestreVisto, así
+// que se actualiza siempre que se conoce el desbloqueado, haya o no
+// historial. Solo lee memoria/localStorage; se llama al arrancar (con
+// caché) y otra vez al resolver promesaTrimestreDesbloqueado.
+function actualizarEnlacesEstudiarTrabajos() {
+  const esTrimestreValido = (numero) => Number.isInteger(numero) && numero >= 1 && numero <= 3;
+
+  let numero = Number(TRIMESTRE_ACTUAL);
+  if (!esTrimestreValido(numero)) numero = trimestreDesbloqueado;
+  if (!esTrimestreValido(numero)) numero = Number(localStorage.getItem(CLAVE_CACHE_TRIMESTRE_DESBLOQUEADO));
+  if (!esTrimestreValido(numero)) numero = 1;
+
+  document.querySelectorAll('[data-enlace="estudiar"]').forEach((enlace) => {
+    enlace.href = "trimestre-" + numero + ".html";
+  });
+  document.querySelectorAll('[data-enlace="trabajos"]').forEach((enlace) => {
+    enlace.href = "trimestre-" + numero + "-practica.html";
+  });
+}
+
+// Puebla el flyout de Trimestre del riel (escritorio): mismo dato (badge, píldora
 // "Activo", candados, anclas, tab activa), dos contenedores según
 // breakpoint — por eso todas las consultas de abajo son de página
 // completa (querySelectorAll/[data-*]), no escopeadas a un único flyout.
@@ -11196,7 +12323,7 @@ function actualizarEnlacesTrimestreEnSidebar() {
   // Con historial el resultado sería idéntico, así que no se repite.
   if (!tieneHistorialTrimestre) reescribirEnlacesTrimestreMenu();
 
-  // Píldora "Activo" junto al título del flyout/sheet: solo si el
+  // Píldora "Activo" junto al título del flyout: solo si el
   // trimestre que se está mostrando ahí (TRIMESTRE_ACTUAL en páginas de
   // trimestre, el destino del menú en el resto) es el mismo que
   // trimestreDesbloqueado — no simplemente "el que se visitó por última
@@ -11221,8 +12348,8 @@ function actualizarEnlacesTrimestreEnSidebar() {
   });
 }
 
-// Selector Teoría/Práctica dentro de #flyout-trimestre y #sheet-trimestre
-// (2 copias en el DOM, mismo patrón que el resto de esta sección: alterna
+// Selector Teoría/Práctica dentro de #flyout-trimestre
+// (riel de escritorio; mismo patrón que el resto de esta sección: alterna
 // cuál de las 2 listas de .riel-flyout__lista hermanas se muestra, sin
 // navegar — por eso son <button>, no <a>). data-modo-defecto en
 // .riel-flyout__modo-selector fija qué mitad se ve al cargar: "teoria" en
@@ -11358,8 +12485,8 @@ function actualizarMigaDeSeccion(enlaceActivo) {
 
 // Botón flotante simple "Volver arriba" (desktop y móvil). Antes era un
 // FAB expandible con tema/trimestre-pills/"Ir a..." además de esto; esas
-// tres cosas ya tienen equivalente propio (Ajustes del riel/sheet Perfil,
-// mini-tabs de Trimestre, contenido de los flyouts/sheets) y se quitaron
+// tres cosas ya tienen equivalente propio (Ajustes del riel,
+// mini-tabs de Trimestre, contenido de los flyouts) y se quitaron
 // de aquí para no duplicar la misma función en dos lugares de la interfaz.
 function activarBotonVolverArriba() {
   const boton = document.getElementById("boton-volver-arriba");
@@ -11405,11 +12532,9 @@ function activarBotonVolverArriba() {
 function activarResaltadoDeNavegacion() {
   if (typeof IntersectionObserver === "undefined") return;
 
-  // .nav-anclas marca las listas de enlaces de Inicio/Trimestre tanto en
-  // los flyouts del riel (desktop) como en los sheets de la barra
-  // inferior (móvil) — el resaltado debe marcar el enlace activo en
-  // ambos contenedores a la vez, aunque solo uno sea visible según el
-  // breakpoint.
+  // .nav-anclas marca las listas de enlaces de Inicio/Trimestre en
+  // los flyouts del riel (escritorio) — el resaltado debe marcar el enlace activo en
+  // todas las listas a la vez, aunque el flyout esté cerrado.
   const enlaces = Array.from(document.querySelectorAll('.nav-anclas a[href^="#"]'));
   if (enlaces.length === 0) return;
 
@@ -11430,7 +12555,7 @@ function activarResaltadoDeNavegacion() {
 
   function marcarActivo(enlaceActivo) {
     // Comparación por href (no por referencia): el mismo destino existe
-    // dos veces en el DOM (flyout de escritorio + sheet móvil) y ambas
+    // más de una vez en el DOM (p. ej. en varios flyouts) y todas
     // copias deben resaltarse juntas, no solo la que disparó el cálculo.
     const hrefActivo = enlaceActivo.getAttribute("href");
     enlaces.forEach((enlace) => {
@@ -11519,10 +12644,9 @@ async function renderizarTodo() {
   activarExpansionReglamento();
 }
 
-// .selector-grupo-control: hay dos <select> físicos en el DOM (uno en el
-// flyout Ajustes del riel, otro en el sheet Perfil de la barra inferior —
-// no pueden compartir id), sincronizados por esta misma función en vez de
-// duplicarla. Mismo patrón que ya usa aplicarTema() con .boton-tema.
+// .selector-grupo-control: hoy hay un solo <select> por página (flyout
+// Ajustes del riel); se recorre por clase y no por id para sincronizar
+// todas las copias si algún día vuelve a haber más de una. Mismo patrón que ya usa aplicarTema() con .boton-tema.
 //
 // La primera <option> ("Todos los grupos" en el HTML) solo es real para
 // docentes; para el resto se convierte en el marcador "Elige tu grupo",
@@ -11543,9 +12667,9 @@ function sincronizarSelectorGrupo(valor) {
 // pertenece como texto fijo (no lo puede cambiar); el <select> manual
 // solo aplica a visitantes sin sesión y a docentes. Se llama desde
 // aplicarEstadoGrupo(), con modoGrupo/grupoActual ya resueltos. Actualiza
-// a la vez el flyout de escritorio y el sheet Perfil de móvil (selectores
+// a la vez los flyouts del riel de escritorio (selectores
 // .campo-grupo-selector-slot/.texto-grupo-alumno-slot, uno de cada por
-// contenedor) — mismo dato, dos contenedores según breakpoint.
+// contenedor).
 function actualizarFlyoutAjustesGrupo() {
   const camposSelector = document.querySelectorAll(".campo-grupo-selector-slot");
   const textosFijos = document.querySelectorAll(".texto-grupo-alumno-slot");
@@ -11569,6 +12693,7 @@ function aplicarEstadoGrupo(modo, grupo) {
   sincronizarSelectorGrupo(grupo);
   actualizarFlyoutAjustesGrupo();
   actualizarBarraGrupo();
+  renderizarHeroInicio();
 }
 
 function limpiarGrupoGuardado() {
@@ -11995,7 +13120,15 @@ function obtenerPerfilActivo() {
 // (visitante sin login) las dos quedan vacías: itemEstaCompletado() ya
 // reporta todo como no completado, y crearChecklistProgreso() muestra el
 // aviso de "inicia sesión" en vez de un indicador de estado.
+//
+// Además fija estadoCargaProgreso (ver su definición arriba): "cargando"
+// mientras las consultas están en vuelo, "listo" si respondieron sin error,
+// "error" si alguna falló o pasaron LIMITE_CARGA_PROGRESO_MS. Con timeout
+// la función regresa ya (para que el primer render no quede esperando) y,
+// si los datos llegan después, los aplica igual que siempre, pasa a "listo"
+// y repinta solo con renderizarTodo().
 async function sincronizarPerfilActivo() {
+  const generacion = ++generacionCargaProgreso;
   // Invalida el detalle por trimestre cacheado (ver cacheProgresoDetallado):
   // cualquier repoblación de perfilActivoCache/progresoCache (cambio de
   // sesión o de grupo) puede volver obsoleto el detalle ya calculado.
@@ -12004,6 +13137,8 @@ async function sincronizarPerfilActivo() {
 
   const { data: { session } } = await clienteSupabase.auth.getSession();
   if (!session) {
+    // Visitante: estado neutro, no se pinta ninguna carga ni error.
+    fijarEstadoCargaProgreso(null);
     perfilActivoCache = null;
     progresoCache = [];
     // Sesión que expiró sin SIGNED_OUT: el grupo guardado era del alumno
@@ -12013,12 +13148,22 @@ async function sincronizarPerfilActivo() {
     return;
   }
 
+  // Con sesión: hasta tener respuesta no se sabe nada del alumno. Si ya
+  // estaba "listo" (p. ej. TOKEN_REFRESHED) se conserva: re-sincronizar en
+  // silencio no debe parpadear la pantalla con "Cargando".
+  if (estadoCargaProgreso !== "listo") {
+    fijarEstadoCargaProgreso("cargando");
+    pintarEstadoCargaProgreso();
+  }
+
   // Las 2 solo dependen de session.user.id, no entre sí — antes corrían en
   // cascada (perfil → sincronizarTemaConCuenta con su propio SELECT →
   // progreso), 3 round-trips secuenciales a Supabase sin necesidad. El
   // SELECT de perfiles ya trae tema_preferido, así que sincronizarTemaConCuenta
   // recibe el valor en vez de consultarlo ella misma (ver esa función).
-  const [{ data: perfil }, { data: progreso }] = await Promise.all([
+  // Nunca rechaza: una excepción se convierte en { fallo: true } para que
+  // acabe en estado "error" en vez de abortar el DOMContentLoaded.
+  const consultas = Promise.all([
     clienteSupabase
       .from("perfiles")
       .select("nombre, grupo, rol, tema_preferido")
@@ -12028,8 +13173,56 @@ async function sincronizarPerfilActivo() {
       .from("progreso")
       .select("tipo, item_id, trimestre, actualizado_en")
       .eq("alumno_id", session.user.id),
-  ]);
+  ]).then(
+    ([resPerfil, resProgreso]) => ({ resPerfil, resProgreso }),
+    () => ({ fallo: true })
+  );
 
+  // Mismo patrón que cargarItemsHeroInicio(): carrera contra un temporizador.
+  let temporizador = null;
+  const limite = new Promise((resolver) => {
+    temporizador = setTimeout(() => resolver({ vencido: true }), LIMITE_CARGA_PROGRESO_MS);
+  });
+  const primero = await Promise.race([consultas, limite]);
+  clearTimeout(temporizador);
+
+  if (primero.vencido) {
+    fijarEstadoCargaProgreso("error");
+    pintarEstadoCargaProgreso();
+    // Llegada tardía: solo cuenta si sigue siendo la sincronización más
+    // reciente y las dos consultas respondieron sin error.
+    consultas
+      .then(async (tardio) => {
+        if (generacion !== generacionCargaProgreso) return;
+        if (tardio.fallo || evaluarRespuestaCargaProgreso(tardio.resPerfil, tardio.resProgreso) === "error") return;
+        await aplicarPerfilYProgreso(tardio.resPerfil.data, tardio.resProgreso.data);
+        if (generacion !== generacionCargaProgreso) return;
+        fijarEstadoCargaProgreso("listo");
+        pintarEstadoCargaProgreso();
+        await renderizarTodo();
+      })
+      .catch(() => {});
+    return;
+  }
+
+  // Sin excepción y sin error de consulta (PGRST116 en perfiles incluido,
+  // ver evaluarRespuestaCargaProgreso) → "listo"; los caches se aplican
+  // igual que antes también con error (perfil/progreso llegan null → caches
+  // vacíos, como hoy), pero los renders consultan el estado y no pintan
+  // cifras ni insignias falsas.
+  const resultadoPerfil = primero.fallo ? null : primero.resPerfil.data;
+  const resultadoProgreso = primero.fallo ? null : primero.resProgreso.data;
+  await aplicarPerfilYProgreso(resultadoPerfil, resultadoProgreso);
+  fijarEstadoCargaProgreso(
+    primero.fallo ? "error" : evaluarRespuestaCargaProgreso(primero.resPerfil, primero.resProgreso)
+  );
+  pintarEstadoCargaProgreso();
+}
+
+// Aplica lo leído por sincronizarPerfilActivo() a las caches y al estado de
+// grupo/tema. Extraída tal cual para poder reutilizarla en la llegada
+// tardía (después del timeout) sin duplicar el bloque.
+async function aplicarPerfilYProgreso(perfil, progreso) {
   perfilActivoCache = perfil ? { nombre: perfil.nombre, grupo: perfil.grupo, rol: perfil.rol } : null;
   await sincronizarTemaConCuenta(perfil?.tema_preferido);
 
@@ -12097,16 +13290,14 @@ async function sincronizarTemaConCuenta(temaPreferido) {
 
 // Avatar con inicial: con nombre conocido (alumno o docente, cualquiera
 // con sesión iniciada) reemplaza el emoji 👤 genérico por un círculo con
-// la inicial, en los tres lugares donde vive un ícono de Perfil — el
-// disparador del riel (desktop), el disparador de la barra inferior y la
-// cabecera del propio sheet (ambos móvil). Sin nombre (visitante sin
-// sesión) los tres vuelven al emoji. En admin.html #riel-boton-perfil es
+// la inicial, en los lugares donde vive un ícono de Perfil — el
+// disparador del riel (escritorio) y el disparador de la barra inferior
+// (móvil). Sin nombre (visitante sin sesión) ambos vuelven al emoji. En admin.html #riel-boton-perfil es
 // un <span> decorativo (sin flyout ni comportamiento de clic, ver
 // admin.html) — esta función solo le pinta la inicial, igual que a los
 // disparadores reales de las demás páginas.
 function actualizarAvatarPerfil(nombre) {
-  document.querySelectorAll("#riel-boton-perfil, #boton-inferior-perfil, #sheet-perfil-avatar").forEach((destino) => {
-    destino.textContent = "";
+  document.querySelectorAll("#riel-boton-perfil, #boton-inferior-perfil").forEach((destino) => {
     const contenido = document.createElement("span");
     contenido.setAttribute("aria-hidden", "true");
     if (nombre) {
@@ -12115,7 +13306,21 @@ function actualizarAvatarPerfil(nombre) {
     } else {
       contenido.textContent = "👤";
     }
-    destino.appendChild(contenido);
+    // En la barra inferior el avatar va DENTRO de .barra-inferior__icono y
+    // el texto "Perfil" se conserva; en el resto, el destino se vacía.
+    const iconoBarra = destino.id === "boton-inferior-perfil"
+      ? destino.querySelector(".barra-inferior__icono")
+      : null;
+    if (iconoBarra) {
+      if (nombre) {
+        iconoBarra.replaceChildren(contenido);
+      } else {
+        iconoBarra.textContent = "👤";
+      }
+    } else {
+      destino.textContent = "";
+      destino.appendChild(contenido);
+    }
   });
 }
 
@@ -12131,7 +13336,7 @@ async function actualizarUISesion() {
   // cambio; candidata a limpieza en un pase aparte junto con la barra
   // lateral legada. .perfil-nivel-pill es el patrón vigente: la píldora
   // vive aparte del disparador, una copia por contenedor (flyout de
-  // escritorio y sheet Perfil de la barra inferior).
+  // escritorio del riel).
   const elementos = document.querySelectorAll("[data-boton-cuenta]");
   const etiquetasNivel = document.querySelectorAll(".perfil-nivel-pill");
 
@@ -12171,8 +13376,7 @@ async function actualizarUISesion() {
   const avanceGeneral = perfil && paginaConNivel ? await calcularAvanceGeneralAlumno(perfil) : null;
   const nivelAlumno = avanceGeneral != null ? calcularNivelAlumno(avanceGeneral) : null;
 
-  // Pill de Nivel del flyout Perfil (riel) y del sheet Perfil (barra
-  // inferior) — misma etiqueta que ya arma construirTarjetaNivel() en
+  // Pill de Nivel del flyout Perfil (riel) — misma etiqueta que ya arma construirTarjetaNivel() en
   // progreso.html, no un cálculo nuevo. Se oculta fuera de las páginas
   // con gate de nivel (paginaConNivel) o si el alumno aún no tiene avance
   // calculable.
@@ -12764,6 +13968,24 @@ async function activarPanelSesionCuenta() {
   if (!panelSesion) return;
 
   const { data: { session } } = await clienteSupabase.auth.getSession();
+
+  // Sección "🎨 Personalización": visible con y sin sesión (ya no vive
+  // dentro de #panel-sesion-activa). Mismo grid de 10 tarjetas que
+  // #modal-tema (ver construirGridTemas, sección 7), insertado directo
+  // en la página. alSeleccionar reutiliza seleccionarTema tal cual —
+  // ya llama a la RPC actualizar_tema_preferido solo si hay sesión (sin
+  // sesión solo guarda en localStorage). El texto de ayuda alterna entre
+  // las dos variantes según haya sesión.
+  const ayudaConSesion = document.getElementById("cuenta-tema-ayuda-sesion");
+  const ayudaSinSesion = document.getElementById("cuenta-tema-ayuda-local");
+  if (ayudaConSesion) ayudaConSesion.hidden = !session;
+  if (ayudaSinSesion) ayudaSinSesion.hidden = !!session;
+  const gridTemaCuenta = document.getElementById("cuenta-tema-grid");
+  if (gridTemaCuenta) {
+    await construirGridTemas(gridTemaCuenta, temaActual, seleccionarTema);
+    actualizarUIGridSegunEvento(gridTemaCuenta);
+  }
+
   if (!session) return;
 
   const tabs = document.querySelector(".cuenta-tabs");
@@ -12778,17 +14000,6 @@ async function activarPanelSesionCuenta() {
   const textoSesion = document.getElementById("cuenta-sesion-texto");
   if (textoSesion) {
     textoSesion.textContent = "Sesión iniciada como: " + (perfil?.nombre || "tu cuenta");
-  }
-
-  // Sección "🎨 Personalización": mismo grid de 10 tarjetas que
-  // #modal-tema (ver construirGridTemas, sección 7), insertado directo
-  // en la página. alSeleccionar reutiliza seleccionarTema tal cual —
-  // ya llama a la RPC actualizar_tema_preferido, que es exactamente lo
-  // que esta sección necesita.
-  const gridTemaCuenta = document.getElementById("cuenta-tema-grid");
-  if (gridTemaCuenta) {
-    await construirGridTemas(gridTemaCuenta, temaActual, seleccionarTema);
-    actualizarUIGridSegunEvento(gridTemaCuenta);
   }
 
   const botonCerrar = document.getElementById("boton-cerrar-sesion-cuenta");
@@ -13127,6 +14338,11 @@ function activarToastModoDemo() {
 
   toast.hidden = false;
   document.body.classList.add("modo-demo-toast-visible");
+  // La clase baja la barra de grupo vía top sin cambiar su alto, así que el
+  // ResizeObserver de la pila fija no lo ve (igual que la franja de
+  // Independencia): se vuelve a medir aquí. No hay cierre en vivo:
+  // desactivarModoDemo recarga la página, así que no hace falta nada al cerrar.
+  medirPilaFija();
 
   const boton = document.getElementById("boton-desactivar-modo-demo");
   boton?.addEventListener("click", desactivarModoDemo);
@@ -25466,10 +26682,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   // desde el inicio, sin esperar a que se resuelva la sesión.
   crearBarraGrupo();
   activarPilaFija();
+  activarAperturaPlegablesPorAncla();
   const marcarRenderInicialListo = sostenerAnclaEnCarga();
   // Destino del menú de Trimestre con lo que ya hay en localStorage, sin
   // esperar las consultas a Supabase de abajo (ver trimestreDestinoMenu).
   reescribirEnlacesTrimestreMenu();
+  actualizarEnlacesEstudiarTrabajos();
 
   // Un evento forzado (Navidad, ver Fase 4) gana siempre sobre el tema
   // personal — ni siquiera se lee localStorage/Supabase de temaActual en
@@ -25518,6 +26736,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   trimestreDesbloqueado = await promesaTrimestreDesbloqueado;
 
   actualizarEnlacesTrimestreEnSidebar();
+  // Siempre (con o sin historial): ya se conoce el trimestre desbloqueado.
+  actualizarEnlacesEstudiarTrabajos();
   actualizarEstadoTarjetasTrimestre();
 
   // Espera la sesión de Supabase antes del primer render: itemEstaCompletado,
@@ -25564,7 +26784,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   actualizarUISesion();
   activarSubmenusSidebar();
   activarFlyoutsRiel();
-  activarSheetsMovil();
   activarSelectorModoTrimestre();
   activarControlEscalaTexto();
   activarTooltipsInfo();

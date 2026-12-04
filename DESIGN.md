@@ -26,7 +26,8 @@ colors:
   estado-progreso: "#E98000"
   estado-pendiente: "#FFB77D"
   estado-vencido: "#BA1A1A"
-  foco-alto-contraste: "#FF8C00"
+  foco-oscuro: "#14B8A6"
+  foco-claro: "#1B3A6B"
   urgencia: "#D64545"
   exito: "#3FA34D"
   advertencia: "#E0A526"
@@ -138,7 +139,7 @@ Two brand hues — navy and turquoise — carry the institutional identity; ever
 - **Navy Soft — Bitácora** (`#163058`, light mode only): hero gradient's second stop in light mode.
 
 ### Secondary
-- **Vivid Turquoise** (`#14B8A6`): the single accent hue, used everywhere for interactive emphasis — active tabs, focus rings, checklist checkmarks, hover states, badges, the floating back-to-top button. Always paired with dark text (`#04211D`) in dark mode; in light mode it steps aside for navy wherever it would sit as a solid fill behind text (see Named Rule below).
+- **Vivid Turquoise** (`#14B8A6`): the single accent hue, used everywhere for interactive emphasis — active tabs, focus rings (in the institutional Sala de Mando theme; every theme resolves its own, see Focus ring below), checklist checkmarks, hover states, badges, the floating back-to-top button. Always paired with dark text (`#04211D`) in dark mode; in light mode it steps aside for navy wherever it would sit as a solid fill behind text (see Named Rule below).
 
 ### Neutral
 - **Bitácora Paper** (`#F5F7FA` background / `#FFFFFF` surface, light mode): warm-neutral page background and card surfaces.
@@ -147,7 +148,7 @@ Two brand hues — navy and turquoise — carry the institutional identity; ever
 - **Borders/dividers**: `#D6DEE8` (light) / `#223753` (dark).
 
 ### Named Rules
-**The Light-Mode Turquoise Rule.** Turquoise as a solid fill behind white/light text fails WCAG AA in light mode (~2.5:1 measured, repeatedly, across the codebase). Wherever a component would use turquoise as a solid background with light text — buttons, active tabs, filled badges, focus rings, the checklist checkbox, the back-to-top button — light mode swaps to navy fill + light text instead (`~9.6:1`+). Turquoise itself is never removed from light mode; it stays as text color, border, and accent-on-dark-surface, since those pairings already pass.
+**The Light-Mode Turquoise Rule.** Turquoise as a solid fill behind white/light text fails WCAG AA in light mode (~2.5:1 measured, repeatedly, across the codebase). Wherever a component would use turquoise as a solid background with light text — buttons, active tabs, filled badges, the checklist checkbox, the back-to-top button — light mode swaps to navy fill + light text instead (`~9.6:1`+). Turquoise itself is never removed from light mode; it stays as text color, border, and accent-on-dark-surface, since those pairings already pass.
 
 **The Status-Color Exclusivity Rule.** The four status colors (`estado-completado` mint, `estado-progreso` orange, `estado-pendiente` light orange, `estado-vencido` red) exist for exactly one job: progress bars, completion badges, rubric-level indicators, and calendar day-types that reuse those same semantics. Never repurpose one as a decorative accent — a new mint highlight on an unrelated card would silently read as "completed" to a returning student.
 
@@ -195,7 +196,7 @@ The four roles above were prose-only for most of the project's life: the values 
 | Token | Value | Role |
 |---|---|---|
 | `--tamano-fuente-contador-insignia` | 0.6rem (9.6px) | Circular badge counter (sidebar) |
-| `--tamano-fuente-meta-micro` | 0.6875rem (11px) | Micro-chrome: eyebrows, small dates, tiny badges |
+| `--tamano-fuente-meta-micro` | 0.75rem (12px) | Micro-chrome: eyebrows, small dates, tiny badges |
 | `--tamano-fuente-encabezado-tabla` | 0.72rem (11.5px) | Admin table headers (6 tables) |
 | `--tamano-fuente-label-sm` | 0.75rem (12px) | Badges / micro-copy (`.label-sm`) |
 | `--tamano-fuente-secundario` | 0.8rem (12.8px) | De facto secondary text — the single most-used role on the site |
@@ -228,7 +229,7 @@ Headings use sentence case, never Title Case or full uppercase — the conversat
 
 Mobile-first, built around an 8px spacing rhythm (`--espacio-base: 8px`, gutter `24px`, mobile margin `16px`, desktop margin `40px`), with a `1200px` max content width for standard sections.
 
-Navigation is fully swapped by breakpoint rather than just resized: below `1024px`, a fixed bottom bar (Inicio/Grupo/Progreso/Perfil) owns navigation and the page reserves `64px` of bottom padding for it; at `≥1024px`, a fixed `256px` left sidebar takes over and the page gains `256px` of left padding instead. There is no intermediate hybrid state — it's one or the other.
+Navigation is fully swapped by breakpoint rather than just resized: below `1024px`, a fixed bottom bar (Inicio/Estudiar/Trabajos/Perfil, see Navigation) owns navigation and the page reserves `64px` of bottom padding for it; at `≥1024px`, a fixed `256px` left sidebar takes over and the page gains `256px` of left padding instead. There is no intermediate hybrid state — it's one or the other.
 
 Content grids lean on `auto-fill`/`auto-fit` with a `minmax()` floor (`220–280px` depending on card type) rather than fixed column counts, so trimester cards, task cards, and video cards reflow naturally from one column on phones to a multi-column grid on desktop without explicit breakpoint-by-breakpoint column rules. The one deliberate exception is the "importante" announcement card, which spans 2 grid columns on desktop and collapses to 1 on narrow screens (`≤640px`) — a bento-style emphasis device for urgent avisos.
 
@@ -264,7 +265,12 @@ Buttons, cards, and badges share one tactile, rounded language: soft shadows, pi
 - **Primary** (`.boton-enviar`, `.enlace-instrucciones`): solid turquoise fill + dark text in dark mode, `padding: 0.65rem 1.4rem` (or `0.45rem 0.9rem` for the smaller `.enlace-instrucciones`); swaps to navy fill + light text in light mode per the Light-Mode Turquoise Rule.
 - **Ghost/Outline** (`.enlace-descarga`, `.boton-ver-detalle`): transparent fill, `1px` turquoise border and text at rest, fills solid turquoise (or navy in light mode) on hover/focus.
 - **Secondary** (`.boton-secundario`): transparent fill, `2px` neutral border, no fill change on hover — just a border-color shift to the soft-text color. Reserved for lower-emphasis actions like "cambiar de alumno."
-- **Hover / Focus:** primary/ghost buttons use `filter: brightness(1.1)`; all interactive elements share a `3px` focus-visible outline in turquoise (or navy in light mode, orange `--color-focus-outline` for newer sidebar/modal components), offset `2px`.
+- **Hover / Focus:** primary/ghost buttons use `filter: brightness(1.1)`; all interactive elements share a `3px` focus-visible outline in `var(--color-foco)`, offset `2px` (see Focus ring below).
+
+### Focus ring
+- **Token:** `--color-foco`, defined per theme in `css/style.css`. It resolves to the theme's turquoise in the dark themes (3.57–14.57:1 against background, surface and low surface, per the CSS comment) and to `--color-primario` in the 9 light themes (3.31–11.27:1); validated at 3:1 (non-text) in `scripts/validate_palette.js`. Institutional values: `foco-oscuro` `#14B8A6` (Sala de Mando) and `foco-claro` `#1B3A6B` (Bitácora).
+- **Alias:** `--color-focus-outline: var(--color-foco)` is kept so the ~15 older rules that use that name did not have to change. The fixed orange `#FF8C00` that used to back it was removed in Etapa 3C (it gave 2.0–2.3:1 in the 9 light themes); orange is no longer used for focus anywhere. (`#FF8C00` still appears as a decorative color inside the Día de Muertos SVG icon, unrelated to focus.)
+- **Recipe:** `outline: 3px solid var(--color-foco); outline-offset: 2px`. Elements without a native tab stop that receive programmatic focus (anchor targets, loading/error states) get a temporary `tabindex="-1"` and no extra ring style: the global outline applies.
 
 ### Cards / Containers
 - **Corner Style:** `16px` (`--radio-lg`) for feature cards (aviso, trimestre, generic `.tarjeta`); `10px` for content cards (temario, video, rubric group items use a nested `8px`).
@@ -276,24 +282,133 @@ Buttons, cards, and badges share one tactile, rounded language: soft shadows, pi
 
 ### Badges
 - **Style:** small pills (`border-radius: 9999px`), `0.15–0.25rem` vertical / `0.55–0.7rem` horizontal padding, `700` weight, `11–13px` size.
-- **Roles:** priority (`importante` red / `recordatorio` turquoise-or-navy / `general` slate), status (`entregada`/`finalizado` mint, `pendiente` light-orange, `atrasada` red — see Status-Color Exclusivity Rule), plus plain group/unit tags in navy fill.
+- **Roles:** priority (`importante` red / `recordatorio` turquoise-or-navy / `general` slate), status (`completada`/`entregada`/`finalizado` mint, `pendiente` light-orange, `vence-hoy` and `atrasada` on a surface fill with a 2px outline border and a corner dot — see Status vocabulary under Trabajos page and the Status-Color Exclusivity Rule), plus plain group/unit tags in navy fill.
 
 ### Inputs / Fields
 - **Style:** `1px` border, `6px` radius, background matches the page background (not the card surface) so fields read as "cut into" the form. The same `6px` also covers small interactive/utility elements that share an input's visual weight without being a literal `<input>` — calendar day cells (`.calendario__dia`), file-evidence previews (`.evidencia-preview`), the auto-save status pill (`.entrega__actualizacion-automatica`).
-- **Focus:** shared focus-visible ring (turquoise dark mode / navy light mode), `3px` outline, `2px` offset.
+- **Focus:** shared focus-visible ring (`var(--color-foco)`), `3px` outline, `2px` offset.
 - **Custom checkbox** (checklist): `20×20px`, `5px` radius, `2px` border; unchecked is outline-only, checked fills solid (turquoise/mint dark mode, navy light mode) with a hand-drawn checkmark built from two rotated border segments rather than an icon font or SVG.
 
 ### Navigation
 - **Desktop (`≥1024px`):** fixed `256px` left sidebar, logo desaturated to grayscale as an institutional "seal," nav links `14px`/600-weight with a `3px` left border that lights up (turquoise/secondary color) on the active route.
-- **Mobile (`<1024px`):** fixed bottom bar, 4 icon+label items (`11px` label), active/hover state changes icon+text color only — no border indicator, since there's no room for one at that scale.
+- **Mobile (`<1024px`):** fixed bottom bar (`.barra-inferior`, hidden at `≥1024px` where the sidebar/riel takes over), 4 real `<a>` links in this order: **Inicio** (`index.html`, 🏠), **Estudiar** (📘, `data-enlace="estudiar"`, fallback `href` `trimestre-1.html`), **Trabajos** (📝, `data-enlace="trabajos"`, fallback `href` `trimestre-1-practica.html`), **Perfil** (`cuenta.html`, `id="boton-inferior-perfil"`, `aria-label="Perfil"`). There are no bottom sheets any more: the earlier 5-option bar and its three sheets (`#sheet-inicio`, `#sheet-trimestre`, `#sheet-perfil`) plus `#sheet-backdrop` were removed from all 14 pages (`activarSheetsMovil()` and the `.bottom-sheet`/`.sheet-backdrop`/`.sheet-perfil__cabecera`/`.body--sheet-abierto` CSS were deleted in the Etapa 1B cleanup). The bar's HTML is identical on the 14 pages except for the active option; `admin.html` keeps its own 4-link bar (Inicio, Glosario, FAQ, Padres) and is not part of this pattern.
+  - **Dynamic targets:** `actualizarEnlacesEstudiarTrabajos()` rewrites Estudiar/Trabajos to `trimestre-N.html` / `trimestre-N-practica.html`, where N is the page's own `TRIMESTRE_ACTUAL` if it is 1–3; otherwise the unlocked trimester; otherwise the cached one; otherwise 1.
+  - **Size:** each option is `min-height: 56px` (≥ 44px touch target), label `var(--tamano-fuente-meta-micro)` (`0.75rem`, 12px), and the bar adds `env(safe-area-inset-bottom)` as bottom padding.
+  - **Active option map:** `index.html` → Inicio; `trimestre-1/2/3.html` → Estudiar; `trimestre-1/2/3-practica.html` → Trabajos; `cuenta.html` → Perfil; `faq`, `guia`, `glosario`, `padres`, `progreso`, `sitemap` → none. It is marked in the static HTML with both `aria-current="page"` and `.barra-inferior__item--activo`.
+  - **Active style:** text `var(--color-texto)`, `font-weight: 700` on the label, and a `3px` indicator stripe at the top (`::before`, `background-color: currentColor`); inactive options use `--color-texto-suave`. It never relies on color alone (weight + stripe). `--color-texto` was chosen over the accent because, measured against the bar background (`--color-superficie-baja`) across the 20 themes: `--color-acento` fails AA (< 4.5:1) in 9 themes (claro 2.19, rosa-pastel 2.10, bosque-calido 4.35, menta-tecnologico 2.77, editorial-sepia 3.55, dia-de-muertos 3.57, independencia 2.10, amor-y-amistad 1.67, fin-de-curso 1.27); `--md-secondary` (`#006b5a`, not redefined by any theme) gives only 2.0–2.8:1 in the 11 dark themes; `--color-texto` passes in all 20 (minimum 10.34:1, editorial-sepia).
+  - **Hover:** the bar's `:hover` (pointer devices only) uses `var(--color-texto)`, the same color as the active option, so it passes in all 20 themes (minimum 10.34:1, editorial-sepia; checked by the "Barra inferior: hover vs fondo" pair in `scripts/validate_palette.js`). The active option stays distinguishable from hover by the `3px` stripe and the bold label. It replaced `--md-secondary`, which gave only 2.0–2.8:1 in the 11 dark themes.
+  - **Perfil avatar:** `actualizarAvatarPerfil()` paints the student's initial (`.riel__avatar`, reduced to `1.5rem` inside `.barra-inferior__icono`) or 👤 inside `.barra-inferior__icono`, keeping the "Perfil" text visible; no `innerHTML`. On the desktop riel (`#riel-boton-perfil`) behavior is unchanged.
+  - **Accepted losses until Etapa 3:** the trimester pill on mobile and the Teoría-Práctica selector that lived in the old Trimestre sheet. The shortcuts to sections came back in Trabajos as chips (Etapa 3F, see Trabajos page). Theme and text size on mobile now live in `cuenta.html` (below), not in a Perfil sheet; the group and "Estás viendo" state live in their own bar.
+
+### Cuenta page — Personalización and Ayuda
+`cuenta.html` hosts two blocks outside the login/session panels (visible with or without a session), after the session panels (Etapa 1B, group 1):
+- **🎨 Personalización** (`.cuenta-personalizacion`): the theme grid (`#cuenta-tema-grid`, filled by `construirGridTemas()`) plus the text-size A−/A+ control (`[data-control-escala-texto]`, filled by `activarControlEscalaTexto()`; buttons `44×44px`, container `max-width: 20rem`). The help copy switches by session: "Se guarda en tu cuenta…" with a session, "Se guarda en este navegador." without one. This is now the mobile place to change theme and text size.
+- **❓ Ayuda** (`#cuenta-ayuda`, same container class): `.boton-secundario` links to Mi progreso (`progreso.html`), Guía del alumno, Preguntas frecuentes, Glosario, Para padres and Mapa del sitio. The Mi progreso link moved here from `#panel-sesion-activa` so it is not duplicated.
 
 ### Modals
 Native `<dialog>` throughout (detail modal, group-switch modal, profile modal) — `12–16px` radius, ambient shadow, `55%`-black backdrop. Deliberately never overrides `position`, since the browser's own `dialog:modal` centering (`fixed` + `inset:0` + `margin:auto`) already does the job; overriding it breaks the focus-on-open scroll behavior.
 
-The mobile bottom-sheet pattern (`.bottom-sheet`/`.sheet-backdrop`) reuses the same black-scrim principle at lower opacities (`25%`/`50%`) rather than the dialog's `55%` — same idea, lighter touch for a partial-height sheet that shares the screen with visible content instead of fully covering it.
+The mobile partial-height sheets (`.bottom-sheet`/`.sheet-backdrop`) no longer exist: Etapa 1B removed them from the bottom bar and their CSS and `activarSheetsMovil()` were deleted in the cleanup. Every overlay is a native `<dialog>`.
 
 ### Accordion (rúbricas / FAQ)
 `<details>/<summary>` native disclosure, no JS state management needed. A turquoise chevron rotates `180deg` on open; rubric levels inside get their own left-border color per level (excelente/bueno/regular/deficiente), reusing the same status-color logic as everywhere else in the system.
+
+## Inicio page (index.html)
+
+### Section order
+`<main id="main-content">` renders, in DOM order: `#inicio` (hero), `#progreso`, `#avisos`, `#consulta-alumno` (hidden unless an active quick poll exists for the student's group), `#progreso-trimestre` (hidden until `renderizarTarjetaProgresoTrimestre()` shows it), `#trimestres`, `#calendario`, `#informacion-curso`, `#contacto`. `#encuadre-anual`, `#perfil-docente`, `#lista-materiales` and the `.bento-portada` cells (`#horario-clases`, `#criterios-evaluacion`, `#examen-diagnostico`, `#reglamento-taller`) live inside the `#informacion-curso` plegable, not at the top level.
+
+### Hero (`#inicio`)
+- **Greeting** (`#inicio-saludo`, `.inicio-saludo__titulo`): "Hola, <first name>" (or "Hola" without a name) whenever there is a profile and `modoGrupo` is not `"visitante"`; hidden otherwise.
+- **Chips** (`#inicio-datos`, `.inicio-dato`, built by `renderizarHeroInicio()`): informational `<span>`s, never focusable (no button, no `tabindex`). The row keeps a `min-height: 2rem` while the session loads (`modoGrupo === "cargando"` paints nothing) so content does not jump.
+  - **Group chip.** Student (`modoGrupo === "alumno"`, group 3C/3E): `.inicio-dato--candado` with a 🔒 icon (decorative) and a screen-reader text "Tu grupo: … No se puede cambiar." Any other valid 3C/3E (teacher, visitor): "Grupo: 3°C/3°E". `grupoActual === "todos"`: "Todos los grupos". `modoGrupo === "sin-identificar"` without a valid group: "Grupo sin identificar". Otherwise: "Elige tu grupo".
+  - **Trimester chip.** "Trimestre N", read from `trimestreDesbloqueado` (never written); omitted while that value is unknown or < 1. Shown for every role.
+  - **Sequence chip.** "Secuencia N" from `calcularSecuenciaActual()`: the sequence of the group's next delivery (date >= today) across tareas, actividades and proyectos, using `fechas_override` (`cargarItemsHeroInicio()`, 6 s limit, falls back to the code's `DATOS_*` and repaints if the real load arrives late). Hidden when there is no upcoming delivery, when the group is not 3C/3E (no group, or "Todos"), or when the item has no "Secuencia N" in its title (Recuperación 3°C, Proyectos 3°E). Ties on date resolve to the lowest sequence number.
+- Chip style: transparent fill, `1px` inset ring in `--color-primario-texto-suave` (the student's lock chip uses a `2px` ring in `--color-primario-texto`), text `--color-primario-texto`.
+
+### Components
+- **"Mi semana"** (`#mi-semana`, inside the hero): Monday–Friday always; Saturday/Sunday (`.mi-semana__dia--fin-semana`, dashed border) only if they have a delivery. Counts only pending (not yet delivered) items with a date. Today is `.mi-semana__dia--hoy` (inverted fill, thicker ring, `aria-current="date"`). A delivery is an orange dot (`.mi-semana__punto`, `--color-estado-progreso`, 📝 icon) plus a screen-reader sentence per day. Hidden without a profile or without a 3C/3E group (teacher with "Todos").
+- **"Lo que te toca ahora"** (`.tarjeta-ahora`) and **"Después"** (`.lista-despues`, up to 4 rows), inside `#progreso-pendientes`: the most urgent pending item, then the next ones. Each state pairs an icon with a word (the shared `ESTADOS_ENTREGA` dictionary: Entregado, Por hacer, Vence hoy, Vencido) over `.badge-estado[data-estado]`; "Después" shows a badge only for `vence-hoy`/`atrasada`. With no pending: "Estás al día". Teacher with "Todos"/no group: "Elige un grupo (3°C o 3°E) para ver sus entregas".
+- **Semáforo** (`.semaforo-progreso[data-estado]`, `calcularEstadoSemaforo()`), only with a 3C/3E group: `verde` ("Al día", left border and dot `--color-estado-completado`), `amarillo` (pending due within 3 days, `--color-estado-pendiente`), `rojo` (some pending overdue, `--color-borde-vencido`). Text always uses `--color-texto` with an emoji + word, so color is never the only signal.
+- **"Tu progreso del trimestre"** (`#progreso-trimestre`, `.tarjeta-progreso-trimestre`): text + `role="progressbar"` bar for the unlocked trimester; hidden for teachers and without a profile.
+- **"Ver detalle de tu progreso"** (`details.progreso-detalle`): holds `#progreso-resumen-general`, `#progreso-por-trimestre` and the link to `progreso.html`.
+- **Section plegables** (`details.plegable`, `.plegable__resumen`, `.plegable__cuerpo`): "Ver calendario" in `#calendario` and "Ver información del curso" in `#informacion-curso`. Summary is `min-height: 44px` with its own ▸/▾ marker. `activarAperturaPlegablesPorAncla()` opens any closed ancestor `<details>` (or the section's own `details.plegable`) on `hashchange` and on in-page anchor clicks.
+
+### Decisions
+- `MOSTRAR_DIAGNOSTICO_EN_INICIO` (`js/main.js`, next to `CLAVE_EXAMEN_DIAGNOSTICO_POR_ALUMNO`), currently `false`: hides the `#examen-diagnostico` banner, the diagnostic row of the summary and `#nota-criterios-diagnostico` on Inicio. Reversible by setting it to `true`; `progreso.html` is unaffected.
+- The "Ver progreso detallado por trimestre →" link (`.panel-progreso__enlace--texto`) uses `--color-texto` with a fixed underline instead of turquoise, also over the light theme's own rule.
+- Headings inside the plegables are `<h3>` (e.g. `#horario-clases`, `#encuadre-anual`), under the section's `<h2>`.
+- Inside a plegable, `.seccion--alterna` children get a transparent background (`.plegable__cuerpo > .seccion--alterna`); there is no alternating band inside it.
+- Chips are informational only: no focus, no hover affordance.
+- The existing group bar was not changed by this work.
+
+### Verified contrast
+Chips >= 3.54:1 (ring vs. hero, verified); text link >= 10:1 (verified). Values come from the earlier verification and were not recomputed here.
+
+### Known open issues
+None open for Inicio. Both earlier items are resolved:
+- Resolved in `144d5ac` (Etapa 3E): `activarToastModoDemo()` now calls `medirPilaFija()` after showing `#toast-modo-demo`, so `--alto-pila-fija` includes the `top` offset of the group bar and anchor targets are no longer left under it. (A remaining Demo-only issue at 360 px is listed under Trabajos page.)
+- Resolved in `5aca88d` (Etapa 3B): the 2px status borders of `.badge-estado[data-estado="atrasada"]` and `[data-estado="vence-hoy"]` no longer use the fixed `#BA1A1A` / `#E98000`; they take theme-aware tokens (`--color-borde-vencido`, `--color-borde-vence-hoy`, `--estilo-borde-vence-hoy`, see Trabajos page → Status vocabulary and tokens).
+
+## Trabajos page (trimestre-N-practica.html)
+
+Etapa 3 decisions for the three Práctica pages (`trimestre-1-practica.html`, `trimestre-2-practica.html`, `trimestre-3-practica.html`). Everything below was checked against `js/main.js`, `css/style.css` and the three HTML files; measured contrast values are from the Etapa 3 reports (Chrome) and were not recomputed here.
+
+### Status vocabulary and tokens
+- **One vocabulary.** The shared `ESTADOS_ENTREGA` dictionary in `js/main.js` (keys = `.badge-estado[data-estado]` values) gives: `completada` ✅ Entregado, `pendiente` Por hacer (no emoji), `vence-hoy` ⏰ Vence hoy, `atrasada` ⚠️ Vencido. A state is always word + icon + color, never color alone. `textoEstadoEntrega()` builds the plain-text form ("icon word", or just the word when there is no icon).
+- **Exceptions that keep their own words.** Recuperación 3°C (`estadoTrabajoRecuperacion()`) keeps 📂 Abierto / 🔒 Cerrado, and reuses the shared "Vence hoy" on the due date. The diagnostic exam row (`construirFilaExamenDiagnostico()`) keeps ✅ Completada / ⏳ Pendiente because it is not a delivery.
+- **Delivery link.** The link keeps the text "Entregar mi trabajo" and gets help text "Se abre Google Forms en otra pestaña." (`<p class="entrega__nota" id="entrega-ayuda">`, linked with `aria-describedby="entrega-ayuda"`, present in the 3 Práctica pages). Its selector `#entrega .enlace-instrucciones` is unchanged on purpose: `activarInterceptorEntregaDemo()` queries it.
+- **Tokens** (declared once at root; light themes override two):
+  - `--color-borde-vencido: var(--color-error-formulario)`: the border and dot of "Vencido". `--color-error-formulario` is already tuned per theme.
+  - `--color-borde-vence-hoy: var(--color-estado-vence-hoy)` and `--estilo-borde-vence-hoy: solid`: in the dark themes this is orange `#E98000` with a solid stroke. Each of the 9 light themes overrides them with `--color-texto` and `dashed`, so "Vence hoy" does not rely on color alone there.
+  - `--color-estado-vence-hoy` is an alias of `--color-estado-progreso`, not a new color.
+  - `--color-foco` and the alias `--color-focus-outline`: see Focus ring under Components → Buttons.
+- **Red status text** (remove-buttons, "undo" links, publish error messages and similar) uses `--color-error-formulario`, not `--color-estado-vencido` (which gave 2.01–2.83:1 as text in the 11 dark themes, per the CSS comment in commit `fad7cda`). `--color-estado-vencido` is kept for fills and dots only.
+- **Badge border drawing.** For `atrasada` and `vence-hoy` the border is `outline: 2px solid/<style> <token>; outline-offset: -2px` (it takes no space and stays inside the badge). The editable badge (`.badge-estado--editable`) swaps to an inset `box-shadow` of the same token on `:hover`/`:focus-visible` so the state border is kept while the focus ring shows. The badge background is `--color-superficie` and text `--color-texto`.
+
+### Loading and error component (`.estado-carga`)
+- **Source of truth.** `estadoCargaProgreso` in `js/main.js`: `null` (no session, nothing painted), `"cargando"`, `"listo"`, `"error"`. `fijarEstadoCargaProgreso()` mirrors `"cargando"`/`"error"` into `<html data-estado-progreso>`; the CSS uses that attribute to hide (keeping their space) the badges, "X de N" counts and progress cards while the data is not reliable.
+- **Rule.** A query error is never inferred from an empty list and is never painted as an empty list or "0 de N". A new student with `progreso []` is a valid `"listo"` state.
+- **Timeout.** `LIMITE_CARGA_PROGRESO_MS = 10000`: after 10 s without an answer the state becomes `"error"`. If the answer arrives late and it is still the most recent synchronization (`generacionCargaProgreso`) and both queries succeeded, the page recovers by itself (state `"listo"` and `renderizarTodo()`).
+- **`crearEstadoCarga(tipo)`** always returns a new node; all text goes through `textContent`:
+  - `cargando`: `role="status"`, "Cargando tu progreso…". The `⏳` icon is hidden and drawn as a 1.75rem CSS ring (3px border, turquoise top, `0.8s` spin) reusing `overlay-carga-trimestre-girar`; with `prefers-reduced-motion: reduce` the ring is dropped and the static `⏳` shows.
+  - `error`: `role="alert"`, "No se pudo cargar tu progreso" + "Revisa tu conexión e inténtalo de nuevo." + a `.boton-secundario.estado-carga__reintentar` button "Reintentar" (44 px tall through `.boton-secundario`). Surface background, `2px` border and ⚠️ icon in `--color-error-formulario`.
+  - `discreto`: one line "Progreso no disponible", no role and no button, for sections that sit next to a full notice. Printing hides the Reintentar button.
+  - A node placed inside an `aria-live` region has its own `role` removed to avoid double announcements.
+- **Where it shows in Trabajos.** `#aviso-progreso-trabajos` (hidden by default; same width as `.seccion`) shows the full error notice at the top. The summaries `#resumen-progreso-tareas/-actividades/-proyectos` show the compact variant (`.estado-carga--compacto`): "cargando" while loading and the discreet line on error. A single Reintentar per page. On retry the notice stays visible with "cargando" stacked over an invisible copy of the error (`.resumen-progreso__apilado` + `__reserva`) so the height does not jump, and focus returns to the new node (`enfocarTemporalmente()`) only if it was free.
+- `.estado-carga` has `min-height: 4rem` (the discreet and compact variants reset it to 0).
+
+### Anchors and focus (Etapa 3E / 3E-bis)
+- **Ids.** Cards use `#tarea-…`, `#actividad-…` and `#proyecto-…`; the fixed sections are the ones in `ANCLAS_PRACTICA` (`proximas-fechas-trimestre`, `tareas`, `entrega`, `rubricas`, `actividades`, `proyectos`) plus any `<section id>` that is a direct child of `#main-content` on a Práctica page.
+- **Arrive and stay.** `scroll-padding-top: var(--alto-pila-fija, …)`: `medirPilaFija()` measures where the sticky stack (group bar and breadcrumbs, only when `position: sticky`) ends and writes `--alto-pila-fija` on `<html>`; `activarToastModoDemo()` calls it after showing the Demo toast, because the toast moves the bar through `top` and the `ResizeObserver` does not see that.
+- **`sostenerAnclaEnCarga()`** (direct link, `navigate`): re-places the target (`scrollIntoView({ behavior: "instant", block: "start" })`) on each body height change until the load settles (400 ms of quiet after render, `load` and fonts; 5 s cap counted from then, 20 s absolute cap).
+  - **Reload and back/forward** act only on card ids and fixed sections. Cards: it opens the closed `<details>` groups and re-places only if the target is not visible (not under the bar, not below the window). Fixed sections: one check when the load settles, only if the section is not visible, because the browser's own restoration fails there.
+  - **Gestures cancel it:** `wheel`, `touchstart`, `keydown`, `mousedown` stop the re-placing immediately.
+  - **Focus** moves to the target only when the load ended by quiet (not by gesture or cap) and the user has not put focus elsewhere.
+- **`activarAperturaPlegablesPorAncla()`**: on `hashchange` and on in-page anchor clicks (capture phase, no `preventDefault`) it opens closed ancestor `<details>`, removes the target's entry animation, re-places if needed and focuses the target.
+- **Entry animation.** `quitarEntradaDeDestino()` sets `animation: none` on the target card through CSSOM when it still has the `aparecerTarjeta` animation (it starts 32 px lower and would leave the card under the bar). Other cards keep it; with reduced motion there is nothing to remove.
+- **Focus.** `enfocarTemporalmente()` adds `tabindex="-1"` only while the node has focus (removed on `blur`), uses `preventScroll`, and adds no ring style: the global `--color-foco` outline applies.
+
+### Section shortcuts (Etapa 3F)
+- **Markup.** `<nav class="atajos-trabajos" aria-label="Atajos de esta página">` with `a.atajo-chip` links, placed between `.banner-trimestre` and `<main>`, in the normal flow (not fixed, not sticky). No active state: no `aria-current`, no `.nav-link--activo`.
+- **Order and labels.** DOM order of each page; the six shared chips (Fechas, Tareas, Entregar, Rúbricas, Actividades, Proyectos) plus each trimester's own sections, ending in Reto (`#aplica-tus-conocimientos`).
+  - Trimestre 1: Fechas, Tareas, Recuperación 3°C, Proyectos 3°E, Entregar, Rúbricas, Actividades, Proyectos, Chatbot (`#chatbot-reglas`), Reto.
+  - Trimestre 2: Fechas, Tareas, Entregar, Rúbricas, Actividades, Proyectos, Burbuja (`#filtro-burbuja`), Reto.
+  - Trimestre 3: Fechas, Tareas, Entregar, Rúbricas, Actividades, Proyectos, Editor (`#editor-html-css`), Reto.
+- **Conditional chips.** The Recuperación 3°C and Proyectos 3°E chips start `hidden`; `renderizarRecuperacion3C()` / `renderizarProyectos3E()` show or hide them together with their section and their submenu links (same `visible` condition).
+- **Hidden with the side index.** `display: none` under `(min-width: 1440px) and (pointer: fine) and (prefers-reduced-motion: no-preference)`, the same query as `CONSULTA_ACTIVACION` in `js/indice-scroll.js` (if one changes, the other must).
+- **Shape.** `min-height: 44px`, pill radius, `--color-superficie-alterna` fill, `--color-texto` text, `1px` border in `--color-texto-suave` (there is no strong-border token), `--tamano-fuente-secundario` at weight 600. One row with horizontal scroll and no visible scrollbar; the end of the row fades through `mask-image` (last 2rem) and the last chip is left cut as a hint; `scroll-padding-inline` keeps a focused chip clear of the fade. Hover (pointer devices only) switches fill to `--color-superficie` and border to `--color-texto`.
+- **Focus.** `outline: 3px solid var(--color-foco)`, `outline-offset: 2px`; the container's `8px` vertical padding keeps the ring from being clipped.
+- **Measured in Chrome across the 20 themes (Etapa 3F report):** text minimum 9.84:1 (bosque-calido), border minimum 4.87:1 (menta-tecnologico), focus ring minimum 3.31:1 (menta-tecnologico).
+
+### Trimester banner on small phones (Etapa 3G)
+- `.banner-trimestre` (between breadcrumbs and chips): at `max-width: 400px` the side padding drops to `0.5rem`, the gap to `0.5rem` and the icon (`.banner-trimestre__icono`) from 40 px to 24 px, to avoid a 4-line banner at 360 px.
+- Its `strong` uses `--color-texto` (the old turquoise failed 4.5:1 at 13px bold in 9 themes; `--color-texto` gives 9.84–18.05:1 in the 20 per the CSS comment). It still stands out by weight and a darker tone than the paragraph (`--color-texto-suave`).
+
+### Known open issues
+- In Demo Mode at 360 px, the `#toast-modo-demo` notice takes 2 lines (about 78 px) and covers about 26 px of the group bar. Demo Mode only.
+- The shortcut chips and the reload behavior of Trimestre 3 have not been tested in a browser because Trimestre 3 is locked (`TRIMESTRE_DESBLOQUEADO` = 2).
+- 768 px was only checked by hand.
 
 ## Do's and Don'ts
 

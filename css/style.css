@@ -46,6 +46,10 @@
   /* Auditoría 4 skills (2026-08-12): 4.61:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #E1292F;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #1B3A6B;
   --color-primario-suave: #163058;
   /* Antes #FFFFFF: --color-turquesa no se sobreescribe en este tema (se
@@ -216,6 +220,10 @@
   /* Auditoría 4 skills (2026-08-12): 4.61:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #E1292F;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #B23384;
   /* Antes #C4489A: --color-primario (luminancia ~0.135) y el
      --color-primario-suave original (luminancia ~0.187) quedan en lados
@@ -254,6 +262,10 @@
   /* Auditoría 4 skills (2026-08-12): 4.63:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #DB1F25;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #2F5233;
   --color-primario-suave: #3E6B45;
   --color-turquesa: #7C6BA6;
@@ -278,6 +290,10 @@
   /* Auditoría 4 skills (2026-08-12): 4.61:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #E1292F;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #0D9488;
   --color-primario-suave: #14B8A6;
   --color-turquesa: #0EA5E9;
@@ -312,6 +328,10 @@
   /* Auditoría 4 skills (2026-08-12): 4.67:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #C01B21;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #1A3C40;
   --color-primario-suave: #2A525A;
   --color-turquesa: #4A7C82;
@@ -422,6 +442,10 @@
   /* Auditoría 4 skills (2026-08-12): 4.61:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #E1292F;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #1D63D8;
   /* Antes #2E7BEF: --color-primario (luminancia ~0.141) y el suave
      original (~0.210) quedan en lados opuestos del punto de cruce WCAG
@@ -473,6 +497,10 @@
   /* Auditoría 4 skills (2026-08-12): 4.61:1 contra --color-superficie de
      este tema (mínimo AA 4.5:1) — ver nota junto al valor global arriba. */
   --color-error-formulario: #E1292F;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #006341;
   --color-primario-suave: #0B7A4A;
   --color-turquesa: #D4AF37;
@@ -517,6 +545,10 @@
   --color-texto: #4A1524;
   --color-texto-suave: #7A4152;
   --color-error-formulario: #C41C22;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #BB265A;
   /* Mismo H/L que --color-primario (339°, L=44%), saturación reducida
      (66%→50%) para el efecto de "shimmer" del degradado del hero
@@ -600,6 +632,10 @@
   --color-texto: #12374A;
   --color-texto-suave: #3E6478;
   --color-error-formulario: #C41C22;
+  /* Tema claro: borde de "vence hoy" en --color-texto + guion (el naranja no llega a 3:1 sobre fondo claro; el guion mantiene la distincion sin depender del color). */
+  --color-borde-vence-hoy: var(--color-texto);
+  --color-foco: var(--color-primario);
+  --estilo-borde-vence-hoy: dashed;
   --color-primario: #0284C7;
   --color-primario-suave: #0B94DA;
   --color-turquesa: #FFE53C;
@@ -836,6 +872,18 @@
      Igual que vencido, solo se usa como borde o punto (nunca como fondo
      de texto ni como color de letra). */
   --color-estado-vence-hoy: var(--color-estado-progreso);
+  /* Bordes de estado del badge (Etapa 3B). El rojo fijo #BA1A1A y el
+     naranja no llegan a 3:1 (1.4.11, no texto) contra la superficie de
+     varios temas, asi que el borde usa tokens que si varian por tema:
+     - vencido: --color-error-formulario (ya ajustado por tema).
+     - vence-hoy: naranja + trazo solido en temas oscuros; en los claros
+       (fondo de luminancia alta) cada bloque de tema lo sobreescribe con
+       --color-texto + trazo discontinuo, para no depender solo del color.
+     Se resuelven en el mismo elemento (html), asi que toman el valor del
+     tema activo. */
+  --color-borde-vencido: var(--color-error-formulario);
+  --color-borde-vence-hoy: var(--color-estado-vence-hoy);
+  --estilo-borde-vence-hoy: solid;
 
   /* Quinto estado, exclusivo del panel docente (tabla de Calificación y
      progreso): alumno sin cuenta reclamada todavía. Gris neutro a
@@ -879,11 +927,16 @@
   --color-asistencia-justificada: #1A6F9C;
   --color-asistencia-salida-anticipada: #953C8C;
 
-  /* Foco de accesibilidad de alto contraste, obligatorio en todo elemento
-     interactivo nuevo del rediseño (sidebar, modal de perfil, panel de
-     progreso). Los focus-visible ya existentes (turquesa/navy) se
-     conservan tal cual para no romper contraste ya validado. */
-  --color-focus-outline: #FF8C00;
+  /* Color del anillo de foco (3C). Oscuros: turquesa del tema (3.57-14.57:1
+     contra fondo, superficie y superficie-baja). Los 9 temas claros lo
+     sobrescriben con --color-primario (3.31-11.27:1). Validado en
+     scripts/validate_palette.js (no texto, 3:1). */
+  --color-foco: var(--color-turquesa);
+
+  /* Alias de --color-foco. El naranja fijo #FF8C00 se eliminó en el 3C
+     porque daba 2.0-2.3:1 en los 9 temas claros; el alias se conserva
+     para no tocar las ~15 reglas que ya usan este nombre. */
+  --color-focus-outline: var(--color-foco);
 
   /* Colores por tipo de día del calendario escolar (widget de
      Calendario en la portada). Tokens dedicados (no alias de
@@ -1581,7 +1634,10 @@ a {
 }
 
 .banner-trimestre strong {
-  color: var(--color-turquesa);
+  /* 3G: el turquesa sobre --color-superficie-alterna fallaba 4.5:1 (13px
+     bold) en 9 temas (1.06 a 3.89:1); --color-texto da 9.84-18.05:1 en los
+     20. Sigue destacando por peso y tono más oscuro que el párrafo. */
+  color: var(--color-texto);
 }
 
 /* Franja fija de celulares (trimestre-1/2/3.html): en el flujo normal
@@ -1680,6 +1736,94 @@ a {
   mask-image: url("../assets/iconos/trimestre-3.png");
 }
 
+/* 3G: a 360px el texto de práctica ocupaba 4 líneas (5 con texto "Muy
+   grande") y el de teoría 3 (4). Menos padding lateral, gap y ícono dan
+   ~70px más de ancho útil sin recortar texto. */
+@media (max-width: 400px) {
+  .banner-trimestre {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    gap: 0.5rem;
+  }
+
+  .banner-trimestre__icono {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* 3F: atajos de Trabajos (trimestre-N-practica.html), entre el banner y
+   <main>. Una sola fila con scroll horizontal sin barra visible; los chips
+   no tienen estado activo (son atajos, no navegación con "página actual").
+   Tokens del chip copiados de .filtro-burbuja-chip (que no se toca).
+   Indicio de "hay más": degradado a transparente en el borde final (~2rem)
+   y el último chip queda cortado. El padding vertical (8px) es mayor que
+   ancho + offset del anillo de foco (3px + 2px) para que no se recorte. */
+.atajos-trabajos {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 0.5rem 1.5rem; /* 1.5rem = padding lateral de .seccion */
+  scroll-padding-inline: 1.5rem 3rem; /* un chip enfocado no queda bajo el degradado */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+}
+
+.atajos-trabajos::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .atajos-trabajos {
+    padding-inline: var(--margen-desktop);
+    scroll-padding-inline: var(--margen-desktop) 3rem;
+  }
+}
+
+.atajo-chip {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 44px; /* objetivo táctil */
+  padding: 0 1rem;
+  background-color: var(--color-superficie-alterna);
+  color: var(--color-texto);
+  /* No hay token de borde fuerte: --color-texto-suave da >=3:1 contra
+     --color-fondo (medido en los 20 temas, ver reporte 3F). */
+  border: 1px solid var(--color-texto-suave);
+  border-radius: var(--radio-full);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.atajo-chip[hidden] {
+  display: none; /* inline-flex le ganaría al atributo hidden */
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atajo-chip:hover {
+    background-color: var(--color-superficie);
+    border-color: var(--color-texto);
+  }
+}
+
+.atajo-chip:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+/* Con el índice lateral activo los atajos sobran. Misma consulta que
+   CONSULTA_ACTIVACION de js/indice-scroll.js: si cambia allá, cambia aquí. */
+@media (min-width: 1440px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .atajos-trabajos {
+    display: none;
+  }
+}
+
 /* ---------- Navegación ---------- */
 .nav-principal {
   display: flex;
@@ -1741,21 +1885,10 @@ select:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 3px solid var(--color-turquesa);
+  /* --color-foco ya resuelve el color por tema (turquesa en oscuros, navy
+     en claros) para cumplir 3:1 de WCAG 1.4.11. */
+  outline: 3px solid var(--color-foco);
   outline-offset: 2px;
-}
-
-/* En modo claro, el turquesa institucional sobre fondos claros no alcanza
-   el contraste mínimo de 3:1 que pide WCAG para indicadores de foco
-   (queda en ~2.5:1). Se usa el navy institucional, que sí lo cumple
-   (~11:1) sobre los fondos claros del sitio. Modo oscuro no se toca. */
-:root[data-theme="claro"] a:focus-visible,
-:root[data-theme="claro"] button:focus-visible,
-:root[data-theme="claro"] select:focus-visible,
-:root[data-theme="claro"] input:focus-visible,
-:root[data-theme="claro"] textarea:focus-visible,
-:root[data-theme="claro"] summary:focus-visible {
-  outline-color: var(--color-primario);
 }
 
 /* Transición propia de <summary>, para el feedback :active de más abajo.
@@ -1923,6 +2056,12 @@ summary {
   .hero__contenido > *:nth-child(1) { animation-delay: 0s; }
   .hero__contenido > *:nth-child(2) { animation-delay: 0.12s; }
   .hero__contenido > *:nth-child(3) { animation-delay: 0.24s; }
+
+  /* Inicio ya no lleva el badge fijo como primer hijo: el h2 y el p son
+     ahora nth-child(1) y (2). Se les devuelven los retardos que tenían
+     (0.12s y 0.24s) para que la entrada se vea igual. */
+  #inicio .hero__contenido > *:nth-child(1) { animation-delay: 0.12s; }
+  #inicio .hero__contenido > *:nth-child(2) { animation-delay: 0.24s; }
 }
 
 .hero h2 {
@@ -1944,6 +2083,629 @@ summary {
   letter-spacing: 0.05em;
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
+}
+
+/* =========================================================
+   Etapa 2 · Inicio
+   Componentes nuevos de la pantalla de Inicio (index.html). El marcado lo
+   genera js/main.js (grupo 3) con EXACTAMENTE estas clases. Solo
+   .tarjeta-ahora lleva acento turquesa; todo lo demás es neutro. Sin
+   colores nuevos: solo tokens existentes. Tamaños en rem (escalan con
+   --escala-texto vía font-size de html), ninguno por debajo de 0.75rem.
+   ========================================================= */
+
+/* ---------- Encabezado de bienvenida (solo #inicio) ---------- */
+#inicio.hero {
+  padding: 1.25rem 1rem 1.5rem;
+  text-align: left;
+  /* Encabezado corto: degradado navy plano y quieto (sin el resplandor
+     radial de acento ni el drift de .hero), para que todo el texto se mida
+     solo contra --color-primario / --color-primario-suave. */
+  background: linear-gradient(120deg, var(--color-primario) 0%, var(--color-primario-suave) 50%, var(--color-primario) 100%);
+  background-size: 100% 100%;
+  animation: none;
+}
+
+#inicio .hero__contenido,
+#inicio .inicio-saludo,
+#inicio .inicio-datos,
+#inicio .mi-semana {
+  max-width: 45rem;
+  margin-inline: auto;
+}
+
+/* Sin acento turquesa en el encabezado: la etiqueta pasa a chip neutro. */
+#inicio .etiqueta-badge {
+  background-color: transparent;
+  color: var(--color-primario-texto);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primario-texto) 40%, transparent);
+  letter-spacing: normal;
+}
+
+#inicio .inicio-saludo {
+  margin-top: 0.5rem;
+  font-family: var(--font-encabezados);
+  font-size: var(--tamano-fuente-avatar-hero);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-primario-texto);
+  overflow-wrap: anywhere;
+}
+
+#inicio .inicio-saludo[hidden] {
+  display: none;
+}
+
+#inicio .inicio-saludo__titulo {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+#inicio .inicio-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  /* Una fila de chips reservada mientras carga la sesión (sin salto). */
+  min-height: 2rem;
+}
+
+#inicio .inicio-datos[hidden] {
+  display: none;
+}
+
+#inicio .inicio-dato {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radio-full);
+  background-color: transparent;
+  /* Borde fino con token sólido: al 40 % quedaba < 3:1 en los 20 temas;
+     --color-primario-texto-suave da >= 3.5:1 sobre el hero en todos. */
+  box-shadow: inset 0 0 0 1px var(--color-primario-texto-suave);
+  color: var(--color-primario-texto);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Grupo fijo de alumno: trazo completo del borde (sin depender del color). */
+#inicio .inicio-dato--candado {
+  box-shadow: inset 0 0 0 2px var(--color-primario-texto);
+}
+
+#inicio .inicio-dato__icono {
+  flex: none;
+  line-height: 1;
+}
+
+/* ---------- Tira "Mi semana" ---------- */
+#inicio .mi-semana {
+  margin-top: 1rem;
+}
+
+#inicio .mi-semana[hidden] {
+  display: none;
+}
+
+#inicio .mi-semana__titulo {
+  margin: 0 0 0.5rem;
+  font-size: var(--tamano-fuente-cuerpo);
+  font-weight: 700;
+  color: var(--color-primario-texto);
+}
+
+#inicio .mi-semana__dias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(2.75rem, 100%), 1fr));
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#inicio .mi-semana__dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.4rem 0.2rem;
+  border-radius: var(--radio-md);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primario-texto) 30%, transparent);
+  color: var(--color-primario-texto);
+  text-align: center;
+}
+
+#inicio .mi-semana__dia-nombre {
+  font-size: var(--tamano-fuente-secundario);
+  line-height: 1.1;
+  color: var(--color-primario-texto);
+}
+
+#inicio .mi-semana__dia-numero {
+  font-size: var(--tamano-fuente-cuerpo-lg);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Sáb/dom: solo existen cuando hay entrega; trazo punteado. */
+#inicio .mi-semana__dia--fin-semana {
+  box-shadow: none;
+  border: 1px dashed color-mix(in srgb, var(--color-primario-texto) 55%, transparent);
+  padding: calc(0.4rem - 1px) calc(0.2rem - 1px);
+}
+
+/* Hoy: relleno invertido + trazo grueso + peso extra (forma y luminosidad,
+   no solo color). JS agrega además aria-current="date". */
+#inicio .mi-semana__dia--hoy,
+#inicio .mi-semana__dia--hoy.mi-semana__dia--fin-semana {
+  background-color: var(--color-primario-texto);
+  box-shadow: inset 0 0 0 2px var(--color-primario-texto);
+  border-color: var(--color-primario-texto);
+  color: var(--color-primario);
+}
+
+#inicio .mi-semana__dia--hoy .mi-semana__dia-nombre {
+  color: var(--color-primario);
+  font-weight: 800;
+}
+
+#inicio .mi-semana__dia--hoy .mi-semana__dia-numero {
+  font-weight: 800;
+}
+
+/* Entrega: punto naranja (solo forma/borde; nunca color de texto). El anillo
+   claro (--color-primario-texto) lo separa del fondo navy; sobre el relleno
+   claro de "hoy" el anillo pasa a --color-primario. El ícono, si lo hay, va como hijo del punto o junto a él. */
+#inicio .mi-semana__punto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  /* rem: crece con --escala-texto; deja aire al ícono (0.75rem) dentro. */
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background-color: var(--color-estado-progreso);
+  box-shadow: 0 0 0 2px var(--color-primario-texto);
+  font-size: var(--tamano-fuente-meta-micro);
+  line-height: 1;
+}
+
+#inicio .mi-semana__dia--hoy .mi-semana__punto {
+  box-shadow: 0 0 0 2px var(--color-primario);
+}
+
+#inicio .mi-semana__vacio {
+  margin: 0;
+  font-size: var(--tamano-fuente-cuerpo);
+  color: var(--color-primario-texto);
+}
+
+#inicio .mi-semana__leyenda {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  font-size: var(--tamano-fuente-secundario);
+  color: var(--color-primario-texto);
+}
+
+/* ---------- Tarjeta "Lo que te toca ahora" (única destacada) ---------- */
+.tarjeta-ahora {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-top: 4px solid var(--color-nivel-bueno-franja);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  color: var(--color-texto);
+}
+
+.tarjeta-ahora[hidden] {
+  display: none;
+}
+
+.tarjeta-ahora__encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.tarjeta-ahora__titulo {
+  margin: 0;
+  font-family: var(--font-encabezados);
+  font-size: var(--tamano-fuente-titular);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.tarjeta-ahora__estado {
+  display: inline-flex;
+  flex: none;
+}
+
+/* Badge de estado reutilizado (.badge-estado[data-estado]): ícono + palabra.
+   "Por hacer" = pendiente, "Entregado" = entregada, "Vencido" = atrasada,
+   "Vence hoy" = vence-hoy. Letra oscura/neutra, tono solo en fondo o borde. */
+.tarjeta-ahora__estado .badge-estado,
+.fila-despues__estado .badge-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--tamano-fuente-secundario);
+  white-space: nowrap;
+}
+
+.tarjeta-ahora__fecha {
+  margin: 0;
+  font-size: var(--tamano-fuente-cuerpo-lg);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.tarjeta-ahora__faltan {
+  margin: 0;
+  font-size: var(--tamano-fuente-cuerpo);
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.tarjeta-ahora__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.tarjeta-ahora__acciones > .boton-primario,
+.tarjeta-ahora__acciones > .boton-secundario {
+  flex: 1 1 11rem;
+  align-self: stretch;
+}
+
+.tarjeta-ahora__aviso {
+  margin: 0;
+  font-size: var(--tamano-fuente-secundario);
+  color: var(--color-texto-suave);
+}
+
+.tarjeta-ahora__aviso[hidden],
+.tarjeta-ahora__faltan[hidden] {
+  display: none;
+}
+
+@media (min-width: 40em) {
+  .tarjeta-ahora {
+    padding: 1.5rem 1.75rem 1.75rem;
+  }
+
+  .tarjeta-ahora__acciones > .boton-primario,
+  .tarjeta-ahora__acciones > .boton-secundario {
+    flex: 0 0 auto;
+  }
+}
+
+/* ---------- Lista "Después" (neutra) ---------- */
+.lista-despues__titulo {
+  margin: 0 0 0.5rem;
+  font-size: var(--tamano-fuente-cuerpo);
+  font-weight: 700;
+  color: var(--color-texto-suave);
+}
+
+.lista-despues {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-despues[hidden] {
+  display: none;
+}
+
+.fila-despues {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.fila-despues:hover {
+  border-color: var(--color-texto-suave);
+}
+
+.fila-despues:focus-visible {
+  outline: 3px solid var(--color-focus-outline);
+  outline-offset: 2px;
+  /* Anillo interior en --color-texto: el naranja solo no llega a 3:1 en
+     superficies claras; el conjunto sí se distingue en todos los temas. */
+  box-shadow: 0 0 0 2px var(--color-texto);
+}
+
+.fila-despues__fecha {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2.5rem;
+  line-height: 1.1;
+}
+
+.fila-despues__dia {
+  font-size: var(--tamano-fuente-secundario);
+  color: var(--color-texto-suave);
+}
+
+.fila-despues__numero {
+  font-size: var(--tamano-fuente-cuerpo-lg);
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.fila-despues__titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--tamano-fuente-cuerpo);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.fila-despues__estado {
+  display: inline-flex;
+  flex: none;
+}
+
+.fila-despues__flecha {
+  flex: none;
+  font-size: var(--tamano-fuente-cuerpo-lg);
+  color: var(--color-texto-suave);
+}
+
+/* Móvil: en una sola línea el badge (nowrap) + fecha + flecha dejaban al
+   título con ~20px a 360px. El badge baja a una segunda línea a todo el
+   ancho (con texto muy grande no cabe bajo el título solo). .sr-only es
+   absolute: no toma celda. */
+@media (max-width: 39.99em) {
+  .fila-despues {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "fecha titulo flecha"
+      "estado estado estado";
+    column-gap: 0.75rem;
+  }
+
+  .fila-despues__fecha {
+    grid-area: fecha;
+  }
+
+  .fila-despues__titulo {
+    grid-area: titulo;
+  }
+
+  .fila-despues__estado {
+    grid-area: estado;
+    justify-self: start;
+    margin-top: 0.35rem;
+  }
+
+  .fila-despues__flecha {
+    grid-area: flecha;
+  }
+}
+
+/* Móvil: .progreso-tarjeta (1.75rem 2rem) y .tarjeta-ahora (1.25rem) anidan
+   relleno; a 360px con texto "Muy grande" los títulos de .fila-despues
+   quedaban en ~78px y se partían a media palabra. Se reduce el relleno solo
+   en la portada (#progreso). */
+@media (max-width: 39.99em) {
+  #progreso .progreso-tarjeta {
+    padding: 0.75rem;
+  }
+
+  #progreso .tarjeta-ahora {
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fila-despues {
+    transition: border-color 0.2s ease;
+  }
+}
+
+/* ---------- "Tu progreso del trimestre" (neutra) ---------- */
+.tarjeta-progreso-trimestre {
+  padding: 1.25rem;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  color: var(--color-texto);
+}
+
+.tarjeta-progreso-trimestre[hidden] {
+  display: none;
+}
+
+.tarjeta-progreso-trimestre .resumen-progreso__texto {
+  margin: 0 0 0.5rem;
+  font-size: var(--tamano-fuente-cuerpo);
+  color: var(--color-texto);
+}
+
+.tarjeta-progreso-trimestre .barra-progreso {
+  height: 0.75rem;
+  margin-top: 0;
+}
+
+/* Plegable "Ver detalle de tu progreso" bajo la tarjeta del trimestre:
+   mismo patrón que .retro-alumno__calculo (▸/▾ propio, 44 px táctil);
+   el foco visible lo da la regla global summary:focus-visible. */
+.progreso-detalle,
+.plegable {
+  margin-top: 0.75rem;
+}
+
+.progreso-detalle__resumen,
+.plegable__resumen {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--color-texto);
+  font-weight: 600;
+}
+
+.progreso-detalle__resumen::-webkit-details-marker,
+.plegable__resumen::-webkit-details-marker {
+  display: none;
+}
+
+.progreso-detalle__resumen::before,
+.plegable__resumen::before {
+  content: "▸";
+  content: "▸" / "";
+}
+
+.progreso-detalle[open] > .progreso-detalle__resumen::before,
+.plegable[open] > .plegable__resumen::before {
+  content: "▾";
+  content: "▾" / "";
+}
+
+.progreso-detalle__cuerpo,
+.plegable__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  padding-top: 0.5rem;
+}
+
+.progreso-detalle__cuerpo .resumen-progreso {
+  margin-bottom: 0;
+}
+
+/* ---------- Elige tu trimestre: fila de 3 botones compactos ---------- */
+#trimestres .cuadricula-trimestres {
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+#trimestres .tarjeta-trimestre {
+  justify-content: center;
+  min-height: 2.75rem;
+  gap: 0.35rem;
+  padding: 0.875rem 0.5rem;
+  box-shadow: none;
+}
+
+#trimestres .tarjeta-trimestre p {
+  display: none;
+}
+
+#trimestres .tarjeta-trimestre__numero {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: var(--tamano-fuente-cuerpo-lg);
+}
+
+#trimestres .tarjeta-trimestre h3 {
+  margin: 0;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+#trimestres .tarjeta-trimestre__estado {
+  position: static;
+  order: 3;
+  font-size: var(--tamano-fuente-meta-micro);
+}
+
+/* Sin acento turquesa fuera de .tarjeta-ahora: se anulan el borde animado,
+   el glow y el borde turquesa del hover. "Actual" conserva su borde naranja
+   de estado. */
+#trimestres .tarjeta-trimestre::before,
+#trimestres .tarjeta-trimestre::after {
+  content: none;
+}
+
+#trimestres .tarjeta-trimestre:hover,
+#trimestres .tarjeta-trimestre:focus-visible {
+  border-color: var(--color-texto-suave);
+}
+
+#trimestres .tarjeta-trimestre[data-estado="actual"],
+#trimestres .tarjeta-trimestre[data-estado="actual"]:hover,
+#trimestres .tarjeta-trimestre[data-estado="actual"]:focus-visible {
+  border-color: var(--color-estado-progreso);
+}
+
+/* Bloqueado (data-estado="proximamente"): en vez de la opacidad 0.7 global
+   (que dejaba el texto bajo AA) se marca con trazo punteado, cursor, título
+   en texto suave y círculo atenuado. */
+#trimestres .tarjeta-trimestre[data-estado="proximamente"] {
+  opacity: 1;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+#trimestres .tarjeta-trimestre[data-estado="proximamente"] h3 {
+  color: var(--color-texto-suave);
+}
+
+#trimestres .tarjeta-trimestre[data-estado="proximamente"] .tarjeta-trimestre__numero {
+  opacity: 0.6;
+}
+
+/* ---------- Neutralizar destacados turquesa dentro de Inicio ---------- */
+#progreso .mision-de-hoy {
+  border-color: var(--color-borde);
+}
+
+#progreso .mision-de-hoy__etiqueta {
+  color: var(--color-texto-suave);
+}
+
+#progreso .mision-de-hoy__boton {
+  background-color: transparent;
+  color: var(--color-texto);
+  box-shadow: inset 0 0 0 2px var(--color-borde);
+}
+
+@media (max-width: 480px) {
+  #inicio .inicio-saludo {
+    font-size: var(--tamano-fuente-titular);
+  }
 }
 
 /* =========================================================
@@ -2316,7 +3078,8 @@ summary {
   margin-bottom: 1.5rem;
 }
 
-.seccion__encabezado h2 {
+.seccion__encabezado h2,
+.seccion__encabezado h3 {
   margin: 0 0 0.3rem;
   font-size: 1.5rem;
   color: var(--color-texto);
@@ -2326,6 +3089,25 @@ summary {
   margin: 0;
   color: var(--color-texto-suave);
   font-size: var(--tamano-fuente-accion);
+}
+
+/* Secciones y bento dentro de un plegable de sección: el contenedor ya
+   aporta ancho máximo y margen lateral, así que no se duplican. */
+.plegable__cuerpo > .seccion,
+.plegable__cuerpo > .bento-portada {
+  /* width: el cuerpo es flex en columna y .seccion trae margin auto, que
+     ahí encoge la sección a su contenido (Encuadre quedaba angosto). */
+  width: 100%;
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Dentro del plegable, Encuadre y Materiales dejan de ser franja alterna
+   (ya no llegan al borde de la ventana y el texto quedaba pegado al fondo):
+   se ven como Profesor. Fuera del plegable .seccion--alterna no cambia. */
+.plegable__cuerpo > .seccion--alterna {
+  background-color: transparent;
 }
 
 .seccion__nota-leyenda {
@@ -4135,21 +4917,25 @@ summary {
 
 /* Rediseño Etapa 1: el rojo de vencido (#BA1A1A) ya no es relleno con
    letra clara — solo borde y punto. La letra va en --color-texto sobre
-   --color-superficie (par validado en todos los temas); el rojo queda
-   fijo entre temas. */
+   --color-superficie (par validado en todos los temas). El borde ya no
+   usa el rojo fijo: toma --color-borde-vencido, que varía por tema para
+   llegar a 3:1. Se dibuja con outline (no ocupa espacio) y offset -2px,
+   así queda dentro del badge igual que el inset anterior. */
 .badge-estado[data-estado="atrasada"],
 .badge-estado[data-estado="vence-hoy"] {
   background-color: var(--color-superficie);
   color: var(--color-texto);
-  box-shadow: inset 0 0 0 2px var(--color-estado-vencido);
+  outline: 2px solid var(--color-borde-vencido);
+  outline-offset: -2px;
   position: relative;
 }
 
-/* "Vence hoy": mismo patrón con el naranja de progreso (alias
-   --color-estado-vence-hoy). Listo para cuando el JS emita este
-   estado; hoy ninguna vista lo usa todavía. */
+/* "Vence hoy": Inicio lo emite (estadoEntregaInicio en main.js). Borde con
+   --color-borde-vence-hoy y trazo --estilo-borde-vence-hoy (solido en
+   oscuros, discontinuo en claros). El punto sigue en naranja decorativo. */
 .badge-estado[data-estado="vence-hoy"] {
-  box-shadow: inset 0 0 0 2px var(--color-estado-vence-hoy);
+  outline: 2px var(--estilo-borde-vence-hoy) var(--color-borde-vence-hoy);
+  outline-offset: -2px;
 }
 
 .badge-estado[data-estado="vence-hoy"]::before {
@@ -4181,7 +4967,7 @@ summary {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: var(--color-estado-vencido);
+  background-color: var(--color-borde-vencido);
   box-shadow: 0 0 0 2px var(--color-superficie);
 }
 
@@ -4462,12 +5248,12 @@ summary {
   color: var(--color-texto-suave);
 }
 
-/* crearBadgeEstadoCompacto() (js/main.js) ya pone .badge-estado--compacto
-   a tamaño fijo (1.7rem); solo falta que no se aplaste en la fila
-   horizontal si el título es largo, mismo criterio que ya usa
-   .proximas-fechas-trimestre__icono arriba. */
-.proximas-fechas-trimestre__item .badge-estado--compacto {
+/* crearBadgeEstadoCompacto() (js/main.js) pone la palabra de estado visible
+   en .proximas-fechas-trimestre__estado; que no se aplaste ni se parta en la
+   fila horizontal (si no cabe, la fila ya tiene flex-wrap y baja sola). */
+.proximas-fechas-trimestre__item .proximas-fechas-trimestre__estado {
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* Fade en los bordes del scroll de arriba: vive en el contenedor
@@ -4871,11 +5657,11 @@ summary {
 }
 
 .semaforo-progreso[data-estado="rojo"] {
-  border-left-color: var(--color-estado-vencido);
+  border-left-color: var(--color-borde-vencido);
 }
 
 .semaforo-progreso[data-estado="rojo"] .semaforo-progreso__punto {
-  background-color: var(--color-estado-vencido);
+  background-color: var(--color-borde-vencido);
 }
 
 .semaforo-progreso__proxima {
@@ -5801,6 +6587,12 @@ summary {
   border-radius: var(--radio-sm);
   flex-shrink: 0;
 }
+.calendario__leyenda-color--inicio-fin { background-color: var(--dia-inicio-fin); }
+.calendario__leyenda-color--vacaciones { background-color: var(--dia-vacaciones); }
+.calendario__leyenda-color--cte-intensiva { background-color: var(--dia-cte-intensiva); }
+.calendario__leyenda-color--cte-ordinaria { background-color: var(--dia-cte-ordinaria); }
+.calendario__leyenda-color--suspension { background-color: var(--dia-suspension); }
+.calendario__leyenda-color--evaluacion { background-color: var(--dia-evaluacion); }
 
 .lista-eventos {
   list-style: none;
@@ -7664,8 +8456,8 @@ summary {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-areas:
-    "banner     banner     banner     banner"
     "horario    horario    criterios  criterios"
+    "banner     banner     banner     banner"
     "reglamento reglamento reglamento reglamento";
   gap: 1.25rem;
   max-width: 1180px;
@@ -7697,7 +8489,8 @@ summary {
   margin-bottom: 0.85rem;
 }
 
-.bento-celda .seccion__encabezado h2 {
+.bento-celda .seccion__encabezado h2,
+.bento-celda .seccion__encabezado h3 {
   font-size: var(--tamano-fuente-subtitulo-tarjeta);
 }
 
@@ -7799,9 +8592,9 @@ summary {
   .bento-portada {
     grid-template-columns: 1fr;
     grid-template-areas:
-      "banner"
       "horario"
       "criterios"
+      "banner"
       "reglamento";
     padding: 2rem 1.25rem;
   }
@@ -8032,6 +8825,8 @@ summary {
   background-color: var(--color-turquesa);
   border-radius: 999px;
 }
+.criterio-tarjeta__relleno--30 { width: 30%; }
+.criterio-tarjeta__relleno--40 { width: 40%; }
 
 /* Desglose por tipo de entregable de la card "Avance del ciclo" (Dashboard,
    ver construirTarjetaAvanceCiclo() en js/main.js) — texto alineado a la
@@ -8910,7 +9705,7 @@ summary {
 /* ---------- Botón flotante "Volver arriba" ----------
    Antes era un FAB expandible (tema, trimestre-pills, "Ir a..." además de
    esto); las tres se retiraron por tener ya equivalente propio en el
-   riel/sheets — ver activarBotonVolverArriba() en js/main.js. Conserva la
+   riel y la barra inferior — ver activarBotonVolverArriba() en js/main.js. Conserva la
    posición/z-index/paleta que ya tenía el FAB. */
 .fab-volver-arriba {
   position: fixed;
@@ -8972,9 +9767,7 @@ summary {
     transition: none;
   }
 
-  .riel-flyout,
-  .bottom-sheet,
-  .sheet-backdrop {
+  .riel-flyout {
     transition: none;
   }
 
@@ -9010,7 +9803,7 @@ summary {
    desde que la navegación pasó a .riel/.barra-inferior (ver la
    nota en "RIEL DE NAVEGACIÓN" más abajo en este archivo) — así que no hay
    nada arriba de lo que esquivar en ninguna página ni breakpoint.
-   Mismos opacity+translateY a 0.2s ease que ya usan los flyouts/sheets —
+   Mismos opacity+translateY a 0.2s ease que ya usan los flyouts del riel —
    no se inventa timing nuevo.
 
    4 variantes por color vía [data-tipo] (mismo patrón que .badge-estado
@@ -9835,7 +10628,7 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 }
 
 /* Selector Teoría/Práctica (Opción B: tarjetas grandes) — vive dentro de
-   #flyout-trimestre y #sheet-trimestre, entre los tabs 1°/2°/3° y la
+   #flyout-trimestre, entre los tabs 1°/2°/3° y la
    lista de enlaces. Alterna qué mitad de esa lista se muestra (ver
    activarSelectorModoTrimestre() en js/main.js); son <button>, no <a>,
    porque no navegan por sí solos. */
@@ -9946,7 +10739,7 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 }
 
 /* Control de tamaño de texto (accesibilidad visual) — inyectado por JS
-   justo después de .riel-flyout__tema en #flyout-ajustes/#sheet-perfil,
+   justo después de .riel-flyout__tema en #flyout-ajustes,
    ver activarControlEscalaTexto() en js/main.js. También lleva la clase
    .riel-flyout__campo (etiqueta arriba, control abajo, mismo espaciado
    que el campo "Grupo"), así que solo hace falta layout propio para la
@@ -9966,7 +10759,7 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 
 /* Mismo patrón de botón circular que .calendario__flecha (stepper de
    mes): tamaño, bordes y estado disabled ya probados en el resto del
-   sitio, solo cambia el contexto (superficie del flyout/sheet). */
+   sitio, solo cambia el contexto (superficie del flyout). */
 .control-escala-texto__boton {
   display: inline-flex;
   align-items: center;
@@ -10303,6 +11096,7 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
   justify-content: center;
   gap: 0.15rem;
   min-height: 56px;
+  position: relative; /* ancla la raya del estado activo */
   background: none;
   border: none;
   text-decoration: none;
@@ -10321,123 +11115,43 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
   font-weight: 600;
 }
 
-/* .barra-inferior__item[aria-expanded="true"]: mismo resaltado que
-   :hover/--activo mientras el sheet de ese ícono está abierto (Inicio,
-   Trimestre, Perfil son <button> con aria-expanded; FAQ/Padres son <a>
-   simples y nunca lo tienen). */
+/* Ítem activo (página actual): color de texto pleno. */
 .barra-inferior__item--activo,
-.barra-inferior__item[aria-expanded="true"] {
-  color: var(--md-secondary);
+.barra-inferior__item[aria-current="page"] {
+  color: var(--color-texto);
+}
+
+/* Avatar con inicial dentro del ícono de Perfil: más chico que el del riel
+   (32px) para no alterar la altura de la barra. */
+.barra-inferior__icono .riel__avatar {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: var(--tamano-fuente-meta-micro);
+}
+
+/* Opción activa (página actual): texto en negrita + raya de 3px arriba, en
+   el mismo color del ítem (currentColor). Sin transición a propósito. */
+.barra-inferior__item--activo .barra-inferior__texto,
+.barra-inferior__item[aria-current="page"] .barra-inferior__texto {
+  font-weight: 700;
+}
+
+.barra-inferior__item--activo::before,
+.barra-inferior__item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 25%;
+  right: 25%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background-color: currentColor;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .barra-inferior__item:hover {
-    color: var(--md-secondary);
+    color: var(--color-texto);
   }
-}
-
-/* Envoltura relativa para el badge del ícono "Trimestre" (.trimestre-badge,
-   reutiliza el posicionamiento absoluto de .riel__badge) — sin esto el
-   badge se ubicaría respecto a todo el botón (icono+texto) en vez de solo
-   el icono. */
-.barra-inferior__icono-envoltura {
-  position: relative;
-  display: inline-flex;
-}
-
-/* ---------- Bottom sheet (barra inferior, móvil): mismo contenido que
-   los flyouts del riel — reutiliza tal cual .riel-flyout__titulo/
-   __titulo-fila/__pill-activo/__lista/__enlace/__trimestre-tabs/__campo/
-   __texto-grupo/__tema/__nivel dentro de .bottom-sheet — solo cambia el
-   contenedor exterior: se desliza desde abajo con esquinas redondeadas
-   arriba y un backdrop detrás, en vez de aparecer pegado a una columna
-   lateral. Ver activarSheetsMovil() en js/main.js. ---------- */
-.bottom-sheet {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-height: min(75vh, 520px);
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  background-color: var(--color-superficie);
-  border-top: 1px solid var(--color-borde);
-  border-radius: var(--radio-lg) var(--radio-lg) 0 0;
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
-  padding: 0.5rem var(--espacio-base) calc(1rem + env(safe-area-inset-bottom, 0));
-  overflow-y: auto;
-  z-index: 95;
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.22s ease, transform 0.22s ease;
-  pointer-events: none;
-}
-
-.bottom-sheet--visible {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-/* Manija visual (decorativa, aria-hidden): indica que el panel es
-   arrastrable, mismo criterio del cierre por swipe hacia abajo. */
-.bottom-sheet__manija {
-  align-self: center;
-  width: 36px;
-  height: 4px;
-  border-radius: var(--radio-full);
-  background-color: var(--color-borde);
-  margin-bottom: 0.4rem;
-  flex-shrink: 0;
-}
-
-/* Subtítulo "Ajustes" dentro del sheet Perfil, separando la sección
-   plegada (grupo + tema) del resto del contenido de perfil. */
-.bottom-sheet__subtitulo {
-  margin-top: 0.75rem;
-}
-
-/* Cabecera del sheet Perfil: avatar + píldora de Nivel lado a lado. El
-   avatar por defecto (emoji, sin sesión) se ve más grande que el ícono
-   normal de riel/barra inferior para que la cabecera no se vea vacía. */
-.sheet-perfil__cabecera {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.5rem;
-}
-
-.sheet-perfil__cabecera .riel__avatar {
-  width: 44px;
-  height: 44px;
-  font-size: var(--tamano-fuente-subtitulo-tarjeta);
-}
-
-.sheet-perfil__cabecera span[aria-hidden="true"]:not(.riel__avatar) {
-  font-size: var(--tamano-fuente-avatar-hero);
-  line-height: 1;
-}
-
-/* ---------- Backdrop semitransparente detrás del sheet abierto ---------- */
-.sheet-backdrop {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  z-index: 94;
-  opacity: 0;
-  transition: opacity 0.22s ease;
-  pointer-events: none;
-}
-
-.sheet-backdrop--visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* ---------- Bloqueo de scroll del body con un sheet abierto ---------- */
-.body--sheet-abierto {
-  overflow: hidden;
 }
 
 /* ---------- Foco accesible en los componentes nuevos ---------- */
@@ -10447,11 +11161,8 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 .riel-flyout button:focus-visible,
 .riel-flyout select:focus-visible,
 .barra-inferior a:focus-visible,
-.barra-inferior button:focus-visible,
-.bottom-sheet a:focus-visible,
-.bottom-sheet button:focus-visible,
-.bottom-sheet select:focus-visible {
-  outline: 3px solid var(--color-focus-outline);
+.barra-inferior button:focus-visible {
+  outline: 3px solid var(--color-foco);
   outline-offset: 2px;
 }
 
@@ -10473,15 +11184,6 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 
   .barra-inferior {
     display: none;
-  }
-
-  /* Cinturón de seguridad: si un sheet quedó abierto en móvil y la
-     ventana cruza a escritorio (resize, no solo carga inicial), no debe
-     seguir flotando sobre el riel — activarSheetsMovil() no escucha
-     cambios de breakpoint, así que esto se resuelve solo con CSS. */
-  .bottom-sheet,
-  .sheet-backdrop {
-    display: none !important;
   }
 
   body:has(.riel) {
@@ -10528,13 +11230,15 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
      hasta ~1363px: ahí su contenido queda alineado con el de las
      secciones normales (antes invadía ese padding). */
   body:has(.riel) .seccion:not(.seccion--alterna),
-  body:has(.riel) .seccion--alterna > * {
+  body:has(.riel) .seccion--alterna > *,
+  body:has(.riel) .aviso-progreso-trabajos {
     margin-left: max(0px, calc(50% - 590px - 30px));
     margin-right: auto;
   }
 
   body:has(.barra-lateral) .seccion:not(.seccion--alterna),
-  body:has(.barra-lateral) .seccion--alterna > * {
+  body:has(.barra-lateral) .seccion--alterna > *,
+  body:has(.barra-lateral) .aviso-progreso-trabajos {
     margin-left: max(0px, calc(50% - 590px - 128px));
     margin-right: auto;
   }
@@ -10661,6 +11365,23 @@ a.boton-secundario {
   color: var(--color-texto-suave);
 }
 
+/* Control de tamaño de texto dentro de Personalización: .riel-flyout__campo
+   no define display aquí (solo flex-direction/gap, pensados para el flyout),
+   así que se declara el layout propio, con separación del grid de temas y
+   botones de 44px de área táctil. */
+.cuenta-personalizacion .control-escala-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 20rem;
+  margin: 1rem 0 0;
+}
+
+.cuenta-personalizacion .control-escala-texto__boton {
+  width: 44px;
+  height: 44px;
+}
+
 /* ---------- Panel de "Progreso" (portada) ---------- */
 .panel-progreso__invitacion {
   display: flex;
@@ -10731,6 +11452,17 @@ a.boton-secundario {
 
 :root[data-theme="claro"] .panel-progreso__enlace {
   color: var(--color-primario);
+}
+
+/* Variante solo para el enlace "Ver progreso detallado por trimestre" de
+   Inicio: color de texto de cuerpo (contraste ≥4.5:1 en los 20 temas) y
+   subrayado fijo para que se siga leyendo como enlace sin el turquesa.
+   Especificidad doble para ganarle también a la regla del tema claro. */
+.panel-progreso__enlace.panel-progreso__enlace--texto,
+:root[data-theme="claro"] .panel-progreso__enlace.panel-progreso__enlace--texto {
+  color: var(--color-texto);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .leyenda-estados {
@@ -10856,6 +11588,207 @@ a.boton-secundario {
   .overlay-carga-trimestre__anillo,
   .toast__spinner {
     animation-duration: 1.6s;
+  }
+}
+
+/* ---------- Estado de carga del progreso (.estado-carga, Etapa 3 grupo 3D) ----------
+   Componente único creado por crearEstadoCarga() en main.js, en tres
+   variantes: cargando (anillo), error (aviso con Reintentar) y discreto
+   (una línea "Progreso no disponible"). Solo tokens existentes: fondo
+   --color-superficie, texto --color-texto y, en error, borde/icono con
+   --color-error-formulario (ya validado contra --color-superficie en
+   scripts/validate_palette.js). El anillo reutiliza @keyframes y colores de
+   .overlay-carga-trimestre__anillo. min-height comparable a un resumen de
+   progreso para que el cambio de estado no mueva el resto de la página. */
+.estado-carga {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+  box-sizing: border-box;
+  min-height: 4rem;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+}
+
+.estado-carga[data-estado="error"] {
+  border: 2px solid var(--color-error-formulario);
+}
+
+.estado-carga__icono {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.estado-carga[data-estado="error"] .estado-carga__icono {
+  color: var(--color-error-formulario);
+}
+
+/* Con movimiento permitido el ⏳ se oculta (font-size 0) y el span se
+   dibuja como anillo giratorio. */
+.estado-carga[data-estado="cargando"] .estado-carga__icono {
+  grid-row: 1;
+  align-self: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0;
+  border: 3px solid var(--color-primario-suave);
+  border-top-color: var(--color-turquesa);
+  border-radius: 50%;
+  animation: overlay-carga-trimestre-girar 0.8s linear infinite;
+}
+
+/* Sin movimiento: nada gira; se ve el ⏳ estático. */
+@media (prefers-reduced-motion: reduce) {
+  .estado-carga[data-estado="cargando"] .estado-carga__icono {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.5rem;
+    border: 0;
+    border-radius: 0;
+    animation: none;
+  }
+}
+
+.estado-carga__texto,
+.estado-carga__ayuda {
+  grid-column: 2;
+  margin: 0;
+  color: var(--color-texto);
+}
+
+.estado-carga__texto {
+  font-size: var(--tamano-fuente-cuerpo);
+  font-weight: 700;
+}
+
+.estado-carga__ayuda {
+  font-size: var(--tamano-fuente-secundario);
+}
+
+/* .boton-secundario ya da min-height 44px. */
+.estado-carga__reintentar {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 0.35rem;
+}
+
+/* Variante para secciones que acompañan a un aviso completo: solo texto. */
+.estado-carga--discreto {
+  display: block;
+  min-height: 0;
+  margin: 0 0 0.35rem;
+  padding: 0.25rem 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+}
+
+/* Aviso de Trabajos (#aviso-progreso-trabajos): mismo ancho y márgenes
+   laterales que .seccion. */
+.aviso-progreso-trabajos {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 0;
+}
+
+/* Con <html data-estado-progreso> (cargando o error) lo que depende del
+   progreso del alumno se oculta con su espacio reservado (visibility, no
+   display), para que no aparezcan "Vencido"/"Por hacer" ni "0 de N" falsos
+   ni salte el layout. Las tarjetas y las fechas, que son datos locales, se
+   pintan normal. */
+html[data-estado-progreso] .indicador-progreso,
+html[data-estado-progreso] .proximas-fechas-trimestre__estado,
+html[data-estado-progreso] [data-rol="conteo-grupo"],
+html[data-estado-progreso] [data-rol="conteo-grupo"] + .barra-progreso {
+  visibility: hidden;
+}
+
+/* Portada: la tarjeta y el detalle de "Tu progreso del trimestre" guardan
+   cifras de un render anterior; mientras no hay datos confiables se
+   reemplazan por #progreso-trimestre-estado. */
+html[data-estado-progreso] #progreso-trimestre .tarjeta-progreso-trimestre,
+html[data-estado-progreso] #progreso-trimestre .progreso-detalle {
+  display: none;
+}
+
+/* Variante compacta dentro de .resumen-progreso: sin caja y sin altura
+   propia, mismo tamaño de texto que .resumen-progreso__texto. Se apila
+   (misma celda de grid) sobre .resumen-progreso__reserva, el bloque normal
+   "X de N" + barra, invisible pero presente: así el resumen conserva su
+   altura real en cualquier tamaño de texto y no salta al pasar a "listo". */
+.resumen-progreso__apilado {
+  display: grid;
+}
+
+.resumen-progreso__apilado > * {
+  grid-area: 1 / 1;
+}
+
+/* Estado normal (no compacto) apilado sobre una reserva más alta, p. ej.
+   "cargando" sobre el aviso de error en #aviso-progreso-trabajos: alineado
+   arriba para que la reserva marque la altura. */
+.resumen-progreso__apilado > .estado-carga {
+  align-self: start;
+}
+
+.resumen-progreso__reserva {
+  visibility: hidden;
+}
+
+.estado-carga--compacto {
+  align-self: start;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.4rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.estado-carga--compacto .estado-carga__texto {
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+}
+
+.estado-carga--compacto[data-estado="cargando"] .estado-carga__icono {
+  align-self: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-width: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estado-carga--compacto[data-estado="cargando"] .estado-carga__icono {
+    width: 1.1rem;
+    height: 1.1rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* Reintentar no tiene sentido en papel. */
+@media print {
+  .estado-carga__reintentar {
+    display: none !important;
   }
 }
 
@@ -11629,6 +12562,19 @@ button.badge-estado {
   outline-offset: 2px;
 }
 
+/* En hover/foco el outline turquesa (anillo de foco) reemplaza al outline
+   del borde de estado; se conserva el borde de estado como inset para no
+   perderlo mientras el badge editable esta enfocado. */
+.badge-estado--editable[data-estado="atrasada"]:hover,
+.badge-estado--editable[data-estado="atrasada"]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-borde-vencido);
+}
+
+.badge-estado--editable[data-estado="vence-hoy"]:hover,
+.badge-estado--editable[data-estado="vence-hoy"]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-borde-vence-hoy);
+}
+
 /* Envoltura del badge dentro de un <li> del historial (a diferencia de la
    tabla matriz, donde el badge vive directo en el <td>): necesita su
    propio "position: relative" para que el ícono superpuesto de "marcado
@@ -11761,7 +12707,11 @@ button.badge-estado {
 .modal-editar-entrega__deshacer {
   background: none;
   border: none;
-  color: var(--color-estado-vencido);
+  /* 3H: --color-estado-vencido como texto daba 2.01-2.83:1 en los 11 temas
+     oscuros; --color-error-formulario da >=4.5:1 contra --color-superficie
+     en los 20 (lo valida validate_palette.js). Igual en los demás botones
+     rojos de texto de este archivo. */
+  color: var(--color-error-formulario);
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
   cursor: pointer;
@@ -12422,7 +13372,7 @@ button.badge-estado {
 .alumnos-tabla__boton-baja {
   background: none;
   border: none;
-  color: var(--color-estado-vencido);
+  color: var(--color-error-formulario);
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
   cursor: pointer;
@@ -12579,7 +13529,7 @@ button.badge-estado {
 .avisos-tabla__boton-eliminar {
   background: none;
   border: none;
-  color: var(--color-estado-vencido);
+  color: var(--color-error-formulario);
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
   cursor: pointer;
@@ -12630,7 +13580,7 @@ button.badge-estado {
 .calendario-tabla__boton-eliminar {
   background: none;
   border: none;
-  color: var(--color-estado-vencido);
+  color: var(--color-error-formulario);
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
   cursor: pointer;
@@ -13009,7 +13959,7 @@ button.badge-estado {
   flex: 0 0 auto;
   background: none;
   border: none;
-  color: var(--color-estado-vencido);
+  color: var(--color-error-formulario);
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
   cursor: pointer;
@@ -13398,7 +14348,7 @@ button.badge-estado {
 .fechas-tabla__boton-quitar {
   background: none;
   border: none;
-  color: var(--color-estado-vencido);
+  color: var(--color-error-formulario);
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
   cursor: pointer;
@@ -13663,7 +14613,7 @@ button.badge-estado {
   margin: 1rem 0;
   padding: 1rem 1.25rem;
   border: 1px solid var(--color-borde);
-  border-left: 4px solid var(--color-estado-vencido);
+  border-left: 4px solid var(--color-borde-vencido);
   border-radius: var(--radio-md);
   background-color: var(--color-superficie);
   box-shadow: var(--sombra);
@@ -14453,9 +15403,10 @@ button.badge-estado {
   white-space: nowrap;
 }
 
-/* Mismos 2 tokens de estado ya usados en el semáforo/tasa de entrega de
-   este mismo módulo (--color-estado-cuenta-activa/vencido) — no un
-   tercer par de verde/rojo nuevo. --mejora/--empeora (no --sube/--baja):
+/* Tokens de estado ya usados en este mismo módulo: --color-estado-cuenta-
+   activa (mejora) y --color-error-formulario (empeora, texto rojo con
+   >=4.5:1 en los 20 temas; --color-estado-vencido solo se usa en fondos)
+   — no un tercer par de verde/rojo nuevo. --mejora/--empeora (no --sube/--baja):
    el color es un juicio de valor separado de hacia dónde apunta la
    flecha — en Pendientes por calificar bajar es la mejora, así que la
    flecha y el color pueden apuntar distinto (ver menorEsMejor en
@@ -14465,7 +15416,7 @@ button.badge-estado {
 }
 
 .kpi-tarjeta__tendencia-delta--empeora {
-  color: var(--color-estado-vencido);
+  color: var(--color-error-formulario);
 }
 
 /* Mensaje de "necesitas más historial" cuando construirTendenciaKPI no
@@ -14739,7 +15690,7 @@ button.badge-estado {
 }
 
 .dashboard-riesgo-lista__item--zona-roja {
-  border-color: var(--color-estado-vencido);
+  border-color: var(--color-borde-vencido);
 }
 
 /* Fila "en seguimiento" de la tabla Alumnos con más faltas/retardos
@@ -15144,8 +16095,6 @@ button.badge-estado {
   .riel,
   .barra-inferior,
   .riel-flyout,
-  .bottom-sheet,
-  .sheet-backdrop,
   .migas-de-pan,
   .fab-volver-arriba,
   #contenedor-toast,
@@ -16372,7 +17321,7 @@ body.indice-scroll-activo .fab-volver-arriba {
 }
 
 .indice-scroll__enlace:focus-visible {
-  outline: 2px solid var(--color-texto);
+  outline: 3px solid var(--color-texto);
   outline-offset: 2px;
 }
 
@@ -16430,7 +17379,7 @@ body.modo-demo-toast-visible {
   position: sticky;
   top: var(--desplazo-barra-grupo);
   margin-top: var(--desplazo-barra-grupo);
-  z-index: var(--capa-barra); /* debajo de barra-inferior y sheets (80+) */
+  z-index: var(--capa-barra); /* debajo de la barra-inferior (80+) */
   display: flex;
   align-items: center;
   justify-content: space-between;
