@@ -10296,14 +10296,33 @@ summary {
   background-color: rgba(42, 29, 2, 0.1);
 }
 
-/* --alto-toast-modo-demo: no es un valor medido a mano (a diferencia
-   de --alto-franja-independencia, que sí puede serlo porque es una
-   línea de 8px fija) — el toast crece con el texto según viewport, así
-   que 3.25rem es una estimación conservadora para una sola línea de
-   texto + padding; si el texto llega a partirse en 2 líneas en una
-   pantalla muy angosta, el toast igual queda visible completo (el
-   padding-top de abajo solo evita que TAPE contenido, no necesita ser
-   milimétricamente exacto). */
+/* Móvil: solo "Modo Demo activo" visible para que quepa en una línea con el
+   botón; el detalle se oculta visualmente pero lo sigue leyendo el lector
+   de pantalla (mismo patrón que .sr-only). */
+@media (max-width: 480px) {
+  #toast-modo-demo {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .toast-modo-demo__detalle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* --alto-toast-modo-demo: ahora lo mide JS (activarToastModoDemo, con
+   ResizeObserver) porque el toast crece con el texto y el ancho de
+   ventana; se escribe inline en body y gana a esta regla. 3.25rem es solo
+   el valor inicial/respaldo (una línea de texto + padding) hasta que JS
+   mide. */
 body.modo-demo-toast-visible {
   --alto-toast-modo-demo: 3.25rem;
 }

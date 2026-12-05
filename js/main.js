@@ -7021,7 +7021,7 @@ function estadoTrabajoRecuperacion(item) {
   if (itemEstaVencido("tarea", item, "3C")) return { estado: "atrasada", icono: "🔒", palabra: "Cerrado" };
   if (iso === formatearClaveFecha(new Date())) {
     const { icono, palabra } = ESTADOS_ENTREGA["vence-hoy"];
-    return { estado: "pendiente", icono, palabra };
+    return { estado: "vence-hoy", icono, palabra };
   }
   return { estado: null, icono: "📂", palabra: "Abierto" };
 }
@@ -8828,7 +8828,7 @@ function construirFilaSemaforo(estado) {
 // presentación pura: reutiliza obtenerPendientesOrdenados()/
 // calcularEstadoSemaforo()/itemEstaVencido() en vez de recalcular
 // vencimiento. "Próxima entrega" reutiliza el mismo par
-// badge-estado[data-estado] (completada/pendiente/atrasada) que ya usa el
+// badge-estado[data-estado] (completada/pendiente/vence-hoy/atrasada) que ya usa el
 // detalle itemizado de abajo — colores fijos en :root, ya AA en los 10
 // temas, sin necesidad de validarlos de nuevo aquí.
 function construirSemaforoPendientes(pendientes, trimestre, grupo) {
@@ -8864,7 +8864,9 @@ function construirSemaforoPendientes(pendientes, trimestre, grupo) {
 
       const badge = document.createElement("span");
       badge.className = "badge-estado";
-      badge.dataset.estado = itemEstaVencido(tipo, item, grupo) ? "atrasada" : "pendiente";
+      badge.dataset.estado = itemEstaVencido(tipo, item, grupo)
+        ? "atrasada"
+        : iso === formatearClaveFecha(new Date()) ? "vence-hoy" : "pendiente";
       badge.textContent = formatearFecha(iso);
       fila.appendChild(badge);
 
@@ -14699,11 +14701,18 @@ function activarToastModoDemo() {
 
   toast.hidden = false;
   document.body.classList.add("modo-demo-toast-visible");
+  // El alto real depende del ancho y del tamaño de texto: se mide en vez de
+  // fiarse de los 3.25rem del CSS (que quedan solo como valor inicial).
   // La clase baja la barra de grupo vía top sin cambiar su alto, así que el
   // ResizeObserver de la pila fija no lo ve (igual que la franja de
   // Independencia): se vuelve a medir aquí. No hay cierre en vivo:
   // desactivarModoDemo recarga la página, así que no hace falta nada al cerrar.
-  medirPilaFija();
+  const medirToast = () => {
+    document.body.style.setProperty("--alto-toast-modo-demo", toast.getBoundingClientRect().height + "px");
+    medirPilaFija();
+  };
+  medirToast();
+  new ResizeObserver(medirToast).observe(toast);
 
   const boton = document.getElementById("boton-desactivar-modo-demo");
   boton?.addEventListener("click", desactivarModoDemo);
