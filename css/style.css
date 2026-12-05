@@ -4980,6 +4980,33 @@ summary {
   gap: 0.5rem;
 }
 
+/* Tarjetas de Trabajos (Tareas, Actividades, Proyectos): la cabecera va
+   siempre en dos filas, en cualquier ancho y tamaño de texto. Título
+   arriba a todo el ancho (el padding-right del <summary> sigue dejando
+   sitio a la ▾ absoluta de la esquina) e insignias (grupo, formato, 🏆)
+   debajo, sin encogerse ni partir su texto ("✍️ Físico" en una línea).
+   Antes compartían fila y el título se partía palabra por palabra en
+   tarjetas angostas o con texto grande. */
+.tarjeta-tarea .tarjeta__cabecera,
+.tarjeta-actividad .tarjeta__cabecera,
+.tarjeta-proyecto .tarjeta__cabecera {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.tarjeta-tarea .tarjeta__cabecera > h3,
+.tarjeta-actividad .tarjeta__cabecera > h3,
+.tarjeta-proyecto .tarjeta__cabecera > h3 {
+  flex-basis: 100%;
+}
+
+.tarjeta-tarea .tarjeta__cabecera > :not(h3),
+.tarjeta-actividad .tarjeta__cabecera > :not(h3),
+.tarjeta-proyecto .tarjeta__cabecera > :not(h3) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .tarjeta h3 {
   margin: 0;
   font-size: var(--tamano-fuente-subtitulo-tarjeta);
