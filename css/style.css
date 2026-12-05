@@ -1965,6 +1965,16 @@ html[data-estado-progreso="error"] .contadores-trabajos {
   outline-offset: 5px;
 }
 
+/* A2-2d: "No tienes trabajos …" cuando el filtro de los contadores deja
+   vacías las 3 listas. Mismo ancho que .contadores-trabajos; color y
+   tamaño de .sin-resultados. */
+.filtro-trabajos-vacio {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 0;
+  text-align: center;
+}
+
 /* ---------- Navegación ---------- */
 .nav-principal {
   display: flex;

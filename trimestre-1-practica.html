@@ -302,19 +302,26 @@
          js/main.js; ocultos sin sesión, con "Todos" y si la carga falla.
          Mientras carga, el CSS reserva su alto sin mostrar cifras. -->
     <div id="contadores-trabajos" class="contadores-trabajos" role="group" aria-label="Tus trabajos de este trimestre" data-oculto>
-      <button type="button" class="contador-trabajo" data-estado="pendiente" aria-pressed="false">
+      <button type="button" class="contador-trabajo" data-estado="pendiente" data-filtro="por-hacer" aria-pressed="false">
         <span class="contador-trabajo__numero" data-rol="contador-numero">0</span>
         <span class="contador-trabajo__etiqueta">Por hacer</span>
       </button>
-      <button type="button" class="contador-trabajo" data-estado="completada" aria-pressed="false">
+      <button type="button" class="contador-trabajo" data-estado="completada" data-filtro="entregado" aria-pressed="false">
         <span class="contador-trabajo__numero" data-rol="contador-numero">0</span>
         <span class="contador-trabajo__etiqueta"><span aria-hidden="true">✅</span> Entregado</span>
       </button>
-      <button type="button" class="contador-trabajo" data-estado="atrasada" aria-pressed="false">
+      <button type="button" class="contador-trabajo" data-estado="atrasada" data-filtro="vencido" aria-pressed="false">
         <span class="contador-trabajo__numero" data-rol="contador-numero">0</span>
         <span class="contador-trabajo__etiqueta"><span aria-hidden="true">⚠️</span> Vencido</span>
       </button>
     </div>
+
+    <!-- A2-2d: tocar un contador filtra Tareas, Actividades y Proyectos.
+         Mensaje cuando el filtro deja las 3 listas vacías y aviso para
+         lectores de pantalla; los llenan aplicarFiltroTrabajos() y
+         anunciarFiltroTrabajos() en js/main.js. -->
+    <p id="filtro-trabajos-vacio" class="sin-resultados filtro-trabajos-vacio" hidden></p>
+    <p id="aviso-filtro-trabajos" class="sr-only" aria-live="polite"></p>
 
     <!-- ===================== PRÓXIMAS FECHAS ===================== -->
     <section id="proximas-fechas-trimestre" class="seccion" data-indice="Fechas">

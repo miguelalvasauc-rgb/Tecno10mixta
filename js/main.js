@@ -5102,16 +5102,24 @@ function elegirTrabajoProximo(trimestre, grupo, candidatos) {
   return obtenerPendientesOrdenados(pendientes, grupo)[0] || null;
 }
 
-// A2-2: conteos de los contadores de Trabajos (trimestre-N-practica.html).
-// Mismo estado que Inicio (estadoEntregaInicio): "Por hacer" agrupa
-// pendiente, vence-hoy y los trabajos sin fecha. Sin DOM.
+// A2-2d: estado de un trabajo para los contadores de Trabajos y su filtro
+// (data-estado-filtro de la tarjeta = data-filtro del botón). Única regla,
+// compartida con contarEstadosTrabajos() para que tarjetas y cifras siempre
+// cuadren. Mismo estado que Inicio (estadoEntregaInicio): "por-hacer"
+// agrupa pendiente, vence-hoy y los trabajos sin fecha. Sin DOM.
+function estadoFiltroTrabajo(tipo, item, trimestre, grupo) {
+  const estado = estadoEntregaInicio(tipo, item, trimestre, grupo);
+  if (estado === "completada") return "entregado";
+  if (estado === "atrasada") return "vencido";
+  return "por-hacer";
+}
+
+// A2-2: conteos de los contadores de Trabajos (trimestre-N-practica.html),
+// con la regla de estadoFiltroTrabajo(). Sin DOM.
 function contarEstadosTrabajos(trimestre, grupo, candidatos) {
-  const conteo = { porHacer: 0, entregado: 0, vencido: 0 };
+  const conteo = { "por-hacer": 0, entregado: 0, vencido: 0 };
   candidatos.forEach(({ tipo, item }) => {
-    const estado = estadoEntregaInicio(tipo, item, trimestre, grupo);
-    if (estado === "completada") conteo.entregado++;
-    else if (estado === "atrasada") conteo.vencido++;
-    else conteo.porHacer++;
+    conteo[estadoFiltroTrabajo(tipo, item, trimestre, grupo)]++;
   });
   return conteo;
 }
@@ -6373,6 +6381,9 @@ function crearControlVistaSecuencias(idControl) {
       ["contenedor-tareas", "contenedor-actividades", "contenedor-proyectos"].forEach(
         aplicarModoVistaSecuencia
       );
+      // La vista se reconstruye con todos los grupos y pestañas visibles:
+      // se reaplica el filtro de los contadores (A2-2d).
+      aplicarFiltroTrabajos();
     });
     control.appendChild(boton);
   });
@@ -6496,7 +6507,11 @@ function aplicarModoVistaSecuencia(idContenedor) {
     const indiceActual = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
     if (indiceActual === -1) return;
     const delta = evento.key === "ArrowRight" ? 1 : -1;
-    const siguiente = (indiceActual + delta + tabs.length) % tabs.length;
+    // Salta las pestañas ocultas por el filtro de los contadores (A2-2d).
+    let siguiente = indiceActual;
+    do {
+      siguiente = (siguiente + delta + tabs.length) % tabs.length;
+    } while (tabs[siguiente].hidden && siguiente !== indiceActual);
     evento.preventDefault();
     seleccionarGrupoEnModoPestanas(contenedor, tablist, siguiente);
     tabs[siguiente].focus();
@@ -6605,10 +6620,13 @@ function activarAperturaPlegablesPorAncla() {
   window.addEventListener("hashchange", () => {
     const destino = obtenerDestinoDeAncla(window.location.hash);
     if (!destino) return;
+    // Primero el filtro de los contadores (A2-2f): con la tarjeta oculta el
+    // salto nativo no llegó a ningún lado, así que hay que recolocar.
+    const liberado = liberarDestinoDelFiltro(destino);
     const estabaCerrado = Boolean(plegableCerradoDeDestino(destino));
     if (estabaCerrado) abrirPlegableDeAncla(window.location.hash);
     const teniaEntrada = quitarEntradaDeDestino(destino);
-    if (estabaCerrado || teniaEntrada) {
+    if (liberado || estabaCerrado || teniaEntrada) {
       destino.scrollIntoView({ behavior: "instant", block: "start" });
     }
     // El salto nativo mueve la vista pero no el foco: se lleva al destino
@@ -6639,6 +6657,7 @@ function activarAperturaPlegablesPorAncla() {
       // Antes del salto nativo: así el desplazamiento (suave o no) ya se
       // calcula sin los 32 px de la animación de entrada y el hashchange de
       // después no tiene nada que corregir.
+      liberarDestinoDelFiltro(obtenerDestinoDeAncla(url.hash));
       const destinoClic = abrirPlegableDeAncla(url.hash);
       if (destinoClic) quitarEntradaDeDestino(destinoClic);
       // El foco va después del salto nativo (y del preventDefault del índice
@@ -6657,6 +6676,18 @@ function activarAperturaPlegablesPorAncla() {
   // desplazar. En "navigate" sostenerAnclaEnCarga() coloca el destino; en
   // reload/back_forward el navegador restaura la posición guardada.
   if (window.location.hash.length > 1) abrirPlegableDeAncla(window.location.hash);
+
+  // (d) "Atrás" desde otra página con la página restaurada de la bfcache: el
+  // filtro de los contadores sigue como se dejó y no hay hashchange. Si
+  // oculta la tarjeta del #ancla, se quita (A2-2f) y se lleva a ella.
+  window.addEventListener("pageshow", (evento) => {
+    if (!evento.persisted) return;
+    const destino = obtenerDestinoDeAncla(window.location.hash);
+    if (destino && liberarDestinoDelFiltro(destino)) {
+      abrirPlegableDeAncla(window.location.hash);
+      destino.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+  });
 }
 
 // Enlace directo a un #ancla: el navegador salta en cuanto puede, pero
@@ -12659,27 +12690,224 @@ function activarResaltadoDeNavegacion() {
 function pintarContadoresTrabajos() {
   const bloque = document.getElementById("contadores-trabajos");
   if (!bloque) return;
+  activarFiltroTrabajos(bloque);
 
   const perfil = obtenerPerfilActivo();
   const grupo = perfil ? grupoEntregasInicio(perfil) : null;
   if (estadoCargaProgreso !== "listo" || !perfil || (grupo !== "3C" && grupo !== "3E")) {
     bloque.toggleAttribute("data-oculto", true);
+    // A2-2d: sin contadores no hay filtro (sin sesión, "Todos", error).
+    quitarFiltroTrabajos();
     return;
   }
 
-  const candidatos = [
-    ...trabajosPintados.tarea.map((item) => ({ tipo: "tarea", item })),
-    ...trabajosPintados.actividad.map((item) => ({ tipo: "actividad", item })),
-    ...trabajosPintados.proyecto.map((item) => ({ tipo: "proyecto", item })),
-  ];
+  const candidatos = LISTAS_TRABAJOS.flatMap(({ tipo }) => trabajosPintados[tipo].map((item) => ({ tipo, item })));
   const conteo = contarEstadosTrabajos(TRIMESTRE_ACTUAL, grupo, candidatos);
-  const cifras = { pendiente: conteo.porHacer, completada: conteo.entregado, atrasada: conteo.vencido };
+
+  // A2-2d: cada tarjeta lleva su estado con la misma regla que el conteo.
+  LISTAS_TRABAJOS.forEach(({ tipo, contenedor }) => {
+    const lista = document.getElementById(contenedor);
+    if (!lista) return;
+    trabajosPintados[tipo].forEach((item) => {
+      const tarjeta = lista.querySelector("#" + CSS.escape(tipo + "-" + item.id));
+      if (tarjeta) tarjeta.dataset.estadoFiltro = estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo);
+    });
+  });
 
   bloque.querySelectorAll(".contador-trabajo").forEach((boton) => {
     const numero = boton.querySelector('[data-rol="contador-numero"]');
-    if (numero) numero.textContent = String(cifras[boton.dataset.estado] ?? 0);
+    if (numero) numero.textContent = String(conteo[boton.dataset.filtro] ?? 0);
   });
   bloque.toggleAttribute("data-oculto", false);
+  // Tras Reintentar o un cambio de grupo las tarjetas son nuevas: se
+  // reaplica el filtro elegido, sin volver a anunciarlo.
+  aplicarFiltroTrabajos();
+}
+
+/* A2-2d: filtro de los contadores de Trabajos. Tocar un contador muestra
+   solo las tarjetas de ese estado en Tareas, Actividades y Proyectos;
+   tocarlo otra vez lo quita. No se guarda: al abrir la página no hay
+   ninguno activo. Valores = data-filtro de los botones = data-estado-filtro
+   de las tarjetas ("por-hacer" | "entregado" | "vencido"); null = sin
+   filtro. Sin Recuperación 3°C ni Proyectos 3°E (no cuentan en los
+   contadores). */
+let filtroTrabajosActivo = null;
+// Último filtro aplicado al DOM: sin filtro antes ni ahora no hay nada que
+// mostrar de nuevo y no se silencian las listas.
+let filtroTrabajosAplicado = null;
+let temporizadorListasTrabajos = null;
+
+const LISTAS_TRABAJOS = [
+  { tipo: "tarea", contenedor: "contenedor-tareas", seccion: "tareas" },
+  { tipo: "actividad", contenedor: "contenedor-actividades", seccion: "actividades" },
+  { tipo: "proyecto", contenedor: "contenedor-proyectos", seccion: "proyectos" },
+];
+
+const TEXTOS_FILTRO_TRABAJOS = {
+  "por-hacer": { singular: "trabajo por hacer", plural: "trabajos por hacer" },
+  entregado: { singular: "trabajo entregado", plural: "trabajos entregados" },
+  vencido: { singular: "trabajo vencido", plural: "trabajos vencidos" },
+};
+
+// Un solo listener por bloque (dataset.filtroActivado):
+// pintarContadoresTrabajos() corre en cada renderizarTodo(). Enter y
+// Espacio llegan como click (son <button>).
+function activarFiltroTrabajos(bloque) {
+  if (bloque.dataset.filtroActivado) return;
+  bloque.dataset.filtroActivado = "true";
+  bloque.addEventListener("click", (evento) => {
+    const boton = evento.target instanceof Element ? evento.target.closest(".contador-trabajo") : null;
+    if (!boton || !bloque.contains(boton)) return;
+    const filtro = boton.dataset.filtro;
+    filtroTrabajosActivo = filtroTrabajosActivo === filtro ? null : filtro;
+    anunciarFiltroTrabajos(aplicarFiltroTrabajos());
+  });
+}
+
+// Las 3 listas son aria-live="polite" (anuncian su re-render): volver a
+// mostrar tarjetas ocultas por el filtro se leería como contenido nuevo,
+// tarjeta por tarjeta. Mientras se aplica se les quita aria-live y se
+// devuelve medio segundo después; lo único que se anuncia es
+// #aviso-filtro-trabajos. Atributo propio (data-aria-live-filtro), aparte
+// del data-aria-live-original de ajustarAriaLiveProgreso(), que reparte
+// otros nodos (resúmenes y Próximas fechas).
+function silenciarListasTrabajos() {
+  LISTAS_TRABAJOS.forEach(({ contenedor }) => {
+    const lista = document.getElementById(contenedor);
+    if (!lista || lista.hasAttribute("data-aria-live-filtro")) return;
+    lista.setAttribute("data-aria-live-filtro", lista.getAttribute("aria-live") || "");
+    lista.removeAttribute("aria-live");
+  });
+  clearTimeout(temporizadorListasTrabajos);
+  temporizadorListasTrabajos = setTimeout(() => {
+    LISTAS_TRABAJOS.forEach(({ contenedor }) => {
+      const lista = document.getElementById(contenedor);
+      if (!lista || !lista.hasAttribute("data-aria-live-filtro")) return;
+      const original = lista.getAttribute("data-aria-live-filtro");
+      if (original) lista.setAttribute("aria-live", original);
+      lista.removeAttribute("data-aria-live-filtro");
+    });
+  }, 500);
+}
+
+// Aplica filtroTrabajosActivo al DOM ya renderizado, sin reconstruirlo
+// (mismo patrón de "hidden" que filtrarGlosario()): tarjetas, grupos de
+// secuencia y, en la vista Pestañas de T1, sus pestañas. Una sección sin
+// tarjetas visibles se oculta con su chip de atajos y su enlace del riel
+// (mismo patrón que Recuperación 3°C; el índice lateral ya ignora las
+// secciones [hidden]). En Acordeón los grupos que quedan se abren para que
+// el resultado se vea sin buscarlo. Devuelve cuántas tarjetas quedan
+// visibles en las 3 listas.
+function aplicarFiltroTrabajos() {
+  const filtro = filtroTrabajosActivo;
+  document.querySelectorAll("#contadores-trabajos .contador-trabajo").forEach((boton) => {
+    boton.setAttribute("aria-pressed", String(boton.dataset.filtro === filtro));
+  });
+  if (filtro || filtroTrabajosAplicado) silenciarListasTrabajos();
+
+  let visiblesTotal = 0;
+  LISTAS_TRABAJOS.forEach(({ contenedor: idContenedor, seccion: idSeccion }) => {
+    const contenedor = document.getElementById(idContenedor);
+    const seccion = document.getElementById(idSeccion);
+    if (!contenedor || !seccion) return;
+
+    const grupos = Array.from(contenedor.children).filter((hijo) => hijo.tagName === "DETAILS");
+    const tablist = contenedor.querySelector(':scope > [role="tablist"]');
+    const tabs = tablist ? Array.from(tablist.children) : [];
+    let visiblesLista = 0;
+
+    grupos.forEach((grupo, indice) => {
+      let visiblesGrupo = 0;
+      grupo.querySelectorAll(":scope > .cuadricula > .tarjeta").forEach((tarjeta) => {
+        const visible = !filtro || tarjeta.dataset.estadoFiltro === filtro;
+        tarjeta.hidden = !visible;
+        if (visible) visiblesGrupo++;
+      });
+      grupo.hidden = Boolean(filtro) && visiblesGrupo === 0;
+      if (tabs[indice]) tabs[indice].hidden = grupo.hidden;
+      if (filtro && !grupo.hidden && !tablist) grupo.open = true;
+      visiblesLista += visiblesGrupo;
+    });
+
+    // Pestañas: si la seleccionada quedó oculta, pasa a la primera visible.
+    if (tablist) {
+      const seleccionada = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+      if (seleccionada === -1 || tabs[seleccionada].hidden) {
+        const primeraVisible = tabs.findIndex((tab) => !tab.hidden);
+        if (primeraVisible !== -1) seleccionarGrupoEnModoPestanas(contenedor, tablist, primeraVisible);
+      }
+    }
+
+    const seccionVacia = Boolean(filtro) && visiblesLista === 0;
+    seccion.hidden = seccionVacia;
+    document
+      .querySelectorAll('.nav-anclas a[href="#' + idSeccion + '"], .atajos-trabajos a[href="#' + idSeccion + '"]')
+      .forEach((enlace) => {
+        enlace.hidden = seccionVacia;
+      });
+    visiblesTotal += visiblesLista;
+  });
+
+  const vacio = document.getElementById("filtro-trabajos-vacio");
+  if (vacio) {
+    vacio.hidden = !filtro || visiblesTotal > 0;
+    if (filtro) vacio.textContent = "No tienes " + TEXTOS_FILTRO_TRABAJOS[filtro].plural;
+  }
+  filtroTrabajosAplicado = filtro;
+  return visiblesTotal;
+}
+
+// Aviso propio de A2-2d (#aviso-filtro-trabajos, aria-live="polite"):
+// solo al tocar un contador o al quitarse el filtro por un ancla; los
+// re-render no anuncian. Se vacía antes para que el mismo texto dos veces
+// seguidas también se lea.
+function anunciarFiltroTrabajos(visibles) {
+  const aviso = document.getElementById("aviso-filtro-trabajos");
+  if (!aviso) return;
+  const filtro = filtroTrabajosActivo;
+  let texto = "Mostrando todos los trabajos";
+  if (filtro) {
+    const textos = TEXTOS_FILTRO_TRABAJOS[filtro];
+    texto = visibles === 0
+      ? "No tienes " + textos.plural
+      : "Mostrando " + visibles + " " + (visibles === 1 ? textos.singular : textos.plural);
+  }
+  aviso.textContent = "";
+  setTimeout(() => {
+    aviso.textContent = texto;
+  }, 50);
+}
+
+// Quita el filtro sin anunciarlo. Devuelve si había uno.
+function quitarFiltroTrabajos() {
+  if (!filtroTrabajosActivo) return false;
+  filtroTrabajosActivo = null;
+  aplicarFiltroTrabajos();
+  return true;
+}
+
+// A2-2f: llegar con #tarea-/#actividad-/#proyecto- (clic, hashchange o
+// "atrás" con bfcache) a una tarjeta que el filtro oculta: se quita el
+// filtro ANTES de que las anclas (activarAperturaPlegablesPorAncla)
+// abran plegables y desplacen. Al recargar no hay filtro (no se guarda).
+// Devuelve si lo quitó.
+function liberarDestinoDelFiltro(destino) {
+  if (!filtroTrabajosActivo || !destino) return false;
+  if (!/^(tarea|actividad|proyecto)-/.test(destino.id)) return false;
+  if (!destino.closest("#contenedor-tareas, #contenedor-actividades, #contenedor-proyectos")) return false;
+  if (!destino.closest("[hidden]")) return false;
+  quitarFiltroTrabajos();
+  // Pestañas (T1): el filtro pudo haber pasado la selección a otra pestaña
+  // (la del destino quedó oculta); se vuelve a la del destino.
+  const grupo = destino.closest(".tareas-grupo, .actividades-grupo, .proyectos-grupo");
+  const contenedor = grupo?.parentElement;
+  const tablist = contenedor?.querySelector(':scope > [role="tablist"]');
+  if (tablist && grupo.classList.contains("grupo--oculto-por-tab")) {
+    const grupos = Array.from(contenedor.children).filter((hijo) => hijo.tagName === "DETAILS");
+    seleccionarGrupoEnModoPestanas(contenedor, tablist, grupos.indexOf(grupo));
+  }
+  anunciarFiltroTrabajos();
+  return true;
 }
 
 async function renderizarTodo() {
