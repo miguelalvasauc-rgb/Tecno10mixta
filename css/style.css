@@ -5325,6 +5325,29 @@ summary {
   color: var(--color-texto-suave);
 }
 
+/* A2-2e: en las tarjetas de Trabajos el estado va en el <summary> (se ve
+   también con la tarjeta cerrada), sin la línea separadora del cuerpo. */
+.tarjeta-tarea__resumen > .indicador-progreso,
+.tarjeta-actividad__resumen > .indicador-progreso,
+.tarjeta-proyecto__resumen > .indicador-progreso {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* A2-2e: botón Entregar de la tarjeta del trabajo más próximo (alineado
+   con el enlace de instrucciones de abajo) y nota si está vencido (mismo
+   tono que .tarjeta-ahora__aviso de Inicio). */
+.tarjeta > .tarjeta__entregar {
+  align-self: flex-start;
+}
+
+.tarjeta__aviso-vencido {
+  margin: 0;
+  font-size: var(--tamano-fuente-secundario);
+  color: var(--color-texto-suave);
+}
+
 /* ---------- Próximas fechas del trimestre (#proximas-fechas-trimestre
    en trimestre-1/2/3.html) ---------- */
 /* max-height/overflow-y: con los 21 items reales de un trimestre completo

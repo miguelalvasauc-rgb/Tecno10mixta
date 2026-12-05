@@ -6439,15 +6439,19 @@ function aplicarModoVistaSecuencia(idContenedor) {
   const tablistPrevio = contenedor.querySelector(':scope > [role="tablist"]');
   if (tablistPrevio) tablistPrevio.remove();
 
+  // A2-2e: grupo inicial = el de la tarjeta del trabajo más próximo
+  // (data-trabajo-proximo, ver abrirTrabajoProximo()); sin ella, el primero.
+  const indiceInicial = Math.max(0, grupos.findIndex((grupo) => grupo.querySelector("[data-trabajo-proximo]")));
+
   if (vistaSecuenciasActual === "acordeon") {
     grupos.forEach((grupo, indice) => {
       grupo.classList.remove("grupo--oculto-por-tab");
       const resumen = grupo.querySelector(":scope > summary");
       if (resumen) resumen.hidden = false;
-      // Mismo comportamiento que ya existe hoy: primer grupo abierto,
-      // resto cerrado — no se recuerda cuál estaba abierto antes de
-      // pasar a "pestañas".
-      grupo.open = indice === 0;
+      // Solo abierto el grupo inicial (el del trabajo más próximo o el
+      // primero) — no se recuerda cuál estaba abierto antes de pasar a
+      // "pestañas".
+      grupo.open = indice === indiceInicial;
     });
     return;
   }
@@ -6518,7 +6522,7 @@ function aplicarModoVistaSecuencia(idContenedor) {
   });
 
   contenedor.insertBefore(tablist, grupos[0]);
-  seleccionarGrupoEnModoPestanas(contenedor, tablist, 0);
+  seleccionarGrupoEnModoPestanas(contenedor, tablist, indiceInicial);
 }
 
 // Deep-link desde progreso.html (anclas "#tarea-{id}"/"#actividad-{id}"/
@@ -6935,9 +6939,8 @@ async function renderizarTareas() {
       const tarjeta = document.createElement("details");
       tarjeta.className = "tarjeta tarjeta-tarea";
       tarjeta.id = "tarea-" + item.id;
-      // Pendientes abiertas por defecto (llaman la atención); completadas
-      // cerradas, para que no estorben en la vista de lo que falta hacer.
-      tarjeta.open = !itemEstaCompletado("tarea", item.id);
+      // Cerrada (compacta: título, estado y fecha): solo se abre sola la del
+      // trabajo más próximo, ver abrirTrabajoProximo() (A2-2e).
 
       const resumenTarjeta = document.createElement("summary");
       resumenTarjeta.className = "tarjeta-tarea__resumen";
@@ -6980,8 +6983,9 @@ async function renderizarTareas() {
       }
 
       // Indicador de progreso personal (ver progresoCache): aparte por
-      // completo del filtro de grupo.
-      tarjeta.appendChild(crearChecklistProgreso("tarea", item, tarjeta));
+      // completo del filtro de grupo. En el <summary> para que el estado se
+      // vea también con la tarjeta cerrada (A2-2e).
+      resumenTarjeta.appendChild(crearChecklistProgreso("tarea", item, tarjeta));
 
       cuadriculaGrupo.appendChild(tarjeta);
     });
@@ -7315,9 +7319,8 @@ async function renderizarActividades() {
       const tarjeta = document.createElement("details");
       tarjeta.className = "tarjeta tarjeta-actividad";
       tarjeta.id = "actividad-" + item.id;
-      // Pendientes abiertas por defecto; completadas cerradas (mismo
-      // criterio que Tareas).
-      tarjeta.open = !itemEstaCompletado("actividad", item.id);
+      // Cerrada, como en Tareas: solo se abre sola la del trabajo más
+      // próximo (abrirTrabajoProximo(), A2-2e).
 
       const resumenTarjeta = document.createElement("summary");
       resumenTarjeta.className = "tarjeta-actividad__resumen";
@@ -7355,8 +7358,8 @@ async function renderizarActividades() {
       }
 
       // Indicador de progreso personal, mismo patrón que en Tareas (ver
-      // progresoCache).
-      tarjeta.appendChild(crearChecklistProgreso("actividad", item, tarjeta));
+      // progresoCache): en el <summary> (A2-2e).
+      resumenTarjeta.appendChild(crearChecklistProgreso("actividad", item, tarjeta));
 
       cuadriculaGrupo.appendChild(tarjeta);
     });
@@ -7458,10 +7461,8 @@ async function renderizarProyectos() {
       const tarjeta = document.createElement("details");
       tarjeta.className = "tarjeta tarjeta-proyecto";
       tarjeta.id = "proyecto-" + item.id;
-      // En curso (avance < 100) abierta; ya terminado al 100% cerrado. A
-      // diferencia de Tareas/Actividades, este estado no depende de un
-      // checkbox: se fija una sola vez con el "avance" estático al renderizar.
-      tarjeta.open = item.avance < 100;
+      // Cerrada, como Tareas y Actividades (ya no depende del avance): solo
+      // se abre sola la del trabajo más próximo (abrirTrabajoProximo(), A2-2e).
 
       const resumenTarjeta = document.createElement("summary");
       resumenTarjeta.className = "tarjeta-proyecto__resumen";
@@ -7534,10 +7535,10 @@ async function renderizarProyectos() {
       }
 
       // Indicador de progreso personal (ver progresoCache): independiente
-      // por completo del "avance" estático de arriba, que es del proyecto
-      // en general y no del alumno. El border-top de .indicador-progreso ya
-      // lo separa visualmente de ese bloque.
-      tarjeta.appendChild(crearChecklistProgreso("proyecto", item, tarjeta));
+      // por completo del "avance" estático de abajo, que es del proyecto en
+      // general y no del alumno. En el <summary> para que el estado se vea
+      // también con la tarjeta cerrada (A2-2e).
+      resumenTarjeta.appendChild(crearChecklistProgreso("proyecto", item, tarjeta));
 
       cuadriculaGrupo.appendChild(tarjeta);
     });
@@ -12910,6 +12911,66 @@ function liberarDestinoDelFiltro(destino) {
   return true;
 }
 
+// A2-2e: en las prácticas solo se abre sola la tarjeta del trabajo más
+// próximo: elegirTrabajoProximo() con los mismos candidatos y grupo que los
+// contadores (la misma regla que "Lo que te toca ahora" de Inicio). Las
+// demás quedan cerradas. Lleva el botón Entregar (a #entrega de esta
+// página; sin .enlace-instrucciones, la clase que intercepta el Modo Demo)
+// y, si está vencido, la nota de que aún se puede entregar. Su grupo es el
+// único abierto en Acordeón y su pestaña la inicial en Pestañas (T1, vía
+// aplicarModoVistaSecuencia()). Sin trabajo próximo (todo entregado, sin
+// sesión, "Todos" o progreso no listo) ninguna tarjeta se abre sola. Corre
+// tras los renders de renderizarTodo() y antes de pintarContadoresTrabajos()
+// (que reaplica el filtro). Las anclas (#tarea-…) siguen abriendo la suya.
+function abrirTrabajoProximo() {
+  if (!document.getElementById("contadores-trabajos")) return;
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  if (estadoCargaProgreso !== "listo" || !perfil || (grupo !== "3C" && grupo !== "3E")) return;
+
+  const candidatos = LISTAS_TRABAJOS.flatMap(({ tipo }) => trabajosPintados[tipo].map((item) => ({ tipo, item })));
+  const proximo = elegirTrabajoProximo(TRIMESTRE_ACTUAL, grupo, candidatos);
+  if (!proximo) return;
+
+  const { tipo, item } = proximo;
+  const lista = LISTAS_TRABAJOS.find((entrada) => entrada.tipo === tipo);
+  const contenedor = document.getElementById(lista.contenedor);
+  const tarjeta = contenedor ? contenedor.querySelector("#" + CSS.escape(tipo + "-" + item.id)) : null;
+  if (!tarjeta) return;
+
+  tarjeta.open = true;
+  // Dos renderizarTodo() solapados pueden llegar aquí con la misma
+  // tarjeta: el botón y la nota se agregan una sola vez.
+  if (!tarjeta.dataset.trabajoProximo) {
+    tarjeta.dataset.trabajoProximo = "true";
+
+    const entregar = document.createElement("a");
+    entregar.className = "boton-primario boton-primario--principal tarjeta__entregar";
+    entregar.href = "#entrega";
+    entregar.textContent = "Entregar";
+    // Arriba de los botones que ya tiene la tarjeta (instrucciones,
+    // material, hojas, Ver detalles); sin ninguno, al final.
+    tarjeta.insertBefore(entregar, tarjeta.querySelector(":scope > a, :scope > button"));
+
+    if (estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo) === "vencido") {
+      const nota = document.createElement("p");
+      nota.className = "tarjeta__aviso-vencido";
+      nota.textContent = "Aunque haya vencido, todavía puedes entregarlo. Si ya enviaste, se actualiza en un momento.";
+      tarjeta.appendChild(nota);
+    }
+  }
+
+  if (TRIMESTRE_ACTUAL === "1") {
+    aplicarModoVistaSecuencia(lista.contenedor);
+  } else {
+    Array.from(contenedor.children)
+      .filter((hijo) => hijo.tagName === "DETAILS")
+      .forEach((grupoSecuencia) => {
+        grupoSecuencia.open = grupoSecuencia.contains(tarjeta);
+      });
+  }
+}
+
 async function renderizarTodo() {
   await Promise.all([
     renderizarAvisos(),
@@ -12929,6 +12990,7 @@ async function renderizarTodo() {
     renderizarPresentaciones(),
     renderizarSeccionAplicaConocimientos(),
   ]);
+  abrirTrabajoProximo();
   pintarContadoresTrabajos();
   // Secuenciadas a propósito (no dentro del Promise.all de arriba):
   // ambas piden el mismo detalle por trimestre vía
