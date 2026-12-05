@@ -104,3 +104,13 @@ Tecno10mixta.
 - Implementación de tareas ya aprobadas, con archivos afectados indicados: usar el subagente `implementer`.
 - Decisiones de diseño, planes y revisión de diffs: se quedan en la sesión principal.
 - Cambios triviales (una línea): hacerlos directo, sin delegar.
+
+## Superpowers (plugin)
+En este proyecto solo usa estas skills de Superpowers:
+- systematic-debugging: ante cualquier error, busca la causa raíz y TODOS los lugares donde se repite antes de proponer un arreglo.
+- verification-before-completion: antes de decir "listo", corre node --check en los JS modificados y node validate_palette.js si hubo cambios de color; muestra la salida.
+- brainstorming: solo para funcionalidades nuevas grandes, no para ajustes pequeños.
+
+NO uses: test-driven-development, using-git-worktrees, subagent-driven-development, executing-plans, finishing-a-development-branch ni dispatching-parallel-agents.
+El flujo sigue siendo: explorer → aprobación de Hiram → implementer.
+No hagas git add, commit ni push: Hiram los hace (git add con rutas específicas, nunca -A). Push solo cuando lo pida en mensaje aparte.
