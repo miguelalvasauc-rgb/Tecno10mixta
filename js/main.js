@@ -6629,6 +6629,33 @@ function quitarEntradaDeDestino(destino) {
   return true;
 }
 
+// Aviso discreto cuando un enlace o la URL apuntan a un #ancla que no existe.
+// La región (#aviso-ancla, role="status" + aria-live="polite") la crea JS la
+// primera vez; se vacía sola a los 5 s. Nunca se llama desde colocar() de
+// sostenerAnclaEnCarga: ahí un id ausente aún puede crearse con el render.
+const TIEMPO_AVISO_ANCLA_MS = 5000;
+const TEXTO_ANCLA_INEXISTENTE = "No encontré esa sección.";
+let temporizadorAvisoAncla;
+
+function avisarAnclaInexistente() {
+  let aviso = document.getElementById("aviso-ancla");
+  if (!aviso) {
+    aviso = document.createElement("p");
+    aviso.id = "aviso-ancla";
+    aviso.className = "aviso-ancla";
+    aviso.setAttribute("role", "status");
+    aviso.setAttribute("aria-live", "polite");
+    document.body.appendChild(aviso);
+  }
+  clearTimeout(temporizadorAvisoAncla);
+  temporizadorAvisoAncla = setTimeout(() => {
+    aviso.textContent = "";
+  }, TIEMPO_AVISO_ANCLA_MS);
+  // Clic + hashchange del mismo enlace: un solo anuncio.
+  if (aviso.textContent === TEXTO_ANCLA_INEXISTENTE) return;
+  aviso.textContent = TEXTO_ANCLA_INEXISTENTE;
+}
+
 function activarAperturaPlegablesPorAncla() {
   // (a) Cambio de hash (atrás/adelante, enlaces que cambian el hash): el
   // navegador ya desplazó con el contenido cerrado o con la tarjeta todavía
@@ -6637,7 +6664,10 @@ function activarAperturaPlegablesPorAncla() {
   // scroll-behavior: smooth del CSS ni animar con movimiento reducido.
   window.addEventListener("hashchange", () => {
     const destino = obtenerDestinoDeAncla(window.location.hash);
-    if (!destino) return;
+    if (!destino) {
+      if (window.location.hash.length > 1) avisarAnclaInexistente();
+      return;
+    }
     // Primero el filtro de los contadores (A2-2f): con la tarjeta oculta el
     // salto nativo no llegó a ningún lado, así que hay que recolocar.
     const liberado = liberarDestinoDelFiltro(destino);
@@ -6672,6 +6702,7 @@ function activarAperturaPlegablesPorAncla() {
       }
       if (normalizarRuta(url.pathname) !== normalizarRuta(window.location.pathname)) return;
       if (url.hash.length < 2) return;
+      if (!obtenerDestinoDeAncla(url.hash)) avisarAnclaInexistente();
       // Antes del salto nativo: así el desplazamiento (suave o no) ya se
       // calcula sin los 32 px de la animación de entrada y el hashchange de
       // después no tiene nada que corregir.
@@ -6811,6 +6842,14 @@ function sostenerAnclaEnCarga() {
     clearTimeout(temporizadorQuietud);
   }
 
+  // Cierre por tope de tiempo (no por gesto del usuario): si el destino
+  // sigue sin existir, se avisa una vez.
+  function terminarPorTiempo() {
+    const yaTerminada = parada.signal.aborted;
+    terminar();
+    if (!yaTerminada && !obtenerDestinoDeAncla(hash)) avisarAnclaInexistente();
+  }
+
   function esperarQuietud() {
     if (!cargaLista || parada.signal.aborted) return;
     clearTimeout(temporizadorQuietud);
@@ -6822,6 +6861,7 @@ function sostenerAnclaEnCarga() {
       // lo movió a otro elemento.
       if (abortadoAntes) return;
       const destino = obtenerDestinoDeAncla(hash);
+      if (!destino) avisarAnclaInexistente();
       const activo = document.activeElement;
       if (destino && destino.getClientRects().length > 0 && (!activo || activo === document.body)) {
         enfocarTemporalmente(destino);
@@ -6835,7 +6875,7 @@ function sostenerAnclaEnCarga() {
   });
   observador.observe(document.body);
 
-  const temporizadorTopeAbsoluto = setTimeout(terminar, TOPE_ABSOLUTO_ANCLA_EN_CARGA_MS);
+  const temporizadorTopeAbsoluto = setTimeout(terminarPorTiempo, TOPE_ABSOLUTO_ANCLA_EN_CARGA_MS);
 
   ["wheel", "touchstart", "keydown", "mousedown"].forEach((evento) => {
     window.addEventListener(evento, terminar, { capture: true, passive: true, signal: parada.signal });
@@ -6853,7 +6893,7 @@ function sostenerAnclaEnCarga() {
   Promise.all([renderListo, paginaCargada, document.fonts.ready]).then(() => {
     if (parada.signal.aborted) return;
     cargaLista = true;
-    temporizadorTope = setTimeout(terminar, TOPE_ANCLA_EN_CARGA_MS);
+    temporizadorTope = setTimeout(terminarPorTiempo, TOPE_ANCLA_EN_CARGA_MS);
     esperarQuietud();
   });
 
@@ -12499,8 +12539,43 @@ function calcularEstadoTrimestre(numero) {
 const TEXTO_ESTADO_TRIMESTRE = {
   finalizado: "Finalizado",
   actual: "Actual",
-  proximamente: "🔒 Próximamente",
+  proximamente: "Próximamente",
 };
+
+// Candado dibujado (reemplaza al emoji 🔒): trazo con currentColor, así toma
+// el color de texto de la etiqueta en todos los temas.
+function crearIconoCandado() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "tarjeta-trimestre__candado");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("width", "12");
+  svg.setAttribute("height", "12");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const cuerpo = document.createElementNS(ns, "rect");
+  cuerpo.setAttribute("x", "3");
+  cuerpo.setAttribute("y", "7");
+  cuerpo.setAttribute("width", "10");
+  cuerpo.setAttribute("height", "7");
+  cuerpo.setAttribute("rx", "1.5");
+  const arco = document.createElementNS(ns, "path");
+  arco.setAttribute("d", "M5 7V5a3 3 0 0 1 6 0v2");
+  svg.append(cuerpo, arco);
+  return svg;
+}
+
+function pintarEtiquetaEstadoTrimestre(etiqueta, estado) {
+  etiqueta.textContent = "";
+  if (estado === "proximamente") {
+    const oculto = document.createElement("span");
+    oculto.className = "sr-only";
+    oculto.textContent = "Bloqueado: ";
+    etiqueta.append(crearIconoCandado(), oculto, document.createTextNode(TEXTO_ESTADO_TRIMESTRE[estado]));
+    return;
+  }
+  etiqueta.textContent = TEXTO_ESTADO_TRIMESTRE[estado];
+}
 
 // Marca cada .tarjeta-trimestre de la portada con el estado calculado por
 // calcularEstadoTrimestre(). Las tarjetas "proximamente" son <a href>
@@ -12517,13 +12592,17 @@ function actualizarEstadoTarjetasTrimestre() {
     const estado = calcularEstadoTrimestre(numero);
 
     tarjeta.dataset.estado = estado;
-    if (etiqueta) etiqueta.textContent = TEXTO_ESTADO_TRIMESTRE[estado];
+    if (etiqueta) pintarEtiquetaEstadoTrimestre(etiqueta, estado);
     // Borde animado (.borde-animado-acento, ver css/style.css) solo en la
     // tarjeta del trimestre actual — migra sola en cada carga siguiendo a
     // trimestreDesbloqueado, sin tocar calcularEstadoTrimestre() ni el
     // resto del sistema de estados.
     tarjeta.classList.toggle("borde-animado-acento", estado === "actual");
 
+    // Una sola vez por tarjeta: la función puede volver a llamarse y el
+    // estado se lee en el momento del clic.
+    if (tarjeta.dataset.bloqueoEscuchado) return;
+    tarjeta.dataset.bloqueoEscuchado = "true";
     tarjeta.addEventListener("click", (evento) => {
       if (tarjeta.dataset.estado === "proximamente") {
         evento.preventDefault();
