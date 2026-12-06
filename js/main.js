@@ -4421,6 +4421,20 @@ let estadoCargaProgreso = null;
 // reciente (no pisa a una más nueva).
 let generacionCargaProgreso = 0;
 let sincronizacionProgresoEnCurso = null;
+// Sincronización de perfil/progreso en vuelo (ver sincronizarPerfilActivo):
+// llamadas solapadas comparten esta misma promesa en vez de repetir las
+// consultas a "perfiles" y "progreso".
+let sincronizacionPerfilEnCurso = null;
+// La PRIMERA sincronización de la página (la arranque DOMContentLoaded,
+// INITIAL_SESSION o el guard de admin.html). Resuelve con el user.id que
+// leyó (null sin sesión). DOMContentLoaded la reutiliza y el evento
+// INITIAL_SESSION la usa para no repetir la carga del mismo usuario.
+let promesaCargaInicialPerfil = null;
+// user.id de la sesión según el último SIGNED_IN / SIGNED_OUT / USER_UPDATED
+// (null = sin sesión; undefined = ningún evento de ese tipo todavía). Una
+// sincronización que leyó OTRO user.id descarta su resultado en vez de
+// aplicarlo (ver ejecutarSincronizacionPerfil).
+let idSesionVigente = undefined;
 const LIMITE_CARGA_PROGRESO_MS = 10000;
 const TEXTO_CARGANDO_PROGRESO = "Cargando tu progreso…";
 const TEXTO_ERROR_PROGRESO = "No se pudo cargar tu progreso";
@@ -13490,7 +13504,36 @@ function obtenerPerfilActivo() {
 // la función regresa ya (para que el primer render no quede esperando) y,
 // si los datos llegan después, los aplica igual que siempre, pasa a "listo"
 // y repinta solo con renderizarTodo().
-async function sincronizarPerfilActivo() {
+//
+// Una sola carga a la vez: si ya hay una en curso se devuelve esa misma
+// promesa (mismo patrón que reintentarCargaProgreso). Resuelve con el
+// user.id leído de la sesión, o null para un visitante.
+//
+// Con { nueva: true } (SIGNED_IN, SIGNED_OUT, USER_UPDATED: la sesión
+// cambió) NO se reutiliza la carga en curso: se espera a que termine la que
+// haya (sin importar cómo) y se lanza una nueva. Varias "nueva" seguidas se
+// encadenan en orden; quien llame sin opciones recibe la más reciente.
+function sincronizarPerfilActivo({ nueva = false } = {}) {
+  if (sincronizacionPerfilEnCurso && !nueva) return sincronizacionPerfilEnCurso;
+  const anterior = sincronizacionPerfilEnCurso;
+  const propia = (anterior
+    ? anterior.catch(() => {}).then(ejecutarSincronizacionPerfil)
+    : ejecutarSincronizacionPerfil()
+  ).finally(() => {
+    if (sincronizacionPerfilEnCurso === propia) sincronizacionPerfilEnCurso = null;
+  });
+  sincronizacionPerfilEnCurso = propia;
+  if (!promesaCargaInicialPerfil) promesaCargaInicialPerfil = propia;
+  return propia;
+}
+
+// ¿El user.id que leyó una carga ya no es el de la sesión vigente? Solo se
+// sabe tras un SIGNED_IN / SIGNED_OUT / USER_UPDATED (idSesionVigente).
+function resultadoDeOtroUsuario(idLeido) {
+  return idSesionVigente !== undefined && idSesionVigente !== idLeido;
+}
+
+async function ejecutarSincronizacionPerfil() {
   const generacion = ++generacionCargaProgreso;
   // Invalida el detalle por trimestre cacheado (ver cacheProgresoDetallado):
   // cualquier repoblación de perfilActivoCache/progresoCache (cambio de
@@ -13508,7 +13551,7 @@ async function sincronizarPerfilActivo() {
     // anterior, no una elección de quien está usando ahora el navegador.
     if (localStorage.getItem(CLAVE_GRUPO_DESDE_PERFIL)) limpiarGrupoGuardado();
     aplicarEstadoGrupo("visitante", grupoGuardadoVisitante());
-    return;
+    return null;
   }
 
   // Con sesión: hasta tener respuesta no se sabe nada del alumno. Si ya
@@ -13558,6 +13601,7 @@ async function sincronizarPerfilActivo() {
       .then(async (tardio) => {
         if (generacion !== generacionCargaProgreso) return;
         if (tardio.fallo || evaluarRespuestaCargaProgreso(tardio.resPerfil, tardio.resProgreso) === "error") return;
+        if (resultadoDeOtroUsuario(session.user.id)) return;
         await aplicarPerfilYProgreso(tardio.resPerfil.data, tardio.resProgreso.data);
         if (generacion !== generacionCargaProgreso) return;
         fijarEstadoCargaProgreso("listo");
@@ -13565,7 +13609,7 @@ async function sincronizarPerfilActivo() {
         await renderizarTodo();
       })
       .catch(() => {});
-    return;
+    return session.user.id;
   }
 
   // Sin excepción y sin error de consulta (PGRST116 en perfiles incluido,
@@ -13573,6 +13617,10 @@ async function sincronizarPerfilActivo() {
   // igual que antes también con error (perfil/progreso llegan null → caches
   // vacíos, como hoy), pero los renders consultan el estado y no pintan
   // cifras ni insignias falsas.
+  // La sesión cambió de usuario mientras esta carga estaba en vuelo: sus
+  // datos son de otro alumno. No se aplican ni se toca el estado; la carga
+  // nueva (ya encadenada detrás de esta) fija todo.
+  if (resultadoDeOtroUsuario(session.user.id)) return session.user.id;
   const resultadoPerfil = primero.fallo ? null : primero.resPerfil.data;
   const resultadoProgreso = primero.fallo ? null : primero.resProgreso.data;
   await aplicarPerfilYProgreso(resultadoPerfil, resultadoProgreso);
@@ -13580,6 +13628,7 @@ async function sincronizarPerfilActivo() {
     primero.fallo ? "error" : evaluarRespuestaCargaProgreso(primero.resPerfil, primero.resProgreso)
   );
   pintarEstadoCargaProgreso();
+  return session.user.id;
 }
 
 // Aplica lo leído por sincronizarPerfilActivo() a las caches y al estado de
@@ -14519,11 +14568,30 @@ function activarAccionesPerfilProgreso() {
 // La sincronización inicial (antes del primer renderizarTodo) corre por
 // separado en DOMContentLoaded para no depender del orden de disparo del
 // evento "INITIAL_SESSION" de Supabase.
-clienteSupabase.auth.onAuthStateChange(async (evento) => {
+clienteSupabase.auth.onAuthStateChange(async (evento, sesion) => {
+  // INITIAL_SESSION no aporta nada si la carga inicial (ver
+  // promesaCargaInicialPerfil) ya corrió o sigue en curso para el mismo
+  // usuario: repetirla pedía perfiles y progreso dos veces y volvía a
+  // pintar todo. Solo se re-aplica el deep-link (ver comentario de abajo).
+  // Si la carga inicial no ha empezado, falló o leyó otro usuario, sigue
+  // el camino completo de siempre.
+  if (evento === "INITIAL_SESSION" && promesaCargaInicialPerfil) {
+    const usuarioCargaInicial = await promesaCargaInicialPerfil.catch(() => undefined);
+    if (usuarioCargaInicial !== undefined && usuarioCargaInicial === (sesion?.user?.id ?? null)) {
+      if (TRIMESTRE_ACTUAL === "1") activarPestanaDesdeHash();
+      return;
+    }
+  }
   // Antes de sincronizar: en computadoras compartidas el siguiente alumno
   // no debe heredar el grupo de quien acaba de cerrar sesión.
   if (evento === "SIGNED_OUT") limpiarGrupoGuardado();
-  await sincronizarPerfilActivo();
+  // La sesión cambió (o se actualizó): nada de reutilizar una carga en
+  // curso, que puede ser de otro usuario. Se anota el usuario vigente
+  // para que la carga vieja descarte su resultado, y se lanza una nueva
+  // después de que termine. INITIAL_SESSION y TOKEN_REFRESHED comparten.
+  const sesionCambio = evento === "SIGNED_IN" || evento === "SIGNED_OUT" || evento === "USER_UPDATED";
+  if (sesionCambio) idSesionVigente = sesion?.user?.id ?? null;
+  await sincronizarPerfilActivo({ nueva: sesionCambio });
   await actualizarUISesion();
   await renderizarTodo();
   // Mismo motivo que en alCambiarGrupo(): re-wirea los badges compactos
@@ -14600,6 +14668,9 @@ if (ES_PAGINA_ADMIN) {
     // Puebla perfilActivoCache (nombre/grupo) para mostrar el nombre del
     // docente en el header; no depende de que el DOMContentLoaded
     // compartido ya la haya poblado, para no encadenar con esa carrera.
+    // Si ya hay una sincronización en vuelo (DOMContentLoaded o
+    // INITIAL_SESSION), sincronizarPerfilActivo() devuelve esa misma
+    // promesa: no se repiten las consultas.
     await sincronizarPerfilActivo();
     const nombreDocente = document.getElementById("admin-nombre-docente");
     if (nombreDocente) {
@@ -27113,8 +27184,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Espera la sesión de Supabase antes del primer render: itemEstaCompletado,
   // renderizarProgreso y renderizarProgresoDetallado leen
   // obtenerPerfilActivo()/progresoCache de forma síncrona y necesitan las
-  // cachés ya pobladas (ver sección 11).
-  await sincronizarPerfilActivo();
+  // cachés ya pobladas (ver sección 11). Si INITIAL_SESSION o el guard de
+  // admin.html ya arrancaron la carga inicial, se espera esa misma (en
+  // curso o terminada) en vez de pedir perfiles y progreso otra vez.
+  await (promesaCargaInicialPerfil || sincronizarPerfilActivo());
   // Fase 14: sin await a propósito — no bloquea renderizarTodo() ni el
   // resto de la carga; solo alumnos con grupo y sesión llegan a
   // consultar algo (ver verificarCelebracionTemasDesbloqueados), así que
