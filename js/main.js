@@ -7732,6 +7732,33 @@ async function renderizarVideos() {
   });
 }
 
+// "Para repasar" (trimestre-N.html): pone el conteo de cada cuadro con los
+// mismos datos y el mismo filtro de grupo que las secciones de abajo, para
+// que el número siempre coincida con lo que se ve. Solo texto: no cargar
+// iframes ni imágenes aquí (Gamma/YouTube siguen bajo demanda).
+async function renderizarParaRepasar() {
+  const cuadros = document.querySelectorAll("[data-repasar-conteo]");
+  if (cuadros.length === 0) return;
+
+  const [infografias, presentaciones, videos] = await Promise.all([
+    obtenerInfografias(TRIMESTRE_ACTUAL),
+    obtenerPresentaciones(TRIMESTRE_ACTUAL),
+    obtenerVideos(TRIMESTRE_ACTUAL),
+  ]);
+  const conteos = {
+    infografias: [infografias.length, "infografía", "infografías"],
+    presentaciones: [presentaciones.length, "presentación", "presentaciones"],
+    videos: [videos.filter(elementoCoincideConGrupo).length, "video", "videos"],
+  };
+
+  cuadros.forEach((el) => {
+    const dato = conteos[el.dataset.repasarConteo];
+    if (!dato) return;
+    const [n, singular, plural] = dato;
+    el.textContent = n === 1 ? "1 " + singular : n + " " + plural;
+  });
+}
+
 async function renderizarPresentaciones() {
   const contenedor = document.getElementById("contenedor-presentaciones");
   if (!contenedor) return;
@@ -13083,6 +13110,7 @@ async function renderizarTodo() {
     renderizarProximasFechasTrimestre(),
     renderizarVideos(),
     renderizarPresentaciones(),
+    renderizarParaRepasar(),
     renderizarSeccionAplicaConocimientos(),
   ]);
   abrirTrabajoProximo();

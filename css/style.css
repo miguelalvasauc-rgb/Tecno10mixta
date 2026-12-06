@@ -3320,6 +3320,101 @@ summary {
   background-color: transparent;
 }
 
+/* ---------- Para repasar (trimestre-N.html): 3 atajos a Infografías,
+   Presentaciones y Videos. Solo tokens ya validados: texto / texto-suave
+   sobre --color-superficie y texto sobre --color-superficie-alterna (icono).
+   Móvil (<900 px): una columna de filas con el icono a la izquierda; en 3
+   columnas de ~98 px "Presentaciones" no cabe sin partirse. Desde 900 px:
+   3 columnas como en el tablero "Final · Estudiar celular". ---------- */
+.seccion--repasar {
+  padding-top: 0;
+}
+
+.repasar__cuadricula {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+}
+
+.repasar__tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 4.5rem;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  box-sizing: border-box;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.repasar__tarjeta:hover {
+  border-color: var(--color-borde-activo);
+}
+
+.repasar__tarjeta:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.repasar__icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 12px;
+  background-color: var(--color-superficie-alterna);
+  color: var(--color-texto);
+}
+
+.repasar__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.repasar__titulo {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.repasar__conteo {
+  min-height: 1.25em;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  color: var(--color-texto-suave);
+}
+
+@media (min-width: 900px) {
+  .repasar__cuadricula {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .repasar__tarjeta {
+    padding: 1rem 1.125rem;
+    min-height: 5rem;
+  }
+
+  .repasar__titulo {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .repasar__tarjeta {
+    transition: border-color 0.15s ease;
+  }
+}
+
 .seccion__nota-leyenda {
   margin: 0.5rem 0 0;
   font-size: var(--tamano-fuente-secundario);
