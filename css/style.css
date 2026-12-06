@@ -1774,68 +1774,85 @@ a {
   }
 }
 
-/* 3F: atajos de Trabajos (trimestre-N-practica.html), entre el banner y
-   <main>. Una sola fila con scroll horizontal sin barra visible; los chips
-   no tienen estado activo (son atajos, no navegación con "página actual").
-   Tokens del chip copiados de .filtro-burbuja-chip (que no se toca).
-   Indicio de "hay más": degradado a transparente en el borde final (~2rem)
-   y el último chip queda cortado. El padding vertical (8px) es mayor que
-   ancho + offset del anillo de foco (3px + 2px) para que no se recorte. */
-.atajos-trabajos {
+/* B1: "Más de esta secuencia" (trimestre-N-practica.html), al final de
+   <main>. Lista vertical de filas (.atajo-fila): cuadro de ícono de 40 px,
+   nombre y flecha ›. Sin tarjeta ni sombra; un separador de 1 px solo entre
+   filas visibles (las ocultas con [hidden] por grupo/fecha/filtro no dejan
+   líneas sueltas). Sin estado activo: son atajos, no navegación. Pares de
+   color ya validados: --color-texto sobre --color-superficie-baja y sobre
+   --color-fondo; el anillo de foco es --color-foco. */
+.atajos-trabajos__lista {
   display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  padding: 0.5rem 1.5rem; /* 1.5rem = padding lateral de .seccion */
-  scroll-padding-inline: 1.5rem 3rem; /* un chip enfocado no queda bajo el degradado */
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  flex-direction: column;
+  max-width: 36rem;
 }
 
-.atajos-trabajos::-webkit-scrollbar {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .atajos-trabajos {
-    padding-inline: var(--margen-desktop);
-    scroll-padding-inline: var(--margen-desktop) 3rem;
-  }
-}
-
-.atajo-chip {
-  display: inline-flex;
+.atajo-fila {
+  display: flex;
   align-items: center;
-  flex-shrink: 0;
-  min-height: 44px; /* objetivo táctil */
-  padding: 0 1rem;
-  background-color: var(--color-superficie-alterna);
+  gap: 0.875rem;
+  min-height: 56px; /* >= 44 px: objetivo táctil */
+  padding: 0.5rem 0;
   color: var(--color-texto);
-  /* No hay token de borde fuerte: --color-texto-suave da >=3:1 contra
-     --color-fondo (medido en los 20 temas, ver reporte 3F). */
-  border: 1px solid var(--color-texto-suave);
-  border-radius: var(--radio-full);
-  font-size: var(--tamano-fuente-secundario);
-  font-weight: 600;
-  white-space: nowrap;
   text-decoration: none;
 }
 
-.atajo-chip[hidden] {
-  display: none; /* inline-flex le ganaría al atributo hidden */
+.atajo-fila[hidden] {
+  display: none; /* display:flex le ganaría al atributo hidden */
+}
+
+.atajo-fila:not([hidden]) ~ .atajo-fila:not([hidden]) {
+  border-top: 1px solid var(--color-borde);
+}
+
+.atajo-fila__icono {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md, 10px);
+  background-color: var(--color-superficie-baja);
+  color: var(--color-texto);
+}
+
+.atajo-fila__nombre {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--tamano-fuente-cuerpo-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.atajo-fila__flecha {
+  flex: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-texto-suave);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .atajo-chip:hover {
-    background-color: var(--color-superficie);
+  .atajo-fila:hover .atajo-fila__icono {
     border-color: var(--color-texto);
+  }
+
+  .atajo-fila:hover .atajo-fila__flecha {
+    color: var(--color-texto);
   }
 }
 
-.atajo-chip:focus-visible {
+.atajo-fila:focus-visible {
   outline: 3px solid var(--color-foco);
   outline-offset: 2px;
+  border-radius: var(--radio-sm, 6px);
+}
+
+/* Si el filtro de contadores o el grupo dejan todas las filas ocultas, no
+   queda ni el título. */
+.atajos-trabajos:not(:has(.atajo-fila:not([hidden]))) {
+  display: none;
 }
 
 /* Con el índice lateral activo los atajos sobran. Misma consulta que

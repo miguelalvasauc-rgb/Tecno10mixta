@@ -268,18 +268,6 @@
     <p>✍️ <strong>Trimestre 2 en curso:</strong> Consulta tus próximas fechas, tareas, rúbricas y proyectos, y entrega tus trabajos de este periodo.</p>
   </div>
 
-  <!-- Atajos a las secciones de esta página (sin estado activo; se ocultan con el índice lateral). -->
-  <nav class="atajos-trabajos" aria-label="Atajos de esta página">
-    <a class="atajo-chip" href="#proximas-fechas-trimestre">Fechas</a>
-    <a class="atajo-chip" href="#tareas">Tareas</a>
-    <a class="atajo-chip" href="#entrega">Entregar</a>
-    <a class="atajo-chip" href="#rubricas">Rúbricas</a>
-    <a class="atajo-chip" href="#actividades">Actividades</a>
-    <a class="atajo-chip" href="#proyectos">Proyectos</a>
-    <a class="atajo-chip" href="#filtro-burbuja">Burbuja</a>
-    <a class="atajo-chip" href="#aplica-tus-conocimientos">Reto</a>
-  </nav>
-
   <main id="main-content">
     <!-- Aviso de error de carga del progreso (con Reintentar): lo llena y lo
          muestra pintarEstadoCargaProgreso() en js/main.js; fuera de las
@@ -518,6 +506,43 @@
       <div id="aplica-conocimientos-temas" class="aplica-conocimientos-temas" aria-live="polite"></div>
 
       <div id="aplica-conocimientos-reto" class="aplica-conocimientos-reto" aria-live="polite"></div>
+    </section>
+
+    <!-- Más de esta secuencia: lista de atajos a otras secciones de la página (sin estado
+         activo; se oculta con el índice lateral). Conserva .atajos-trabajos y los href:
+         renderizarRecuperacion3C, renderizarProyectos3E y aplicarFiltroTrabajos (js/main.js)
+         ocultan las filas con a[href="#id"]. Sin data-indice ni id: el índice lateral la ignora. -->
+    <section class="seccion atajos-trabajos">
+      <div class="seccion__encabezado">
+        <h2>Más de esta secuencia</h2>
+      </div>
+      <nav class="atajos-trabajos__lista" aria-label="Más de esta secuencia">
+      <a class="atajo-fila" href="#proyectos">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg></span>
+        <span class="atajo-fila__nombre">Proyectos</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#rubricas">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg></span>
+        <span class="atajo-fila__nombre">Rúbricas</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#actividades">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>
+        <span class="atajo-fila__nombre">Actividades</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#filtro-burbuja">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>
+        <span class="atajo-fila__nombre">Burbuja</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#aplica-tus-conocimientos">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/></svg></span>
+        <span class="atajo-fila__nombre">Reto</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      </nav>
     </section>
   </main>
 
