@@ -1644,9 +1644,88 @@ a {
   padding: 0.55rem 1.5rem;
   text-align: center;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
+}
+
+/* Pestañas 1°/2°/3° (generadas por montarPestanasTrimestre en js/main.js):
+   selector de opciones pegadas, 44px mínimo de alto. Activa = par primario
+   (texto sobre primario, ya validado); inactiva = texto sobre superficie;
+   bloqueada = texto suave. Todo con tokens del tema. */
+:root {
+  --pestana-hover-fondo: color-mix(in srgb, var(--color-texto) 8%, var(--color-superficie));
+}
+
+.pestanas-trimestre {
+  display: flex;
+  flex: 0 1 18rem;
+  min-width: 15rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background-color: var(--color-superficie);
+  overflow: hidden;
+}
+
+.pestanas-trimestre__tab {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pestanas-trimestre__tab + .pestanas-trimestre__tab {
+  border-left: 1px solid var(--color-borde);
+}
+
+.pestanas-trimestre__tab:hover {
+  background-color: var(--pestana-hover-fondo);
+}
+
+.pestanas-trimestre__tab[aria-current="page"] {
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+  font-weight: 700;
+}
+
+.pestanas-trimestre__tab[aria-disabled="true"] {
+  background-color: var(--color-superficie);
+  color: var(--color-texto-suave);
+  cursor: not-allowed;
+}
+
+/* Anillo dentro de la pestaña (el contenedor recorta lo que sobresale);
+   en la activa, color de texto porque --color-foco puede ser el mismo
+   primario que su fondo. */
+.pestanas-trimestre__tab:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: -3px;
+}
+
+.pestanas-trimestre__tab[aria-current="page"]:focus-visible {
+  outline-color: var(--color-primario-texto);
+}
+
+@media (max-width: 639.98px) {
+  .pestanas-trimestre {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pestanas-trimestre__tab {
+    transition: none;
+  }
 }
 
 .banner-trimestre p {

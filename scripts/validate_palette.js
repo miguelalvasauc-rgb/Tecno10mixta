@@ -203,6 +203,30 @@ const PARES_CONTRASTE = [
     tamano: "grande",
     nota: "Riel plano: barra de 4px del ítem activo sobre su fondo tonal - no texto, 3:1",
   },
+  {
+    fg: "--color-primario-texto",
+    bg: "--color-primario",
+    tamano: "normal",
+    nota: "Pestañas de trimestre: pestaña activa ([aria-current=page]) y su anillo de foco interior",
+  },
+  {
+    fg: "--color-texto",
+    bg: "--color-superficie",
+    tamano: "normal",
+    nota: "Pestañas de trimestre: pestaña inactiva",
+  },
+  {
+    fg: "--color-texto",
+    bg: "--pestana-hover-fondo",
+    tamano: "normal",
+    nota: "Pestañas de trimestre: pestaña inactiva en hover",
+  },
+  {
+    fg: "--color-texto-suave",
+    bg: "--color-superficie",
+    tamano: "normal",
+    nota: "Pestañas de trimestre: pestaña bloqueada (aria-disabled)",
+  },
 ];
 
 // Orden del selector de 10 temas (TEMAS_DISPONIBLES en js/main.js).

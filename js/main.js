@@ -12960,6 +12960,89 @@ function llenarItemRiel(elemento, claveIcono, nombre, conBadge) {
   elemento.append(icono, texto);
 }
 
+/* ---------------------------------------------------------
+   Pestañas 1°/2°/3° dentro de .banner-trimestre (páginas de trimestre).
+   montarPestanasTrimestre() las genera una vez; actualizarPestanasTrimestre()
+   pone los candados cuando ya se conoce trimestreDesbloqueado (el control
+   real de acceso sigue siendo guardTrimestreDesbloqueado; esto es solo la
+   interfaz). Se conserva el modo: desde Estudiar va a trimestre-M.html y
+   desde Trabajos a trimestre-M-practica.html.
+   --------------------------------------------------------- */
+function montarPestanasTrimestre() {
+  if (!TRIMESTRE_ACTUAL) return;
+  const banner = document.querySelector(".banner-trimestre");
+  if (!banner || banner.querySelector(".pestanas-trimestre")) return;
+
+  const practica = document.body.dataset.pagina === "trabajos";
+  const nav = document.createElement("nav");
+  nav.className = "pestanas-trimestre";
+  nav.setAttribute("aria-label", "Elegir trimestre");
+
+  [1, 2, 3].forEach((numero) => {
+    const pestana = document.createElement("a");
+    pestana.className = "pestanas-trimestre__tab";
+    pestana.dataset.trimestre = String(numero);
+    pestana.href = "trimestre-" + numero + (practica ? "-practica" : "") + ".html";
+    pestana.textContent = numero + "°";
+    if (String(numero) === TRIMESTRE_ACTUAL) pestana.setAttribute("aria-current", "page");
+    nav.appendChild(pestana);
+  });
+
+  // Un trimestre bloqueado no navega: aviso en vez de ir.
+  const avisarBloqueado = () => mostrarToast("Disponible pronto", { icono: "🔒" });
+  nav.addEventListener("click", (evento) => {
+    const pestana = evento.target.closest(".pestanas-trimestre__tab");
+    if (!pestana || pestana.getAttribute("aria-disabled") !== "true") return;
+    evento.preventDefault();
+    avisarBloqueado();
+  });
+  nav.addEventListener("keydown", (evento) => {
+    const pestanas = Array.from(nav.querySelectorAll(".pestanas-trimestre__tab"));
+    const indice = pestanas.indexOf(document.activeElement);
+    if (indice === -1) return;
+    if (evento.key === "ArrowRight" || evento.key === "ArrowLeft") {
+      evento.preventDefault();
+      const paso = evento.key === "ArrowRight" ? 1 : -1;
+      pestanas[(indice + paso + pestanas.length) % pestanas.length].focus();
+    } else if ((evento.key === "Enter" || evento.key === " ") && pestanas[indice].getAttribute("aria-disabled") === "true") {
+      // Sin href no hay clic nativo con el teclado.
+      evento.preventDefault();
+      avisarBloqueado();
+    }
+  });
+
+  banner.appendChild(nav);
+}
+
+function actualizarPestanasTrimestre() {
+  document.querySelectorAll(".pestanas-trimestre__tab").forEach((pestana) => {
+    const numero = Number(pestana.dataset.trimestre);
+    const bloqueada = calcularEstadoTrimestre(numero) === "proximamente";
+    const practica = document.body.dataset.pagina === "trabajos";
+
+    pestana.replaceChildren(document.createTextNode(numero + "°"));
+    if (bloqueada) {
+      const oculto = document.createElement("span");
+      oculto.className = "sr-only";
+      oculto.textContent = " Bloqueado, disponible pronto";
+      pestana.append(crearIconoCandado(), oculto);
+      // Sin href: no navega. role="link" + tabindex mantienen la pestaña
+      // enfocable y anunciada como enlace deshabilitado.
+      pestana.removeAttribute("href");
+      pestana.setAttribute("role", "link");
+      pestana.setAttribute("tabindex", "0");
+      pestana.setAttribute("aria-disabled", "true");
+      pestana.title = "Disponible pronto";
+    } else {
+      pestana.href = "trimestre-" + numero + (practica ? "-practica" : "") + ".html";
+      pestana.removeAttribute("role");
+      pestana.removeAttribute("tabindex");
+      pestana.removeAttribute("aria-disabled");
+      pestana.removeAttribute("title");
+    }
+  });
+}
+
 function montarMenuAlumno() {
   const pagina = document.body.dataset.pagina;
   if (!pagina || pagina === "admin" || document.querySelector(".riel")) return;
@@ -27894,6 +27977,7 @@ function activarEditorHtmlCss() {
 // DOMContentLoaded, para que el padding reservado en CSS y el riel
 // aparezcan juntos. Debe ir antes de activarFlyoutsRiel().
 montarMenuAlumno();
+montarPestanasTrimestre();
 
 document.addEventListener("DOMContentLoaded", async () => {
   // Antes de cualquier await: la barra ocupa su lugar en estado neutro
@@ -27954,6 +28038,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   trimestreDesbloqueado = await promesaTrimestreDesbloqueado;
 
   actualizarEnlacesTrimestreEnSidebar();
+  actualizarPestanasTrimestre();
   // Siempre (con o sin historial): ya se conoce el trimestre desbloqueado.
   actualizarEnlacesEstudiarTrabajos();
   actualizarEstadoTarjetasTrimestre();
