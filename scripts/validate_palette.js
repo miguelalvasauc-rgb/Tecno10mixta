@@ -179,6 +179,30 @@ const PARES_CONTRASTE = [
     tamano: "grande",
     nota: "Anillo del contador activo de Trabajos sobre el fondo de <main> - no texto, 3:1",
   },
+  {
+    fg: "--color-texto",
+    bg: "--riel-activo-fondo",
+    tamano: "normal",
+    nota: "Riel plano: nombre del ítem activo (.riel__boton[aria-current=page]) sobre su fondo tonal turquesa",
+  },
+  {
+    fg: "--color-texto-suave",
+    bg: "--color-superficie-baja",
+    tamano: "normal",
+    nota: "Riel plano: nombre del ítem en reposo sobre el fondo del riel",
+  },
+  {
+    fg: "--color-texto",
+    bg: "--riel-hover-fondo",
+    tamano: "normal",
+    nota: "Riel plano: nombre del ítem en hover/foco sobre su fondo neutro",
+  },
+  {
+    fg: "--riel-activo-barra",
+    bg: "--riel-activo-fondo",
+    tamano: "grande",
+    nota: "Riel plano: barra de 4px del ítem activo sobre su fondo tonal - no texto, 3:1",
+  },
 ];
 
 // Orden del selector de 10 temas (TEMAS_DISPONIBLES en js/main.js).

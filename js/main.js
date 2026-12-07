@@ -12890,6 +12890,151 @@ const ANCLAS_PRACTICA = [
   "proyectos",
 ];
 
+/* ---------------------------------------------------------
+   Riel plano de escritorio (≥1024px). montarMenuAlumno() lo genera e
+   inserta en <body> en las páginas del alumno (admin.html conserva su
+   propio riel). Lista plana: cada destino es un enlace con ícono SVG de
+   trazo + nombre (el nombre siempre está en el DOM; el CSS lo revela al
+   expandir el riel con hover o foco). El ítem activo sale de
+   body[data-pagina]. Ajustes sigue abriendo #flyout-ajustes (HTML
+   estático de cada página) vía activarFlyoutsRiel().
+   --------------------------------------------------------- */
+const ICONOS_RIEL = {
+  inicio: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  estudiar: '<path d="M12 6c-1.5-1.5-4-2-8-2v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2V4c-4 0-6.5.5-8 2z"/><path d="M12 6v14"/>',
+  trabajos: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 14l2 2 4-4"/>',
+  progreso: '<path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-3"/>',
+  glosario: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>',
+  faq: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1-1.5 2"/><path d="M12 17h.01"/>',
+  padres: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 2.2 5 5"/>',
+  guia: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  ajustes: '<path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h10"/><path d="M18 18h2"/><circle cx="16" cy="18" r="2"/>',
+  perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+};
+
+// pagina = valor de body[data-pagina] que marca el ítem como activo.
+// enlace = data-enlace que reescribe actualizarEnlacesEstudiarTrabajos().
+const ITEMS_RIEL = [
+  { pagina: "index", icono: "inicio", nombre: "Inicio", href: "index.html" },
+  { pagina: "estudiar", icono: "estudiar", nombre: "Estudiar", href: "trimestre-1.html", enlace: "estudiar", badge: true },
+  { pagina: "trabajos", icono: "trabajos", nombre: "Trabajos", href: "trimestre-1-practica.html", enlace: "trabajos", badge: true },
+  { pagina: "progreso", icono: "progreso", nombre: "Mi progreso", href: "progreso.html" },
+  { pagina: "glosario", icono: "glosario", nombre: "Glosario", href: "glosario.html" },
+  { pagina: "faq", icono: "faq", nombre: "FAQ", href: "faq.html" },
+  { pagina: "padres", icono: "padres", nombre: "Para padres", href: "padres.html" },
+  { pagina: "guia", icono: "guia", nombre: "Guía del alumno", href: "guia.html" },
+];
+
+function crearIconoRiel(clave) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "24");
+  svg.setAttribute("height", "24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.75");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  // innerHTML solo con las constantes de ICONOS_RIEL (estático, autor-controlado).
+  svg.innerHTML = ICONOS_RIEL[clave];
+  return svg;
+}
+
+// Ícono + nombre dentro de un ítem del riel; badge opcional (número del trimestre).
+function llenarItemRiel(elemento, claveIcono, nombre, conBadge) {
+  const icono = document.createElement("span");
+  icono.className = "riel__icono";
+  icono.appendChild(crearIconoRiel(claveIcono));
+  if (conBadge) {
+    const badge = document.createElement("span");
+    badge.className = "riel__badge trimestre-badge";
+    badge.setAttribute("aria-hidden", "true");
+    badge.textContent = "1";
+    icono.appendChild(badge);
+  }
+  const texto = document.createElement("span");
+  texto.className = "riel__nombre";
+  texto.textContent = nombre;
+  elemento.append(icono, texto);
+}
+
+function montarMenuAlumno() {
+  const pagina = document.body.dataset.pagina;
+  if (!pagina || pagina === "admin" || document.querySelector(".riel")) return;
+
+  const aside = document.createElement("aside");
+  aside.className = "riel riel--plano";
+  aside.setAttribute("aria-label", "Navegación principal");
+
+  const logo = document.createElement("a");
+  logo.className = "riel__logo";
+  logo.href = pagina === "index" ? "#inicio" : "index.html";
+  logo.setAttribute("aria-label", pagina === "index" ? "Ir al inicio" : "Ir a la portada");
+  const imagen = document.createElement("img");
+  imagen.className = "riel__logo-img";
+  imagen.src = "assets/logo-10mixta.jpg";
+  imagen.alt = "Logo institucional de la Escuela Secundaria No. 10 Mixta Fernando Hernández Alcalá";
+  logo.appendChild(imagen);
+
+  const nav = document.createElement("nav");
+  nav.className = "riel__nav";
+  nav.setAttribute("aria-label", "Secciones");
+  ITEMS_RIEL.forEach((item) => {
+    const enlace = document.createElement("a");
+    enlace.className = "riel__boton";
+    enlace.href = item.href;
+    if (item.enlace) enlace.dataset.enlace = item.enlace;
+    if (item.pagina === pagina) enlace.setAttribute("aria-current", "page");
+    llenarItemRiel(enlace, item.icono, item.nombre, item.badge);
+    nav.appendChild(enlace);
+  });
+
+  const pie = document.createElement("div");
+  pie.className = "riel__pie";
+
+  const ajustes = document.createElement("button");
+  ajustes.type = "button";
+  ajustes.id = "riel-boton-ajustes";
+  ajustes.className = "riel__boton";
+  ajustes.setAttribute("aria-haspopup", "true");
+  ajustes.setAttribute("aria-expanded", "false");
+  ajustes.setAttribute("aria-controls", "flyout-ajustes");
+  llenarItemRiel(ajustes, "ajustes", "Ajustes", false);
+
+  const perfil = document.createElement("a");
+  perfil.id = "riel-boton-perfil";
+  perfil.className = "riel__boton riel__boton--perfil";
+  perfil.href = "cuenta.html";
+  if (pagina === "cuenta") perfil.setAttribute("aria-current", "page");
+  llenarItemRiel(perfil, "perfil", "Mi perfil", false);
+
+  pie.append(ajustes, perfil);
+
+  // Fuente de datos para el resaltado por scroll y los filtros por grupo
+  // (7580/7644/13467 buscan '.nav-anclas a[href="#id"]'): un único <nav>
+  // oculto con las anclas de la página. No es navegación visible.
+  const anclas = document.createElement("nav");
+  anclas.className = "nav-anclas";
+  anclas.hidden = true;
+  anclas.setAttribute("aria-label", "Secciones de esta página");
+  [...ANCLAS_INICIO, ...ANCLAS_TEORIA, ...ANCLAS_PRACTICA, "recuperacion-3c", "proyectos-3e"].forEach((id) => {
+    const seccion = document.getElementById(id);
+    if (!seccion) return;
+    const enlace = document.createElement("a");
+    enlace.href = "#" + id;
+    enlace.textContent = etiquetaDeSeccion(seccion);
+    anclas.appendChild(enlace);
+  });
+
+  aside.append(logo, nav, pie, anclas);
+
+  // Antes del <h1 class="sr-only"> estático (o, si falta, tras el skip link).
+  const referencia = document.querySelector("body > h1.sr-only") || document.body.children[1] || null;
+  document.body.insertBefore(aside, referencia);
+}
+
 // Trimestre al que apunta el menú de Trimestre (riel y barra inferior)
 // fuera de las páginas de trimestre:
 // - Con historial (ultimoTrimestreVisto guardado), ese trimestre.
@@ -12918,11 +13063,9 @@ function trimestreDestinoMenu() {
 function reescribirEnlacesTrimestreMenu() {
   const destino = trimestreDestinoMenu();
 
-  // En las páginas de trimestre destino === TRIMESTRE_ACTUAL (ver la
-  // sincronización de ultimoTrimestreVisto en la sección 2).
-  document.querySelectorAll(".trimestre-badge").forEach((badge) => {
-    badge.textContent = destino;
-  });
+  // El badge del riel (.trimestre-badge) ya no se pone aquí: lo pinta
+  // actualizarEnlacesEstudiarTrabajos(), con el mismo número que los
+  // destinos de Estudiar/Trabajos y el chip de trimestre de Inicio.
 
   // En una página de trimestre las anclas ya son locales ("#temario").
   if (TRIMESTRE_ACTUAL) return;
@@ -12971,6 +13114,9 @@ function actualizarEnlacesEstudiarTrabajos() {
   });
   document.querySelectorAll('[data-enlace="trabajos"]').forEach((enlace) => {
     enlace.href = "trimestre-" + numero + "-practica.html";
+  });
+  document.querySelectorAll(".trimestre-badge").forEach((badge) => {
+    badge.textContent = String(numero);
   });
 }
 
@@ -14339,6 +14485,13 @@ function actualizarAvatarPerfil(nombre) {
     }
     // En la barra inferior el avatar va DENTRO de .barra-inferior__icono y
     // el texto "Perfil" se conserva; en el resto, el destino se vacía.
+    // En el riel plano el avatar va DENTRO de .riel__icono y el nombre
+    // "Mi perfil" se conserva; sin nombre vuelve el ícono de trazo.
+    const iconoRiel = destino.querySelector(".riel__icono");
+    if (iconoRiel) {
+      iconoRiel.replaceChildren(nombre ? contenido : crearIconoRiel("perfil"));
+      return;
+    }
     const iconoBarra = destino.id === "boton-inferior-perfil"
       ? destino.querySelector(".barra-inferior__icono")
       : null;
@@ -27736,6 +27889,11 @@ function activarEditorHtmlCss() {
 /* =========================================================
    10. INICIALIZACIÓN
    ========================================================= */
+
+// El riel se monta ya (script defer: el DOM está completo) y no dentro de
+// DOMContentLoaded, para que el padding reservado en CSS y el riel
+// aparezcan juntos. Debe ir antes de activarFlyoutsRiel().
+montarMenuAlumno();
 
 document.addEventListener("DOMContentLoaded", async () => {
   // Antes de cualquier await: la barra ocupa su lugar en estado neutro

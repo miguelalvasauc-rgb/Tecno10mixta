@@ -1328,7 +1328,7 @@ a {
    sitio, incluido el riel lateral (1000, ver .riel) — si empataran o el
    riel quedara más alto, el riel (con fondo sólido) taparía el skip link
    enfocado, que cae dentro de su misma franja horizontal (left:1rem,
-   ancho del riel 60px). Única excepción real: .overlay-carga-trimestre
+   ancho del riel colapsado, 80px). Única excepción real: .overlay-carga-trimestre
    (9999), que bloquea toda la página mientras resuelve el guard de
    trimestre — no hay nada enfocable detrás de él en ese momento, así
    que no compite por este mismo motivo de accesibilidad. */
@@ -10632,7 +10632,8 @@ body.modo-demo-toast-visible .contenedor-toast {
    usa la franja tricolor de Independencia con esta misma barra: se corre
    hacia abajo el alto del toast para que no queden empatadas en z-index
    y una tape a la otra. */
-body.modo-demo-toast-visible .barra-progreso-lectura {
+body.modo-demo-toast-visible .barra-progreso-lectura,
+body.modo-demo-toast-visible .franja-tricolor-independencia {
   top: var(--alto-toast-modo-demo);
 }
 
@@ -10936,6 +10937,162 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 :root[data-theme="claro"] .riel__avatar {
   background-color: var(--color-primario);
   color: var(--color-primario-texto);
+}
+
+/* ---------- Riel plano (escritorio ≥1024px), generado por montarMenuAlumno()
+   en js/main.js. Franja de 80px con íconos que se expande a 272px SOBRE el
+   contenido (position:fixed, no empuja el layout) con :hover (solo si hay
+   hover real), :focus-within o mientras Ajustes está abierto. Los nombres
+   siempre están en el DOM: solo cambian opacity+translate (sin display:none,
+   para que los lectores de pantalla los lean). admin.html conserva el riel
+   viejo de 60px (.riel sin --plano). ---------- */
+:root {
+  /* Fondo tonal del ítem activo: turquesa del tema mezclado con la
+     superficie del riel. Par validado en scripts/validate_palette.js. */
+  --riel-activo-fondo: color-mix(in srgb, var(--color-turquesa) 22%, var(--color-superficie-baja));
+  /* Hover neutro (sin verde): un toque del color de texto sobre el riel. */
+  --riel-hover-fondo: color-mix(in srgb, var(--color-texto) 10%, var(--color-superficie-baja));
+  /* Barra del ítem activo: el borde activo del tema (3:1 contra el fondo tonal). */
+  --riel-activo-barra: var(--color-borde-activo);
+}
+
+/* En Día de Muertos el magenta del borde activo queda a 2.95:1 sobre el
+   fondo tonal (falta 0.05): la barra usa el color de texto del tema. */
+:root[data-theme="dia-de-muertos"] {
+  --riel-activo-barra: var(--color-texto);
+}
+
+.riel--plano {
+  top: var(--alto-toast-modo-demo, 0px);
+  width: 80px;
+  align-items: stretch;
+  gap: 0.25rem;
+  padding: 0.75rem 12px;
+  overflow-x: hidden;
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.riel--plano:focus-within,
+.riel--plano:has([aria-expanded="true"]) {
+  width: 272px;
+  box-shadow: var(--sombra);
+}
+
+@media (hover: hover) {
+  .riel--plano:hover {
+    width: 272px;
+    box-shadow: var(--sombra);
+  }
+}
+
+.riel--plano .riel__logo {
+  width: 56px;
+  justify-content: center;
+}
+
+.riel--plano .riel__nav {
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.riel--plano .riel__pie {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-borde);
+}
+
+.riel--plano .riel__boton {
+  width: 100%;
+  height: 48px;
+  justify-content: flex-start;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--font-cuerpo);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.riel--plano .riel__boton--perfil {
+  margin-bottom: 0;
+}
+
+.riel--plano .riel__icono {
+  position: relative;
+  display: flex;
+  flex: 0 0 56px;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 48px;
+}
+
+.riel--plano .riel__icono .riel__badge {
+  top: 6px;
+  right: 8px;
+}
+
+.riel--plano .riel__nombre {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.riel--plano:focus-within .riel__nombre,
+.riel--plano:has([aria-expanded="true"]) .riel__nombre {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.06s;
+}
+
+@media (hover: hover) {
+  .riel--plano:hover .riel__nombre {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.06s;
+  }
+}
+
+/* Estados con tokens del tema (el prefijo :root iguala la especificidad de
+   los overrides de modo claro de .riel__boton más arriba; este bloque va
+   después y gana). */
+:root .riel--plano .riel__boton:hover,
+:root .riel--plano .riel__boton:focus-visible,
+:root .riel--plano .riel__boton[aria-expanded="true"] {
+  background-color: var(--riel-hover-fondo);
+  color: var(--color-texto);
+}
+
+/* Activo: fondo tonal + barra de 4px a la izquierda, para distinguirlo del
+   hover sin depender del color del fondo. */
+:root .riel--plano .riel__boton[aria-current="page"] {
+  background-color: var(--riel-activo-fondo);
+  box-shadow: inset 4px 0 0 var(--riel-activo-barra);
+  color: var(--color-texto);
+  font-weight: 600;
+}
+
+/* Anillo dentro del ítem: el riel recorta (overflow) lo que sobresale. */
+.riel--plano .riel__boton:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: -3px;
+}
+
+/* El popover de Ajustes se abre junto al riel ya expandido. */
+body:has(.riel--plano) .riel-flyout {
+  left: 272px;
+  top: var(--alto-toast-modo-demo, 0px);
+  max-height: calc(100vh - var(--alto-toast-modo-demo, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riel--plano,
+  .riel--plano .riel__nombre {
+    transition: none;
+  }
 }
 
 /* ---------- Flyout (columna 2): un panel por ícono del riel, superpuesto
@@ -11397,6 +11554,13 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
     padding-left: 60px;
   }
 
+  /* Páginas con riel plano (80px). body[data-pagina] reserva el espacio
+     desde el primer render, antes de que montarMenuAlumno() inserte el riel. */
+  body:has(.riel--plano),
+  body[data-pagina]:not([data-pagina="admin"]) {
+    padding-left: 80px;
+  }
+
   /* .seccion/.seccion--alterna > * ya centran con margin:0 auto, pero
      ESE auto centra dentro del content-box de <body> -- que a este ancho
      ya viene recortado por el padding-left de arriba (barra fija). El
@@ -11431,6 +11595,18 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
   body:has(.riel) .contadores-trabajos {
     margin-left: max(0px, calc(50% - 590px - 30px));
     margin-right: auto;
+  }
+
+  /* Riel plano: 80px de padding → mitad = 40px. */
+  body:has(.riel--plano) .seccion:not(.seccion--alterna),
+  body:has(.riel--plano) .seccion--alterna > *,
+  body:has(.riel--plano) .aviso-progreso-trabajos,
+  body:has(.riel--plano) .contadores-trabajos,
+  body[data-pagina]:not([data-pagina="admin"]) .seccion:not(.seccion--alterna),
+  body[data-pagina]:not([data-pagina="admin"]) .seccion--alterna > *,
+  body[data-pagina]:not([data-pagina="admin"]) .aviso-progreso-trabajos,
+  body[data-pagina]:not([data-pagina="admin"]) .contadores-trabajos {
+    margin-left: max(0px, calc(50% - 590px - 40px));
   }
 
   .migas-de-pan,
@@ -17027,7 +17203,7 @@ button.badge-estado {
 
 /* Compensación para que la franja (fixed, fuera del flujo) nunca tape
    contenido — NO en <body>: body ya carga padding-left condicional para
-   el ancho del riel (ver "body:has(.riel)" en la media query de
+   el ancho del riel (80px; ver "body:has(.riel--plano)" en la media query de
    escritorio) y mezclar ahí un padding-top de evento habría acoplado
    dos cosas sin relación entre sí. El elemento realmente PRIMERO en el
    flujo del documento (el que de verdad queda pegado al borde superior)
