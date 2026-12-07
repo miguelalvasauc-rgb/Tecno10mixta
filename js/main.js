@@ -13312,16 +13312,6 @@ function reescribirEnlacesTrimestreMenu() {
       enlace.href = "trimestre-" + destino + "-practica.html#" + id;
     });
   });
-
-  document.querySelectorAll("[data-texto-trimestre]").forEach((texto) => {
-    texto.textContent = "Trimestre " + destino;
-  });
-
-  document.querySelectorAll(".riel-flyout__trimestre-tab[data-trimestre-tab]").forEach((tab) => {
-    const activo = tab.dataset.trimestreTab === destino;
-    tab.classList.toggle("riel-flyout__trimestre-tab--activo", activo);
-    tab.setAttribute("aria-selected", String(activo));
-  });
 }
 
 // Enlaces data-enlace="estudiar" (→ trimestre-N.html) y
@@ -13351,99 +13341,19 @@ function actualizarEnlacesEstudiarTrabajos() {
   });
 }
 
-// Puebla el flyout de Trimestre del riel (escritorio): mismo dato (badge, píldora
-// "Activo", candados, anclas, tab activa), dos contenedores según
-// breakpoint — por eso todas las consultas de abajo son de página
-// completa (querySelectorAll/[data-*]), no escopeadas a un único flyout.
-// Necesita trimestreDesbloqueado ya resuelto (píldora y candados); el
-// destino de las anclas ya lo puso reescribirEnlacesTrimestreMenu() al
-// inicio de la carga.
+// Sin historial, el destino del menú puede haber cambiado ahora que se
+// conoce el trimestre desbloqueado (antes era el de caché o el respaldo
+// "1"). Con historial el resultado sería idéntico, así que no se repite.
+// Necesita trimestreDesbloqueado ya resuelto.
 function actualizarEnlacesTrimestreEnSidebar() {
-  // Sin historial, el destino puede haber cambiado ahora que se conoce
-  // el trimestre desbloqueado (antes era el de caché o el respaldo "1").
-  // Con historial el resultado sería idéntico, así que no se repite.
   if (!tieneHistorialTrimestre) reescribirEnlacesTrimestreMenu();
-
-  // Píldora "Activo" junto al título del flyout: solo si el
-  // trimestre que se está mostrando ahí (TRIMESTRE_ACTUAL en páginas de
-  // trimestre, el destino del menú en el resto) es el mismo que
-  // trimestreDesbloqueado — no simplemente "el que se visitó por última
-  // vez". Corre en las 7 páginas.
-  const numeroMostrado = Number(TRIMESTRE_ACTUAL || trimestreDestinoMenu());
-  const estadoMostrado = calcularEstadoTrimestre(numeroMostrado);
-  document.querySelectorAll(".pill-activo-trimestre").forEach((pill) => {
-    pill.hidden = estadoMostrado !== "actual";
-  });
-
-  // Candado 🔒 en las mini-tabs 1°/2°/3° que todavía no se desbloquean —
-  // también corre en las 7 páginas (incluidas las de trimestre: p. ej.
-  // trimestre-1.html debe poder mostrar "3°" bloqueado). Es solo un
-  // indicador visual: no intercepta el clic ni reemplaza la guarda real
-  // de acceso (ver guardTrimestreDesbloqueado(), sección 2).
-  document.querySelectorAll(".riel-flyout__trimestre-tab[data-trimestre-tab]").forEach((tab) => {
-    const numero = Number(tab.dataset.trimestreTab);
-    const bloqueada = calcularEstadoTrimestre(numero) === "proximamente";
-    tab.classList.toggle("riel-flyout__trimestre-tab--bloqueada", bloqueada);
-    const numeroTexto = numero + "°";
-    tab.textContent = bloqueada ? "🔒 " + numeroTexto : numeroTexto;
-  });
-}
-
-// Selector Teoría/Práctica dentro de #flyout-trimestre
-// (riel de escritorio; mismo patrón que el resto de esta sección: alterna
-// cuál de las 2 listas de .riel-flyout__lista hermanas se muestra, sin
-// navegar — por eso son <button>, no <a>). data-modo-defecto en
-// .riel-flyout__modo-selector fija qué mitad se ve al cargar: "teoria" en
-// trimestre-N.html, "practica" en trimestre-N-practica.html y en el resto
-// de páginas públicas (mismo orden de prioridad que ya tenía el menú
-// antes de esta división, con Tareas/Entrega primero).
-function activarSelectorModoTrimestre() {
-  document.querySelectorAll(".riel-flyout__modo-selector").forEach((selector) => {
-    if (selector.dataset.activado) return;
-    selector.dataset.activado = "true";
-
-    const contenedor = selector.parentElement;
-    const listaTeoria = contenedor.querySelector('[data-modo-lista="teoria"]');
-    const listaPractica = contenedor.querySelector('[data-modo-lista="practica"]');
-    const tarjetaTeoria = selector.querySelector('[data-modo-tarjeta="teoria"]');
-    const tarjetaPractica = selector.querySelector('[data-modo-tarjeta="practica"]');
-    if (!listaTeoria || !listaPractica || !tarjetaTeoria || !tarjetaPractica) return;
-
-    // Tabs 1°/2°/3° del mismo contenedor: reescribe su destino para que
-    // preserven el modo activo (ej. con Práctica activa, "2°" debe llevar
-    // a trimestre-2-practica.html, no a trimestre-2.html). Corre en las
-    // 13 páginas por igual — en trimestre-N.html/trimestre-N-practica.html
-    // esto sustituye el href hardcodeado del HTML; en el resto de páginas
-    // complementa (no reemplaza) el toggle de clase activa/candado que ya
-    // hace actualizarEnlacesTrimestreEnSidebar().
-    const tabs = contenedor.querySelectorAll(".riel-flyout__trimestre-tab[data-trimestre-tab]");
-
-    function mostrarModo(modo) {
-      const esTeoria = modo === "teoria";
-      listaTeoria.hidden = !esTeoria;
-      listaPractica.hidden = esTeoria;
-      tarjetaTeoria.classList.toggle("riel-flyout__modo-tarjeta--activo", esTeoria);
-      tarjetaTeoria.setAttribute("aria-pressed", String(esTeoria));
-      tarjetaPractica.classList.toggle("riel-flyout__modo-tarjeta--activo", !esTeoria);
-      tarjetaPractica.setAttribute("aria-pressed", String(!esTeoria));
-      tabs.forEach((tab) => {
-        tab.href = "trimestre-" + tab.dataset.trimestreTab + (esTeoria ? "" : "-practica") + ".html";
-      });
-    }
-
-    tarjetaTeoria.addEventListener("click", () => mostrarModo("teoria"));
-    tarjetaPractica.addEventListener("click", () => mostrarModo("practica"));
-
-    mostrarModo(selector.dataset.modoDefecto || "practica");
-  });
 }
 
 // Compara `numero` contra trimestreDesbloqueado (el control real de
 // acceso; ultimoTrimestreVisto solo sirve para los enlaces del sidebar,
 // no para esto) y devuelve su estado: "finalizado", "actual" o
 // "proximamente". Usado por actualizarEstadoTarjetasTrimestre() (tarjetas
-// de la portada) y por actualizarEnlacesTrimestreEnSidebar() (píldora
-// "Activo" y candados 🔒 de las mini-tabs), para no duplicar el cálculo.
+// de la portada), para no duplicar el cálculo.
 // Todos los llamadores esperan primero promesaTrimestreDesbloqueado (ver
 // sección 10), así que trimestreDesbloqueado ya está resuelto aquí.
 function calcularEstadoTrimestre(numero) {
@@ -28265,7 +28175,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   activarBuscadorGlosario();
   actualizarUISesion();
   activarFlyoutsRiel();
-  activarSelectorModoTrimestre();
   activarControlEscalaTexto();
   activarTooltipsInfo();
   activarResaltadoDeNavegacion();
