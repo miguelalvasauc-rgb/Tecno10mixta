@@ -6837,6 +6837,89 @@ summary {
   color: var(--color-texto-suave);
 }
 
+/* ---------- Preguntas frecuentes: filas de 56px, chevron y lectura ----------
+   Escopado a body[data-pagina="faq"]. Mantiene <details>/<summary> nativos;
+   mismos tokens que .tarjeta (superficie, borde, --radio-lg, --sombra). */
+body[data-pagina="faq"] .seccion__encabezado h2,
+body[data-pagina="faq"] .faq-fuentes h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+body[data-pagina="faq"] .seccion__encabezado h2 svg,
+body[data-pagina="faq"] .faq-fuentes h3 svg {
+  flex: none;
+  color: var(--color-texto-suave);
+}
+
+body[data-pagina="faq"] .faq-lista {
+  gap: 0.75rem;
+}
+
+/* La franja de 4 colores es de las rúbricas; en una pregunta no significa nada. */
+body[data-pagina="faq"] .faq-lista .tarjeta-rubrica::after {
+  content: none;
+}
+
+body[data-pagina="faq"] .faq-lista .tarjeta-rubrica {
+  gap: 0;
+  padding: 0;
+}
+
+body[data-pagina="faq"] .faq-lista .tarjeta-rubrica > summary {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.75rem 1.2rem;
+  border-radius: var(--radio-lg);
+}
+
+body[data-pagina="faq"] .faq-lista .tarjeta-rubrica > summary:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: -4px;
+}
+
+body[data-pagina="faq"] .faq-lista .tarjeta-rubrica__icono {
+  position: static;
+  display: inline-flex;
+  flex: none;
+  color: var(--color-texto-suave);
+}
+
+body[data-pagina="faq"] .faq-lista .faq-item__respuesta {
+  max-width: 70ch;
+  margin: 0 1.2rem;
+  padding: 0.75rem 0 1.1rem;
+}
+
+body[data-pagina="faq"] .faq-item__respuesta a,
+body[data-pagina="faq"] .faq-fuentes__nota a {
+  color: var(--color-texto);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+body[data-pagina="faq"] .faq-item__respuesta a:focus-visible,
+body[data-pagina="faq"] .faq-fuentes__nota a:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+body[data-pagina="faq"] .seccion__encabezado p {
+  max-width: 70ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-pagina="faq"] .faq-lista .tarjeta-rubrica__icono {
+    transition: none;
+  }
+}
+
 .padres-lista-enlaces {
   list-style: none;
   margin: 0;
