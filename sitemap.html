@@ -39,7 +39,7 @@
   <a href="#main-content" class="enlace-saltar">Saltar al contenido principal</a>
 
   <!-- ===================== RIEL DE NAVEGACIÓN (desktop ≥1024px) (y menú de Ajustes): lo genera montarMenuAlumno() en js/main.js ===================== -->
-  <h1 class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</h1>
+  <p class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</p>
 
   <!-- ===================== MIGAS DE PAN ===================== -->
   <nav aria-label="breadcrumb" class="migas-de-pan">
@@ -50,15 +50,16 @@
     </ol>
   </nav>
 
-  <main id="main-content">
-    <!-- ===================== INTRODUCCIÓN ===================== -->
-    <section id="mapa-sitio-intro" class="seccion">
-      <div class="seccion__encabezado">
-        <h2>🗺️ Mapa del sitio</h2>
-        <p>Encuentra rápido cualquier página o sección del sitio.</p>
-      </div>
-    </section>
+  <header class="encabezado-pagina">
+    <div class="encabezado-pagina__texto">
+      <p class="encabezado-pagina__contexto">Sitio</p>
+      <h1 class="encabezado-pagina__titulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa del sitio</h1>
+      <p class="encabezado-pagina__descripcion">Encuentra rápido cualquier página o sección del sitio.</p>
+    </div>
+    <img class="encabezado-pagina__logo" src="assets/logo-10mixta.jpg" alt="" width="64" height="64">
+  </header>
 
+  <main id="main-content">
     <!-- ===================== ÁRBOL DEL SITIO ===================== -->
     <section id="mapa-sitio-arbol" class="seccion seccion--alterna">
       <nav aria-label="Mapa del sitio" class="mapa-sitio">

@@ -22,6 +22,18 @@ const PARES_CONTRASTE = [
   {
     fg: "--color-primario-texto",
     bg: "--color-primario",
+    tamano: "grande",
+    nota: "Encabezado de página (.encabezado-pagina__titulo, h1 de 24/32px bold) sobre la franja primaria",
+  },
+  {
+    fg: "--color-primario-texto-suave",
+    bg: "--color-primario",
+    tamano: "normal",
+    nota: "Encabezado de página: línea de contexto (11px) y descripción sobre la franja primaria",
+  },
+  {
+    fg: "--color-primario-texto",
+    bg: "--color-primario",
     tamano: "normal",
     nota: "Texto sobre superficie primaria (botones, header, tarjetas de temario)",
   },

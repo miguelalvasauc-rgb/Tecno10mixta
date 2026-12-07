@@ -1568,6 +1568,81 @@ a {
 }
 
 /* Migas de pan (páginas de trimestre) */
+/* Encabezado de página (sitemap, glosario y las páginas de ayuda que se
+   migren): franja primaria con línea de contexto, h1, descripción y logo.
+   Pares de color: --color-primario-texto y --color-primario-texto-suave
+   sobre --color-primario (ambos en validate_palette.js). El logo es el JPG
+   institucional dentro de un medallón: no existe versión en blanco. */
+.encabezado-pagina {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 16px;
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+  box-shadow: var(--sombra);
+}
+
+.encabezado-pagina__texto {
+  min-width: 0;
+}
+
+.encabezado-pagina__contexto {
+  margin: 0 0 0.25rem;
+  color: var(--color-primario-texto-suave);
+  font-size: var(--tamano-fuente-meta-micro);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.encabezado-pagina__titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--color-primario-texto);
+  font-family: var(--font-encabezados);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.encabezado-pagina__titulo svg {
+  flex: none;
+}
+
+.encabezado-pagina__descripcion {
+  margin: 0.4rem 0 0;
+  max-width: 65ch;
+  color: var(--color-primario-texto-suave);
+  font-size: var(--tamano-fuente-secundario);
+}
+
+.encabezado-pagina__logo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+@media (min-width: 1024px) {
+  .encabezado-pagina {
+    padding: 28px 48px;
+  }
+
+  .encabezado-pagina__titulo {
+    font-size: 32px;
+  }
+
+  .encabezado-pagina__logo {
+    width: 64px;
+    height: 64px;
+  }
+}
+
 .migas-de-pan {
   background-color: var(--color-superficie-alterna);
   border-bottom: 1px solid var(--color-borde);

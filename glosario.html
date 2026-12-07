@@ -39,7 +39,7 @@
   <a href="#main-content" class="enlace-saltar">Saltar al contenido principal</a>
 
   <!-- ===================== RIEL DE NAVEGACIÓN (desktop ≥1024px) (y menú de Ajustes): lo genera montarMenuAlumno() en js/main.js ===================== -->
-  <h1 class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</h1>
+  <p class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</p>
 
 <!-- ===================== MIGAS DE PAN ===================== -->
   <nav aria-label="breadcrumb" class="migas-de-pan">
@@ -50,13 +50,18 @@
     </ol>
   </nav>
 
+  <header class="encabezado-pagina">
+    <div class="encabezado-pagina__texto">
+      <p class="encabezado-pagina__contexto">Ayuda</p>
+      <h1 class="encabezado-pagina__titulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg>Glosario</h1>
+      <p class="encabezado-pagina__descripcion">Los 108 términos clave del curso, organizados por Bloque y Secuencia. Se van habilitando conforme tu profesor desbloquea cada Bloque.</p>
+    </div>
+    <img class="encabezado-pagina__logo" src="assets/logo-10mixta.jpg" alt="" width="64" height="64">
+  </header>
+
   <main id="main-content">
-    <!-- ===================== INTRODUCCIÓN + BUSCADOR ===================== -->
+    <!-- ===================== BUSCADOR ===================== -->
     <section id="glosario-intro" class="seccion">
-      <div class="seccion__encabezado">
-        <h2>📖 Glosario</h2>
-        <p>Los 108 términos clave del curso, organizados por Bloque y Secuencia. Se van habilitando conforme tu profesor desbloquea cada Bloque.</p>
-      </div>
       <div class="glosario-buscador">
         <label for="glosario-buscador-input" class="sr-only">Buscar un término en el glosario</label>
         <input type="search" id="glosario-buscador-input" class="glosario-buscador__input"
