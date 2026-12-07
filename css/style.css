@@ -34,6 +34,8 @@
   --md-on-surface: #f5f0e6;
   --md-surface-container-low: #32302a;
   --md-outline-variant: #434749;
+  /* A2-2: borde del contador activo de Trabajos; navy en claros, el foco en oscuros (>=3:1 sobre superficie y fondo). */
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="claro"] {
@@ -62,6 +64,8 @@
   --color-primario-texto: #E8EEF4;
   --color-primario-texto-suave: #C7D4E4;
   --sombra: 0 8px 20px rgba(27, 58, 107, 0.12);
+  /* A2-2: borde del contador activo de Trabajos; navy en claros, el foco en oscuros (>=3:1 sobre superficie y fondo). */
+  --color-borde-activo: #1B3A6B;
 }
 
 /* ---------- 8 temas nuevos (selector de temas, Fase 2) ----------
@@ -121,6 +125,7 @@
      (fallback del :root base) sin importar el tema activo. */
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="gamer-rgb"] {
@@ -158,6 +163,7 @@
   /* Fase 16: solo encabezados (--font-cuerpo se queda en Inter) — ver
      @font-face de Rajdhani junto a Quicksand/Inter/IBM Plex Mono. */
   --font-encabezados: "Rajdhani", var(--fuente-titulos);
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="cyberpunk-gold"] {
@@ -187,6 +193,7 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="galaxia"] {
@@ -208,6 +215,7 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="rosa-pastel"] {
@@ -250,6 +258,7 @@
   /* Fase 16: solo encabezados (--font-cuerpo se queda en Inter) — ver
      @font-face de Fredoka junto a Quicksand/Inter/IBM Plex Mono. */
   --font-encabezados: "Fredoka", var(--fuente-titulos);
+  --color-borde-activo: #1B3A6B;
 }
 
 :root[data-theme="bosque-calido"] {
@@ -278,6 +287,7 @@
   /* Fase 16: solo encabezados (--font-cuerpo se queda en Inter) — ver
      @font-face de Fraunces junto a Quicksand/Inter/IBM Plex Mono. */
   --font-encabezados: "Fraunces", var(--fuente-titulos);
+  --color-borde-activo: #1B3A6B;
 }
 
 :root[data-theme="menta-tecnologico"] {
@@ -316,6 +326,7 @@
   --sombra: 0 8px 20px rgba(13, 148, 136, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: #1B3A6B;
 }
 
 :root[data-theme="editorial-sepia"] {
@@ -344,6 +355,7 @@
   /* Fase 16: solo encabezados (--font-cuerpo se queda en Inter) — ver
      @font-face de Playfair Display junto a Quicksand/Inter/IBM Plex Mono. */
   --font-encabezados: "Playfair Display", var(--fuente-titulos);
+  --color-borde-activo: #1B3A6B;
 }
 
 /* "Tema de evento" — Navidad, el primero de una serie (Día de Muertos,
@@ -377,6 +389,7 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 /* Segundo "tema de evento" — Día de Muertos, mismo patrón que Navidad
@@ -412,6 +425,7 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 /* Tercer "tema de evento" — Regreso a Clases, mismo patrón que Navidad/
@@ -469,6 +483,7 @@
   --sombra: 0 8px 20px rgba(29, 99, 216, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: #1B3A6B;
 }
 
 /* Cuarto "tema de evento" — Independencia, mismo patrón que los 3
@@ -510,6 +525,7 @@
   --sombra: 0 8px 20px rgba(0, 99, 65, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: #1B3A6B;
 }
 
 /* Quinto "tema de evento" — Amor y Amistad, mismo patrón que los 4
@@ -563,6 +579,7 @@
   --sombra: 0 8px 20px rgba(187, 38, 90, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: #1B3A6B;
 }
 
 /* Sexto "tema de evento" — Día del Maestro, mismo patrón que los 5
@@ -599,6 +616,7 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 /* Séptimo "tema de evento" — Fin de Curso, mismo patrón que los 6
@@ -645,6 +663,7 @@
   --sombra: 0 8px 20px rgba(2, 132, 199, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: #1B3A6B;
 }
 
 /* ---------- 3 temas de recompensa nuevos (Fase 10) ----------
@@ -682,6 +701,7 @@
      único real 400, declarado como rango "400 900" para que 600/700
      usen el glifo tal cual sin negrita sintética). */
   --font-encabezados: "Anton", var(--fuente-titulos);
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="laboratorio-ciencia"] {
@@ -709,6 +729,7 @@
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
+  --color-borde-activo: var(--color-foco);
 }
 
 :root[data-theme="terminal-cian"] {
@@ -742,6 +763,7 @@
      está activo — el resto de temas/páginas nunca la descargan. */
   --font-encabezados: "IBM Plex Mono", var(--fuente-titulos);
   --font-cuerpo: "IBM Plex Mono", var(--fuente-base);
+  --color-borde-activo: var(--color-foco);
 }
 
 /* Turquesa siempre disponible como color secundario de marca (badges, tags) */
@@ -1752,68 +1774,85 @@ a {
   }
 }
 
-/* 3F: atajos de Trabajos (trimestre-N-practica.html), entre el banner y
-   <main>. Una sola fila con scroll horizontal sin barra visible; los chips
-   no tienen estado activo (son atajos, no navegación con "página actual").
-   Tokens del chip copiados de .filtro-burbuja-chip (que no se toca).
-   Indicio de "hay más": degradado a transparente en el borde final (~2rem)
-   y el último chip queda cortado. El padding vertical (8px) es mayor que
-   ancho + offset del anillo de foco (3px + 2px) para que no se recorte. */
-.atajos-trabajos {
+/* B1: "Más de esta secuencia" (trimestre-N-practica.html), al final de
+   <main>. Lista vertical de filas (.atajo-fila): cuadro de ícono de 40 px,
+   nombre y flecha ›. Sin tarjeta ni sombra; un separador de 1 px solo entre
+   filas visibles (las ocultas con [hidden] por grupo/fecha/filtro no dejan
+   líneas sueltas). Sin estado activo: son atajos, no navegación. Pares de
+   color ya validados: --color-texto sobre --color-superficie-baja y sobre
+   --color-fondo; el anillo de foco es --color-foco. */
+.atajos-trabajos__lista {
   display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  padding: 0.5rem 1.5rem; /* 1.5rem = padding lateral de .seccion */
-  scroll-padding-inline: 1.5rem 3rem; /* un chip enfocado no queda bajo el degradado */
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  flex-direction: column;
+  max-width: 36rem;
 }
 
-.atajos-trabajos::-webkit-scrollbar {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .atajos-trabajos {
-    padding-inline: var(--margen-desktop);
-    scroll-padding-inline: var(--margen-desktop) 3rem;
-  }
-}
-
-.atajo-chip {
-  display: inline-flex;
+.atajo-fila {
+  display: flex;
   align-items: center;
-  flex-shrink: 0;
-  min-height: 44px; /* objetivo táctil */
-  padding: 0 1rem;
-  background-color: var(--color-superficie-alterna);
+  gap: 0.875rem;
+  min-height: 56px; /* >= 44 px: objetivo táctil */
+  padding: 0.5rem 0;
   color: var(--color-texto);
-  /* No hay token de borde fuerte: --color-texto-suave da >=3:1 contra
-     --color-fondo (medido en los 20 temas, ver reporte 3F). */
-  border: 1px solid var(--color-texto-suave);
-  border-radius: var(--radio-full);
-  font-size: var(--tamano-fuente-secundario);
-  font-weight: 600;
-  white-space: nowrap;
   text-decoration: none;
 }
 
-.atajo-chip[hidden] {
-  display: none; /* inline-flex le ganaría al atributo hidden */
+.atajo-fila[hidden] {
+  display: none; /* display:flex le ganaría al atributo hidden */
+}
+
+.atajo-fila:not([hidden]) ~ .atajo-fila:not([hidden]) {
+  border-top: 1px solid var(--color-borde);
+}
+
+.atajo-fila__icono {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md, 10px);
+  background-color: var(--color-superficie-baja);
+  color: var(--color-texto);
+}
+
+.atajo-fila__nombre {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--tamano-fuente-cuerpo-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.atajo-fila__flecha {
+  flex: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-texto-suave);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .atajo-chip:hover {
-    background-color: var(--color-superficie);
+  .atajo-fila:hover .atajo-fila__icono {
     border-color: var(--color-texto);
+  }
+
+  .atajo-fila:hover .atajo-fila__flecha {
+    color: var(--color-texto);
   }
 }
 
-.atajo-chip:focus-visible {
+.atajo-fila:focus-visible {
   outline: 3px solid var(--color-foco);
   outline-offset: 2px;
+  border-radius: var(--radio-sm, 6px);
+}
+
+/* Si el filtro de contadores o el grupo dejan todas las filas ocultas, no
+   queda ni el título. */
+.atajos-trabajos:not(:has(.atajo-fila:not([hidden]))) {
+  display: none;
 }
 
 /* Con el índice lateral activo los atajos sobran. Misma consulta que
@@ -1822,6 +1861,135 @@ a {
   .atajos-trabajos {
     display: none;
   }
+}
+
+/* A2-2: contadores de Trabajos (#contadores-trabajos, trimestre-N-practica.html),
+   dentro de <main> antes de Próximas fechas. Mismo ancho y márgenes que
+   .aviso-progreso-trabajos. Ocultos con [data-oculto] (no con [hidden]: la
+   regla global [hidden] lleva !important y no dejaría reservar el alto);
+   mientras el progreso carga (html[data-estado-progreso="cargando"]) se
+   reserva su alto con visibility para que nada salte cuando aparecen; con
+   "error" no se muestran (el aviso con Reintentar ocupa su lugar). Colores
+   de estado = .badge-estado[data-estado] (fijos en todos los temas);
+   Vencido: superficie + texto + contorno rojo. */
+.contadores-trabajos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 0;
+  container: contadores-trabajos / inline-size;
+}
+
+.contadores-trabajos[data-oculto] {
+  display: none;
+}
+
+html[data-estado-progreso="cargando"] .contadores-trabajos,
+html[data-estado-progreso="cargando"] .contadores-trabajos[data-oculto] {
+  display: grid;
+  visibility: hidden;
+}
+
+html[data-estado-progreso="error"] .contadores-trabajos {
+  display: none;
+}
+
+.contador-trabajo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: 4.5rem;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid var(--color-texto-suave);
+  border-radius: var(--radio-md);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.contador-trabajo__numero {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ícono y palabra en una sola línea (mismos íconos que .badge-estado: ✅
+   Entregado, Por hacer sin ícono, ⚠️ Vencido). Si el bloque es tan angosto
+   que "✅ Entregado" no cabe, la container query de abajo apila ícono
+   sobre palabra en los 3 contadores a la vez, nunca en uno solo. El corte
+   va en rem: escala con --escala-texto igual que el texto. Medido: los 3
+   en una línea piden ~18.94rem de bloque; a 360 px el bloque mide 19.5rem
+   con texto Normal (cabe) y menos de 17rem con Grande/Muy grande (apila). */
+.contador-trabajo__etiqueta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@container contadores-trabajos (max-width: 19.25rem) {
+  .contador-trabajo__etiqueta {
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+}
+
+.contador-trabajo[data-estado="pendiente"] {
+  background-color: var(--color-estado-pendiente);
+  color: #2A1D02;
+}
+
+.contador-trabajo[data-estado="completada"] {
+  background-color: var(--color-estado-completado);
+  color: #04211D;
+}
+
+/* Contorno con box-shadow inset (no outline) para dejar el outline libre
+   a los anillos de foco y de activo. */
+.contador-trabajo[data-estado="atrasada"] {
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: inset 0 0 0 2px var(--color-borde-vencido);
+}
+
+/* Activo (filtro, A2-2d): anillo --color-borde-activo separado 3px del
+   botón, así queda sobre el fondo de la página (par validado) y se
+   distingue también del relleno turquesa de Entregado en temas oscuros.
+   Con foco de teclado, el anillo de :focus-visible lo reemplaza. */
+.contador-trabajo[aria-pressed="true"] {
+  outline: 3px solid var(--color-borde-activo);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contador-trabajo:hover {
+    border-color: var(--color-texto);
+  }
+}
+
+.contador-trabajo:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 5px;
+}
+
+/* A2-2d: "No tienes trabajos …" cuando el filtro de los contadores deja
+   vacías las 3 listas. Mismo ancho que .contadores-trabajos; color y
+   tamaño de .sin-resultados. */
+.filtro-trabajos-vacio {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 0;
+  text-align: center;
 }
 
 /* ---------- Navegación ---------- */
@@ -2359,10 +2527,8 @@ summary {
 }
 
 .tarjeta-ahora__faltan {
-  margin: 0;
-  font-size: var(--tamano-fuente-cuerpo);
+  white-space: nowrap;
   font-weight: 700;
-  color: var(--color-texto);
 }
 
 .tarjeta-ahora__acciones {
@@ -2384,8 +2550,7 @@ summary {
   color: var(--color-texto-suave);
 }
 
-.tarjeta-ahora__aviso[hidden],
-.tarjeta-ahora__faltan[hidden] {
+.tarjeta-ahora__aviso[hidden] {
   display: none;
 }
 
@@ -2685,6 +2850,51 @@ summary {
 
 #trimestres .tarjeta-trimestre[data-estado="proximamente"] .tarjeta-trimestre__numero {
   opacity: 0.6;
+}
+
+/* Etiqueta "Próximamente": candado dibujado + texto en --color-texto sobre
+   --color-superficie-baja (par ya validado en validate_palette.js). */
+.tarjeta-trimestre[data-estado="proximamente"] .tarjeta-trimestre__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--color-texto);
+}
+
+.tarjeta-trimestre__candado {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Aviso de ancla inexistente (#aviso-ancla, creado por JS en
+   avisarAnclaInexistente()): pastilla discreta sobre la barra inferior,
+   sin captar clics. --color-texto sobre --color-superficie es un par ya
+   validado; el borde usa --color-texto-suave (>=3:1 contra el fondo). */
+.aviso-ancla {
+  position: fixed;
+  left: 50%;
+  bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1005; /* sobre el riel (1000); no capta clics */
+  max-width: calc(100vw - 2rem);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  border: 1px solid var(--color-texto-suave);
+  border-radius: var(--radio-full);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+.aviso-ancla:empty {
+  display: none;
 }
 
 /* ---------- Neutralizar destacados turquesa dentro de Inicio ---------- */
@@ -3110,6 +3320,216 @@ summary {
   background-color: transparent;
 }
 
+/* ---------- Tema de esta semana (trimestre-N.html, encima del Temario).
+   Tarjeta del tablero "Pulido · Estudiar": franja turquesa de 4 px arriba.
+   Solo tokens ya validados: texto / texto-suave sobre --color-superficie; el
+   botón es .boton-primario (par propio ya validado). ---------- */
+.seccion--tema-semana {
+  padding-bottom: 0;
+}
+
+.seccion--tema-semana > h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  color: var(--color-texto);
+}
+
+.tema-semana__tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 1.25rem;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-top: 4px solid var(--color-turquesa);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  color: var(--color-texto);
+}
+
+.tema-semana__tema {
+  margin: 0;
+  font-family: var(--font-encabezados);
+  font-size: var(--tamano-fuente-titular);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.tema-semana__trabajo,
+.tema-semana__fecha,
+.tema-semana__nota {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tema-semana__trabajo {
+  color: var(--color-texto-suave);
+}
+
+.tema-semana__trabajo strong {
+  color: var(--color-texto);
+}
+
+.tema-semana__fecha {
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.tema-semana__nota {
+  font-size: var(--tamano-fuente-secundario);
+  color: var(--color-texto-suave);
+}
+
+.tema-semana__boton {
+  margin-top: 0.25rem;
+}
+
+.tema-semana__boton:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+/* ---------- Secuencia activa de Estudiar: línea "Secuencia N · nombre" +
+   "Cambiar secuencia" sobre Infografías, Presentaciones y Videos. Solo tokens
+   ya validados (texto / texto-suave sobre la superficie de la sección). ---------- */
+.secuencia-activa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  margin: 0 0 0.75rem;
+  font-size: var(--tamano-fuente-secundario);
+}
+
+.secuencia-activa[hidden] {
+  display: none;
+}
+
+.secuencia-activa__texto {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.secuencia-activa__enlace {
+  display: inline-flex;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  font-weight: 600;
+  color: var(--color-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.secuencia-activa__enlace:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+/* ---------- Para repasar (trimestre-N.html): 3 atajos a Infografías,
+   Presentaciones y Videos. Solo tokens ya validados: texto / texto-suave
+   sobre --color-superficie y texto sobre --color-superficie-alterna (icono).
+   Móvil (<900 px): una columna de filas con el icono a la izquierda; en 3
+   columnas de ~98 px "Presentaciones" no cabe sin partirse. Desde 900 px:
+   3 columnas como en el tablero "Final · Estudiar celular". ---------- */
+.seccion--repasar {
+  padding-top: 0;
+}
+
+.repasar__cuadricula {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+}
+
+.repasar__tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 4.5rem;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  box-sizing: border-box;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.repasar__tarjeta:hover {
+  border-color: var(--color-borde-activo);
+}
+
+.repasar__tarjeta:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.repasar__icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 12px;
+  background-color: var(--color-superficie-alterna);
+  color: var(--color-texto);
+}
+
+.repasar__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.repasar__titulo {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.repasar__conteo {
+  min-height: 1.25em;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  color: var(--color-texto-suave);
+}
+
+@media (min-width: 900px) {
+  .repasar__cuadricula {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .repasar__tarjeta {
+    padding: 1rem 1.125rem;
+    min-height: 5rem;
+  }
+
+  .repasar__titulo {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .repasar__tarjeta {
+    transition: border-color 0.15s ease;
+  }
+}
+
 .seccion__nota-leyenda {
   margin: 0.5rem 0 0;
   font-size: var(--tamano-fuente-secundario);
@@ -3170,7 +3590,6 @@ summary {
   font-size: var(--tamano-fuente-meta-micro);
   font-weight: 600;
   color: var(--color-texto-suave);
-  text-transform: uppercase;
 }
 
 .aviso-tarjeta__cuerpo {
@@ -4375,6 +4794,23 @@ summary {
   color: var(--color-primario);
 }
 
+/* Pestañas del Temario (#contenedor-temario): el turquesa del título/línea
+   activos de arriba falla en los temas claros (1.1–4.1:1 sobre el fondo),
+   así que aquí el título conserva --color-texto y la pestaña activa se marca
+   con una línea de --color-borde-activo (par ya validado a 3:1 sobre fondo y
+   superficie en los 20 temas, ver validate_palette). Trabajos no cambia. */
+#contenedor-temario > .tablist-secuencias .tablist-secuencias__tab {
+  min-height: 44px;
+}
+
+#contenedor-temario > .tablist-secuencias .tablist-secuencias__tab--activo {
+  border-bottom-color: var(--color-borde-activo);
+}
+
+#contenedor-temario > .tablist-secuencias .tablist-secuencias__tab--activo .tablist-secuencias__tab-titulo {
+  color: var(--color-texto);
+}
+
 /* Grupo no seleccionado en modo "pestañas" — el <details> sigue
    open=true (contenido en el DOM, accesible/imprimible), solo se oculta
    visualmente. */
@@ -4833,6 +5269,33 @@ summary {
   gap: 0.5rem;
 }
 
+/* Tarjetas de Trabajos (Tareas, Actividades, Proyectos): la cabecera va
+   siempre en dos filas, en cualquier ancho y tamaño de texto. Título
+   arriba a todo el ancho (el padding-right del <summary> sigue dejando
+   sitio a la ▾ absoluta de la esquina) e insignias (grupo, formato, 🏆)
+   debajo, sin encogerse ni partir su texto ("✍️ Físico" en una línea).
+   Antes compartían fila y el título se partía palabra por palabra en
+   tarjetas angostas o con texto grande. */
+.tarjeta-tarea .tarjeta__cabecera,
+.tarjeta-actividad .tarjeta__cabecera,
+.tarjeta-proyecto .tarjeta__cabecera {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.tarjeta-tarea .tarjeta__cabecera > h3,
+.tarjeta-actividad .tarjeta__cabecera > h3,
+.tarjeta-proyecto .tarjeta__cabecera > h3 {
+  flex-basis: 100%;
+}
+
+.tarjeta-tarea .tarjeta__cabecera > :not(h3),
+.tarjeta-actividad .tarjeta__cabecera > :not(h3),
+.tarjeta-proyecto .tarjeta__cabecera > :not(h3) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .tarjeta h3 {
   margin: 0;
   font-size: var(--tamano-fuente-subtitulo-tarjeta);
@@ -5161,8 +5624,6 @@ summary {
 .resumen-asistencia__etiqueta {
   font-size: var(--tamano-fuente-meta-micro);
   color: var(--color-texto-suave);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .indicador-progreso {
@@ -5177,6 +5638,29 @@ summary {
 .indicador-progreso__aviso-sesion {
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
+  color: var(--color-texto-suave);
+}
+
+/* A2-2e: en las tarjetas de Trabajos el estado va en el <summary> (se ve
+   también con la tarjeta cerrada), sin la línea separadora del cuerpo. */
+.tarjeta-tarea__resumen > .indicador-progreso,
+.tarjeta-actividad__resumen > .indicador-progreso,
+.tarjeta-proyecto__resumen > .indicador-progreso {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* A2-2e: botón Entregar de la tarjeta del trabajo más próximo (alineado
+   con el enlace de instrucciones de abajo) y nota si está vencido (mismo
+   tono que .tarjeta-ahora__aviso de Inicio). */
+.tarjeta > .tarjeta__entregar {
+  align-self: flex-start;
+}
+
+.tarjeta__aviso-vencido {
+  margin: 0;
+  font-size: var(--tamano-fuente-secundario);
   color: var(--color-texto-suave);
 }
 
@@ -6464,7 +6948,6 @@ summary {
   text-align: center;
   font-weight: 700;
   color: var(--color-texto);
-  text-transform: capitalize;
 }
 
 .calendario__grid {
@@ -6628,7 +7111,6 @@ summary {
   font-size: var(--tamano-fuente-meta-micro);
   font-weight: 600;
   color: var(--color-texto-suave);
-  text-transform: uppercase;
 }
 
 .evento-item__info h4 {
@@ -8357,14 +8839,6 @@ summary {
   color: var(--color-texto);
 }
 
-.entrega__actualizacion-automatica strong {
-  color: var(--color-primario);
-}
-
-:root[data-theme="oscuro"] .entrega__actualizacion-automatica strong {
-  color: var(--color-turquesa);
-}
-
 /* ---------- Perfil del docente ---------- */
 .tarjeta-docente {
   display: flex;
@@ -8636,9 +9110,7 @@ summary {
 .tabla-horario thead th {
   color: var(--color-texto-suave);
   font-weight: 700;
-  text-transform: uppercase;
   font-size: var(--tamano-fuente-encabezado-tabla);
-  letter-spacing: 0.03em;
 }
 
 .tabla-horario tbody tr:last-child td {
@@ -9406,9 +9878,7 @@ summary {
 .tabla-materiales thead th {
   color: var(--color-texto-suave);
   font-weight: 700;
-  text-transform: uppercase;
   font-size: var(--tamano-fuente-encabezado-tabla);
-  letter-spacing: 0.03em;
   white-space: nowrap;
 }
 
@@ -10115,14 +10585,33 @@ summary {
   background-color: rgba(42, 29, 2, 0.1);
 }
 
-/* --alto-toast-modo-demo: no es un valor medido a mano (a diferencia
-   de --alto-franja-independencia, que sí puede serlo porque es una
-   línea de 8px fija) — el toast crece con el texto según viewport, así
-   que 3.25rem es una estimación conservadora para una sola línea de
-   texto + padding; si el texto llega a partirse en 2 líneas en una
-   pantalla muy angosta, el toast igual queda visible completo (el
-   padding-top de abajo solo evita que TAPE contenido, no necesita ser
-   milimétricamente exacto). */
+/* Móvil: solo "Modo Demo activo" visible para que quepa en una línea con el
+   botón; el detalle se oculta visualmente pero lo sigue leyendo el lector
+   de pantalla (mismo patrón que .sr-only). */
+@media (max-width: 480px) {
+  #toast-modo-demo {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .toast-modo-demo__detalle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* --alto-toast-modo-demo: ahora lo mide JS (activarToastModoDemo, con
+   ResizeObserver) porque el toast crece con el texto y el ancho de
+   ventana; se escribe inline en body y gana a esta regla. 3.25rem es solo
+   el valor inicial/respaldo (una línea de texto + padding) hasta que JS
+   mide. */
 body.modo-demo-toast-visible {
   --alto-toast-modo-demo: 3.25rem;
 }
@@ -11231,14 +11720,16 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
      secciones normales (antes invadía ese padding). */
   body:has(.riel) .seccion:not(.seccion--alterna),
   body:has(.riel) .seccion--alterna > *,
-  body:has(.riel) .aviso-progreso-trabajos {
+  body:has(.riel) .aviso-progreso-trabajos,
+  body:has(.riel) .contadores-trabajos {
     margin-left: max(0px, calc(50% - 590px - 30px));
     margin-right: auto;
   }
 
   body:has(.barra-lateral) .seccion:not(.seccion--alterna),
   body:has(.barra-lateral) .seccion--alterna > *,
-  body:has(.barra-lateral) .aviso-progreso-trabajos {
+  body:has(.barra-lateral) .aviso-progreso-trabajos,
+  body:has(.barra-lateral) .contadores-trabajos {
     margin-left: max(0px, calc(50% - 590px - 128px));
     margin-right: auto;
   }

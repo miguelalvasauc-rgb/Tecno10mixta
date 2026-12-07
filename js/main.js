@@ -1008,6 +1008,7 @@ const DATOS_TAREAS = {
   1: [
     {
       id: "t5",
+      temaId: "tm1-1",
       secuencia: "🧠 Secuencia 1 — Inteligencia Artificial · Proyecto: Mi Chatbot en Papel",
       grupo: "todos",
       titulo: "Detective de IA en mi casa",
@@ -1033,6 +1034,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t6",
+      temaId: "tm1-2",
       secuencia: "🧠 Secuencia 1 — Inteligencia Artificial · Proyecto: Mi Chatbot en Papel",
       grupo: "todos",
       titulo: "Mi diálogo con un asistente virtual",
@@ -1057,6 +1059,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t7",
+      temaId: "tm1-4",
       secuencia: "🧠 Secuencia 1 — Inteligencia Artificial · Proyecto: Mi Chatbot en Papel",
       grupo: "todos",
       titulo: "La IA y mi creatividad",
@@ -1082,6 +1085,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t8",
+      temaId: "tm1-6",
       secuencia: "🥽 Secuencia 2 — Realidad Virtual · Proyecto: Mi Metaverso Educativo",
       grupo: "todos",
       titulo: "Cazador de AR/VR",
@@ -1105,6 +1109,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t9",
+      temaId: "tm1-6",
       secuencia: "🥽 Secuencia 2 — Realidad Virtual · Proyecto: Mi Metaverso Educativo",
       grupo: "todos",
       titulo: "Mi casa en Realidad Aumentada",
@@ -1127,6 +1132,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t10",
+      temaId: "tm1-7",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Noticia del futuro",
@@ -1149,6 +1155,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t11",
+      temaId: "tm1-9",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Detective de Robots",
@@ -1172,6 +1179,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t12",
+      temaId: "tm1-11",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Mi rutina como algoritmo",
@@ -1194,6 +1202,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t13",
+      temaId: "tm1-12",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Mi robot ideal — Boceto inicial",
@@ -1221,6 +1230,7 @@ const DATOS_TAREAS = {
     // ===== SECUENCIA 4: CIENCIA DE DATOS =====
     {
       id: "t-s4-1",
+      temaId: "tm2-1",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "🔍 Detective de Datos en mi Vida",
@@ -1243,6 +1253,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s4-2",
+      temaId: "tm2-1",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "📊 Mi Semana en Números",
@@ -1267,6 +1278,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s4-3",
+      temaId: "tm2-2",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "🕵️‍♂️ El Algoritmo me Vigila",
@@ -1292,6 +1304,7 @@ const DATOS_TAREAS = {
     // ===== SECUENCIA 5: HOJAS DE CÁLCULO =====
     {
       id: "t-s5-1",
+      temaId: "tm2-5",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -1322,6 +1335,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s5-2",
+      temaId: "tm2-4",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -1350,6 +1364,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s5-3",
+      temaId: "tm2-5",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -1383,6 +1398,7 @@ const DATOS_TAREAS = {
     // ===== SECUENCIA 6: SEGURIDAD DIGITAL Y CIUDADANÍA =====
     {
       id: "t-s6-1",
+      temaId: "tm2-7",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -1411,6 +1427,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s6-2",
+      temaId: "tm2-8",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -1441,6 +1458,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s6-3",
+      temaId: "tm2-9",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -1473,6 +1491,7 @@ const DATOS_TAREAS = {
     // ===== SECUENCIA 7: SOLUCIONES DIGITALES =====
     {
       id: "t-s7-1",
+      temaId: "tm3-1",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "🔍 Detective de Soluciones Digitales",
@@ -1490,6 +1509,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s7-2",
+      temaId: "tm3-1",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "📝 Mi Rutina como Algoritmo Mejorado",
@@ -1508,6 +1528,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s7-3",
+      temaId: "tm3-3",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "🎨 Mi App Ideal — Boceto en Papel",
@@ -1527,6 +1548,7 @@ const DATOS_TAREAS = {
     // ===== SECUENCIA 8: DISEÑO WEB =====
     {
       id: "t-s8-1",
+      temaId: "tm3-5",
       secuencia: "🌐 Secuencia 8 — Diseño Web · Proyecto: Mi Portafolio Web en Papel",
       grupo: "todos",
       titulo: "🔍 Crítico de Sitios Web",
@@ -1544,6 +1566,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s8-2",
+      temaId: "tm3-5",
       secuencia: "🌐 Secuencia 8 — Diseño Web · Proyecto: Mi Portafolio Web en Papel",
       grupo: "todos",
       titulo: "📝 Mi Sitio Web en Papel — Wireframe",
@@ -1579,6 +1602,7 @@ const DATOS_TAREAS = {
     // ===== SECUENCIA 9: PROTOTIPOS IOT =====
     {
       id: "t-s9-1",
+      temaId: "tm3-8",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "🔍 Detective de IoT",
@@ -1596,6 +1620,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s9-2",
+      temaId: "tm3-7",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "📝 Mi Primer MVP en Papel",
@@ -1613,6 +1638,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s9-3",
+      temaId: "tm3-9",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "🎤 Mi Pitch de 3 Minutos — Escrito",
@@ -1743,6 +1769,7 @@ const DATOS_ACTIVIDADES = {
   1: [
     {
       id: "a4",
+      temaId: "tm1-1",
       secuencia: "🧠 Secuencia 1 — Inteligencia Artificial · Proyecto: Mi Chatbot en Papel",
       grupo: "todos",
       titulo: "Rompecabezas de Conceptos",
@@ -1768,6 +1795,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a5",
+      temaId: "tm1-4",
       secuencia: "🧠 Secuencia 1 — Inteligencia Artificial · Proyecto: Mi Chatbot en Papel",
       grupo: "todos",
       titulo: "Teatro de Chatbots",
@@ -1816,6 +1844,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a7",
+      temaId: "tm1-6",
       secuencia: "🥽 Secuencia 2 — Realidad Virtual · Proyecto: Mi Metaverso Educativo",
       grupo: "todos",
       titulo: "Juego de Cartas AR/VR/MR",
@@ -1840,6 +1869,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a8",
+      temaId: "tm1-5",
       secuencia: "🥽 Secuencia 2 — Realidad Virtual · Proyecto: Mi Metaverso Educativo",
       grupo: "todos",
       titulo: "Construcción de Mundos Virtuales",
@@ -1863,6 +1893,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a9",
+      temaId: "tm1-7",
       secuencia: "🥽 Secuencia 2 — Realidad Virtual · Proyecto: Mi Metaverso Educativo",
       grupo: "todos",
       titulo: "Tribunal del Metaverso",
@@ -1886,6 +1917,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a10",
+      temaId: "tm1-9",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Simulación de Fábrica Robotizada",
@@ -1909,6 +1941,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a11",
+      temaId: "tm1-10",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Programación en Papel: El Laberinto",
@@ -1932,6 +1965,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a12",
+      temaId: "tm1-11",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Estación de Sensores",
@@ -1957,6 +1991,7 @@ const DATOS_ACTIVIDADES = {
     // ===== SECUENCIA 4: CIENCIA DE DATOS =====
     {
       id: "a-s4-1",
+      temaId: "tm2-1",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "🏭 La fábrica de datos del grupo",
@@ -1984,6 +2019,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s4-2",
+      temaId: "tm2-3",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "📊 Analiza y grafica",
@@ -2011,6 +2047,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s4-3",
+      temaId: "tm2-2",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "🤖 El reclutador robot",
@@ -2067,6 +2104,7 @@ const DATOS_ACTIVIDADES = {
     // ===== SECUENCIA 5: HOJAS DE CÁLCULO =====
     {
       id: "a-s5-1",
+      temaId: "tm2-4",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -2096,6 +2134,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s5-2",
+      temaId: "tm2-5",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -2126,6 +2165,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s5-3",
+      temaId: "tm2-6",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -2156,6 +2196,7 @@ const DATOS_ACTIVIDADES = {
     // ===== SECUENCIA 6: SEGURIDAD DIGITAL Y CIUDADANÍA =====
     {
       id: "a-s6-1",
+      temaId: "tm2-7",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "fisico",
@@ -2185,6 +2226,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s6-2",
+      temaId: "tm2-8",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "fisico",
@@ -2245,6 +2287,7 @@ const DATOS_ACTIVIDADES = {
     // ===== SECUENCIA 7: SOLUCIONES DIGITALES =====
     {
       id: "a-s7-1",
+      temaId: "tm3-1",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "🧩 Rompecabezas de Pensamiento Computacional",
@@ -2264,6 +2307,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s7-2",
+      temaId: "tm3-1",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "🏭 La Fábrica de Algoritmos",
@@ -2283,6 +2327,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s7-3",
+      temaId: "tm3-3",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "🚀 Simulacro de Hackatón",
@@ -2304,6 +2349,7 @@ const DATOS_ACTIVIDADES = {
     // ===== SECUENCIA 8: DISEÑO WEB =====
     {
       id: "a-s8-1",
+      temaId: "tm3-5",
       secuencia: "🌐 Secuencia 8 — Diseño Web · Proyecto: Mi Portafolio Web en Papel",
       grupo: "todos",
       titulo: "🏗️ Arquitectos de la Información",
@@ -2323,6 +2369,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s8-2",
+      temaId: "tm3-4",
       secuencia: "🌐 Secuencia 8 — Diseño Web · Proyecto: Mi Portafolio Web en Papel",
       grupo: "todos",
       titulo: "💻 Mi Primera Página en Bloc de Notas",
@@ -2343,6 +2390,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s8-3",
+      temaId: "tm3-4",
       secuencia: "🌐 Secuencia 8 — Diseño Web · Proyecto: Mi Portafolio Web en Papel",
       grupo: "todos",
       titulo: "🎨 CSS en Papel: Dando Estilo a mi Web",
@@ -2364,6 +2412,7 @@ const DATOS_ACTIVIDADES = {
     // ===== SECUENCIA 9: PROTOTIPOS IOT =====
     {
       id: "a-s9-1",
+      temaId: "tm3-7",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "🧠 Design Thinking Express",
@@ -2383,6 +2432,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s9-2",
+      temaId: "tm3-8",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "🔌 Estación de Sensores y Actuadores",
@@ -2402,6 +2452,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s9-3",
+      temaId: "tm3-9",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "🚀 Hackatón Final: Prototipo IoT",
@@ -2431,6 +2482,7 @@ const DATOS_PROYECTOS = {
   1: [
     {
       id: "p3",
+      temaId: "tm1-4",
       secuencia: "🧠 Secuencia 1 — Inteligencia Artificial · Proyecto: Mi Chatbot en Papel",
       grupo: "todos",
       titulo: "Mi Chatbot en Papel",
@@ -2456,6 +2508,7 @@ const DATOS_PROYECTOS = {
     },
     {
       id: "p4",
+      temaId: "tm1-7",
       secuencia: "🥽 Secuencia 2 — Realidad Virtual · Proyecto: Mi Metaverso Educativo",
       grupo: "todos",
       titulo: "Mi Metaverso Educativo",
@@ -2482,6 +2535,7 @@ const DATOS_PROYECTOS = {
     },
     {
       id: "p5",
+      temaId: "tm1-12",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Diseña tu Robot Ideal",
@@ -2511,6 +2565,7 @@ const DATOS_PROYECTOS = {
   2: [
     {
       id: "p-s4",
+      temaId: "tm2-3",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "Mi Análisis de Datos Escolar",
@@ -2539,6 +2594,7 @@ const DATOS_PROYECTOS = {
     },
     {
       id: "p-s5",
+      temaId: "tm2-6",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -2610,6 +2666,7 @@ const DATOS_PROYECTOS = {
   3: [
     {
       id: "p-s7",
+      temaId: "tm3-3",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "Mi Solución Digital Social",
@@ -2633,6 +2690,7 @@ const DATOS_PROYECTOS = {
     },
     {
       id: "p-s8",
+      temaId: "tm3-4",
       secuencia: "🌐 Secuencia 8 — Diseño Web · Proyecto: Mi Portafolio Web en Papel",
       grupo: "todos",
       titulo: "Mi Portafolio Web en Papel",
@@ -2657,6 +2715,7 @@ const DATOS_PROYECTOS = {
     },
     {
       id: "p-s9",
+      temaId: "tm3-7",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "Mi Prototipo Tecnológico Integrador",
@@ -4421,6 +4480,20 @@ let estadoCargaProgreso = null;
 // reciente (no pisa a una más nueva).
 let generacionCargaProgreso = 0;
 let sincronizacionProgresoEnCurso = null;
+// Sincronización de perfil/progreso en vuelo (ver sincronizarPerfilActivo):
+// llamadas solapadas comparten esta misma promesa en vez de repetir las
+// consultas a "perfiles" y "progreso".
+let sincronizacionPerfilEnCurso = null;
+// La PRIMERA sincronización de la página (la arranque DOMContentLoaded,
+// INITIAL_SESSION o el guard de admin.html). Resuelve con el user.id que
+// leyó (null sin sesión). DOMContentLoaded la reutiliza y el evento
+// INITIAL_SESSION la usa para no repetir la carga del mismo usuario.
+let promesaCargaInicialPerfil = null;
+// user.id de la sesión según el último SIGNED_IN / SIGNED_OUT / USER_UPDATED
+// (null = sin sesión; undefined = ningún evento de ese tipo todavía). Una
+// sincronización que leyó OTRO user.id descarta su resultado en vez de
+// aplicarlo (ver ejecutarSincronizacionPerfil).
+let idSesionVigente = undefined;
 const LIMITE_CARGA_PROGRESO_MS = 10000;
 const TEXTO_CARGANDO_PROGRESO = "Cargando tu progreso…";
 const TEXTO_ERROR_PROGRESO = "No se pudo cargar tu progreso";
@@ -5092,6 +5165,38 @@ function obtenerPendientesOrdenados(pendientes, grupo) {
     .sort((a, b) => a.iso.localeCompare(b.iso));
 }
 
+// A2-2: trabajo "más próximo" entre candidatos [{ tipo, item }] ya filtrados
+// por grupo: el primero sin entregar con la fecha más antigua, vencido
+// incluido — la misma regla que "Lo que te toca ahora" de Inicio. Sin DOM:
+// la usan construirTarjetaAhora() (Inicio) y las prácticas (TRIMESTRE_ACTUAL).
+// Devuelve { tipo, item, iso } o null si no queda ningún pendiente con fecha.
+function elegirTrabajoProximo(trimestre, grupo, candidatos) {
+  const pendientes = candidatos.filter(({ tipo, item }) => !itemEstaCompletado(tipo, item.id, trimestre));
+  return obtenerPendientesOrdenados(pendientes, grupo)[0] || null;
+}
+
+// A2-2d: estado de un trabajo para los contadores de Trabajos y su filtro
+// (data-estado-filtro de la tarjeta = data-filtro del botón). Única regla,
+// compartida con contarEstadosTrabajos() para que tarjetas y cifras siempre
+// cuadren. Mismo estado que Inicio (estadoEntregaInicio): "por-hacer"
+// agrupa pendiente, vence-hoy y los trabajos sin fecha. Sin DOM.
+function estadoFiltroTrabajo(tipo, item, trimestre, grupo) {
+  const estado = estadoEntregaInicio(tipo, item, trimestre, grupo);
+  if (estado === "completada") return "entregado";
+  if (estado === "atrasada") return "vencido";
+  return "por-hacer";
+}
+
+// A2-2: conteos de los contadores de Trabajos (trimestre-N-practica.html),
+// con la regla de estadoFiltroTrabajo(). Sin DOM.
+function contarEstadosTrabajos(trimestre, grupo, candidatos) {
+  const conteo = { "por-hacer": 0, entregado: 0, vencido: 0 };
+  candidatos.forEach(({ tipo, item }) => {
+    conteo[estadoFiltroTrabajo(tipo, item, trimestre, grupo)]++;
+  });
+  return conteo;
+}
+
 // Estado del semáforo (verde/amarillo/rojo) a partir de una lista ya
 // ordenada por obtenerPendientesOrdenados(). Rojo: al menos un pendiente
 // vencido (itemEstaVencido). Amarillo: nada vencido, pero algo vence en
@@ -5721,6 +5826,10 @@ async function renderizarTemario() {
     grupos.get(clave).push(item);
   });
 
+  // Un re-render (cambio de grupo o de sesión) conserva la pestaña elegida.
+  const tabActiva = contenedor.querySelector(':scope > [role="tablist"] [aria-selected="true"]');
+  const indiceConservado = tabActiva ? Number(tabActiva.dataset.indice) : undefined;
+
   contenedor.innerHTML = "";
   let indiceGlobal = 0;
   let indiceGrupo = 0;
@@ -5740,6 +5849,7 @@ async function renderizarTemario() {
 
     const conteoGrupo = document.createElement("p");
     conteoGrupo.className = "temario-grupo__conteo";
+    conteoGrupo.dataset.rol = "conteo-grupo"; // lo lee aplicarModoVistaSecuencia()
     conteoGrupo.textContent =
       itemsDelGrupo.length + " tema" + (itemsDelGrupo.length === 1 ? "" : "s");
 
@@ -5757,6 +5867,7 @@ async function renderizarTemario() {
     itemsDelGrupo.forEach((item) => {
       const tarjeta = document.createElement("article");
       tarjeta.className = "tarjeta-temario";
+      tarjeta.id = item.id; // ancla al tema (#tm2-1), ver activarPestanaTemarioDesdeHash()
 
       const imagen = document.createElement("div");
       imagen.className = "tarjeta-temario__imagen tarjeta-temario__imagen--" + ((indiceGlobal % 3) + 1);
@@ -5806,6 +5917,291 @@ async function renderizarTemario() {
     bloqueGrupo.appendChild(cuadriculaGrupo);
     contenedor.appendChild(bloqueGrupo);
   });
+
+  // La secuencia activa de la página manda sobre la pestaña conservada.
+  const secuenciaActiva = asegurarSecuenciaEstudiar();
+  const indiceSecuencia = Array.from(grupos.keys()).findIndex(
+    (nombre) => numeroDeSecuencia(nombre) === secuenciaActiva
+  );
+  aplicarVistaTemario(contenedor, indiceSecuencia !== -1 ? indiceSecuencia : indiceConservado);
+  if (!temarioHashActivado) {
+    temarioHashActivado = true;
+    window.addEventListener("hashchange", activarPestanaTemarioDesdeHash);
+    activarPestanaTemarioDesdeHash();
+  }
+}
+
+// El Temario va SIEMPRE en pestañas (tablero "Final · Estudiar celular"),
+// independiente de la preferencia Acordeón/Pestañas de Trabajos
+// (CLAVE_VISTA_SECUENCIAS), que aquí no se lee ni se escribe.
+//
+// Nombre corto de cada secuencia para su pestaña ("S4 · Datos"). No se puede
+// derivar del texto de la unidad ("Seguridad Digital" no produce "Ciber"),
+// así que va por número de secuencia. Una secuencia que no esté aquí usa
+// "Secuencia N", y sin número en el título, el título completo.
+const NOMBRE_CORTO_SECUENCIA = {
+  1: "IA",
+  2: "RV",
+  3: "Robótica",
+  4: "Datos",
+  5: "Hojas",
+  6: "Ciber",
+  7: "Soluciones",
+  8: "Web",
+  9: "IoT",
+};
+
+function etiquetaPestanaTemario(tituloUnidad) {
+  const coincidencia = String(tituloUnidad).match(/Secuencia\s+(\d+)/);
+  if (!coincidencia) return tituloUnidad;
+  const numero = coincidencia[1];
+  const corto = NOMBRE_CORTO_SECUENCIA[numero];
+  return corto ? "S" + numero + " · " + corto : "Secuencia " + numero;
+}
+
+let temarioHashActivado = false;
+
+function aplicarVistaTemario(contenedor, indiceInicial) {
+  aplicarModoVistaSecuencia(contenedor.id, {
+    vista: "pestanas",
+    tabpanel: true,
+    etiqueta: "Secuencias del temario",
+    etiquetaTab: etiquetaPestanaTemario,
+    indiceInicial,
+  });
+}
+
+/* ---------- Secuencia activa de Estudiar (trimestre-N.html) ----------
+   Una sola secuencia por página: las pestañas del Temario son el control y
+   Infografías, Presentaciones, Videos y "Para repasar" la siguen. El número de
+   cada ítem sale del texto: item.secuencia (infografías) o el prefijo
+   "Secuencia N:" del título (presentaciones y videos); sin número, se muestra
+   siempre. Todo sale de DATOS_* (estáticos), así que el cálculo es síncrono.
+   Orden del valor inicial: ancla de la URL > "Tema de esta semana" (cuando
+   resuelve, una sola vez y si el alumno no eligió antes) > preferencia
+   guardada > primera secuencia. */
+const CLAVE_SECUENCIA_ESTUDIAR = "secuenciaEstudiarT"; // + número de trimestre
+let secuenciaEstudiar = null; // número de secuencia (texto) que muestra la página
+let secuenciaEstudiarElegida = false; // el alumno ya eligió en esta carga
+let secuenciaTemaSemanaAplicada = false;
+
+function numeroDeSecuencia(texto) {
+  const coincidencia = String(texto ?? "").match(/Secuencia\s+(\d+)/);
+  return coincidencia ? coincidencia[1] : null;
+}
+
+function numerosSecuenciaEstudiar() {
+  const numeros = [];
+  (DATOS_TEMARIO[TRIMESTRE_ACTUAL] || []).forEach((tema) => {
+    const numero = numeroDeSecuencia(tema.unidad);
+    if (numero && !numeros.includes(numero)) numeros.push(numero);
+  });
+  return numeros;
+}
+
+function leerSecuenciaEstudiarGuardada() {
+  try {
+    return localStorage.getItem(CLAVE_SECUENCIA_ESTUDIAR + TRIMESTRE_ACTUAL);
+  } catch {
+    return null;
+  }
+}
+
+function guardarSecuenciaEstudiar(numero) {
+  try {
+    localStorage.setItem(CLAVE_SECUENCIA_ESTUDIAR + TRIMESTRE_ACTUAL, numero);
+  } catch {
+    // Sin almacenamiento: la secuencia solo vive en memoria.
+  }
+}
+
+// A qué secuencia pertenece el destino de un #ancla de Estudiar, aunque su
+// tarjeta no esté pintada ahora (otra secuencia). null si no es de Estudiar.
+function anclaDeEstudiar(hash) {
+  let id = String(hash ?? "").replace(/^#/, "");
+  if (!id) return null;
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // Hash mal codificado: se usa tal cual.
+  }
+  const t = TRIMESTRE_ACTUAL;
+  const busca = (lista, idDe, textoDe, seccion) => {
+    const item = (lista[t] || []).find((candidato) => idDe(candidato) === id);
+    return item ? { numero: numeroDeSecuencia(textoDe(item)), seccion } : null;
+  };
+  return (
+    busca(DATOS_TEMARIO, (i) => i.id, (i) => i.unidad, "temario") ||
+    busca(DATOS_INFOGRAFIAS, (i) => i.id, (i) => i.secuencia, "infografias") ||
+    busca(DATOS_PRESENTACIONES, (i) => "presentacion-" + i.id, (i) => i.titulo, "presentaciones") ||
+    busca(DATOS_VIDEOS, (i) => "video-" + i.id, (i) => i.titulo, "videos")
+  );
+}
+
+// Devuelve la secuencia activa; la primera vez la resuelve. null si el
+// trimestre no tiene secuencias (entonces nada se filtra).
+function asegurarSecuenciaEstudiar() {
+  if (secuenciaEstudiar) return secuenciaEstudiar;
+  const numeros = numerosSecuenciaEstudiar();
+  if (numeros.length === 0) return null;
+  const deAncla = anclaDeEstudiar(window.location.hash)?.numero;
+  const guardada = leerSecuenciaEstudiarGuardada();
+  if (deAncla && numeros.includes(deAncla)) {
+    secuenciaEstudiar = deAncla;
+    secuenciaEstudiarElegida = true; // el enlace manda sobre "Tema de esta semana"
+  } else if (guardada && numeros.includes(guardada)) secuenciaEstudiar = guardada;
+  else secuenciaEstudiar = numeros[0];
+  return secuenciaEstudiar;
+}
+
+// origen: "tab" (pestaña pulsada), "ancla" (enlace a un ítem de otra
+// secuencia) o "auto" (Tema de esta semana: no se guarda ni se anuncia).
+// Devuelve la promesa del repintado.
+function establecerSecuenciaEstudiar(numero, origen) {
+  numero = String(numero);
+  if (numero === secuenciaEstudiar) return Promise.resolve();
+  secuenciaEstudiar = numero;
+  if (origen !== "auto") {
+    secuenciaEstudiarElegida = true;
+    guardarSecuenciaEstudiar(numero);
+  }
+  // Ya con el estado puesto: la pestaña llama de vuelta pero ve el mismo número.
+  if (origen !== "tab") seleccionarPestanaSecuenciaEstudiar(numero);
+  if (origen !== "auto") anunciarSecuenciaEstudiar(numero);
+  return repintarSeccionesEstudiar();
+}
+
+function alSeleccionarPestanaTemario(tab) {
+  const numero = tab ? numeroDeSecuencia(tab.title) : null;
+  if (numero) establecerSecuenciaEstudiar(numero, "tab");
+}
+
+function seleccionarPestanaSecuenciaEstudiar(numero) {
+  const contenedor = document.getElementById("contenedor-temario");
+  const tablist = contenedor ? contenedor.querySelector(':scope > [role="tablist"]') : null;
+  if (!tablist) return;
+  const indice = Array.from(tablist.children).findIndex((tab) => numeroDeSecuencia(tab.title) === numero);
+  if (indice !== -1) seleccionarGrupoEnModoPestanas(contenedor, tablist, indice);
+}
+
+function repintarSeccionesEstudiar() {
+  return Promise.all([
+    renderizarInfografias(),
+    renderizarPresentaciones(),
+    renderizarVideos(),
+    renderizarParaRepasar(),
+  ]);
+}
+
+// "Tema de esta semana" solo propone la secuencia inicial: una vez, y solo si
+// el alumno todavía no eligió. Después manda lo que él elija.
+function aplicarSecuenciaTemaSemana(numero) {
+  if (secuenciaTemaSemanaAplicada || secuenciaEstudiarElegida) return;
+  secuenciaTemaSemanaAplicada = true;
+  if (numero && numerosSecuenciaEstudiar().includes(numero)) establecerSecuenciaEstudiar(numero, "auto");
+}
+
+// Deja en "items" solo los de la secuencia activa (los que no traen número se
+// conservan). campo: propiedad del ítem donde está "Secuencia N".
+function filtrarPorSecuenciaEstudiar(items, campo) {
+  const activa = asegurarSecuenciaEstudiar();
+  if (!activa) return items;
+  return items.filter((item) => {
+    const numero = numeroDeSecuencia(item[campo]);
+    return !numero || numero === activa;
+  });
+}
+
+// Línea "Secuencia N · nombre" + "Cambiar secuencia" encima del contenedor de
+// una sección filtrada. Se crea una vez y se actualiza en cada repintado.
+function actualizarLineaSecuenciaEstudiar(contenedor) {
+  const activa = asegurarSecuenciaEstudiar();
+  let linea = contenedor.previousElementSibling;
+  if (!linea || !linea.classList.contains("secuencia-activa")) {
+    if (!activa) return;
+    linea = document.createElement("div");
+    linea.className = "secuencia-activa";
+    const texto = document.createElement("p");
+    texto.className = "secuencia-activa__texto";
+    // Botón con aspecto de enlace: un href "#temario" activaría el manejador
+    // global de anclas, que mueve el foco a la sección.
+    const enlace = document.createElement("button");
+    enlace.type = "button";
+    enlace.className = "secuencia-activa__enlace";
+    enlace.textContent = "Cambiar secuencia";
+    enlace.addEventListener("click", (evento) => {
+      evento.preventDefault();
+      const contenedorTemario = document.getElementById("contenedor-temario");
+      const tablist = contenedorTemario ? contenedorTemario.querySelector(':scope > [role="tablist"]') : null;
+      if (!tablist) return;
+      tablist.scrollIntoView({ behavior: "instant", block: "start" });
+      const tabActiva = tablist.querySelector('[aria-selected="true"]');
+      if (tabActiva) tabActiva.focus({ preventScroll: true });
+    });
+    linea.append(texto, enlace);
+    contenedor.before(linea);
+  }
+  linea.hidden = !activa;
+  if (!activa) return;
+  const corto = NOMBRE_CORTO_SECUENCIA[activa];
+  linea.querySelector(".secuencia-activa__texto").textContent =
+    "Secuencia " + activa + (corto ? " · " + corto : "");
+}
+
+// Región aria-live propia (visualmente oculta, clase .sr-only existente).
+let temporizadorAvisoSecuencia;
+function anunciarSecuenciaEstudiar(numero) {
+  let aviso = document.getElementById("aviso-secuencia");
+  if (!aviso) {
+    aviso = document.createElement("p");
+    aviso.id = "aviso-secuencia";
+    aviso.className = "sr-only";
+    aviso.setAttribute("role", "status");
+    aviso.setAttribute("aria-live", "polite");
+    document.body.appendChild(aviso);
+  }
+  aviso.textContent = "Mostrando la secuencia " + numero;
+  clearTimeout(temporizadorAvisoSecuencia);
+  temporizadorAvisoSecuencia = setTimeout(() => {
+    aviso.textContent = "";
+  }, 5000);
+}
+
+// Un ancla a un ítem de OTRA secuencia (infografía, presentación o video) no
+// tiene tarjeta pintada todavía: se cambia la secuencia, se espera el
+// repintado y se lleva al alumno hasta ella.
+async function irAAnclaDeSeccionEstudiar(hash, numero, conMovimiento) {
+  await establecerSecuenciaEstudiar(numero, "ancla");
+  if (!conMovimiento) return; // en la carga inicial lo coloca sostenerAnclaEnCarga()
+  const destino = obtenerDestinoDeAncla(hash);
+  if (!destino) return;
+  quitarEntradaDeDestino(destino);
+  destino.scrollIntoView({ behavior: "instant", block: "start" });
+  enfocarTemporalmente(destino);
+}
+
+// Un ancla a un tema (#tm2-1) abre la pestaña de su secuencia y lleva
+// hasta él; una a una infografía/presentación/video cambia la secuencia
+// activa (ver arriba). Corre una vez al cargar (tras pintar el
+// temario) y en cada "hashchange". No toca activarPestanaDesdeHash() de
+// Trabajos.
+function activarPestanaTemarioDesdeHash(evento) {
+  const contenedor = document.getElementById("contenedor-temario");
+  if (!contenedor) return;
+  const ancla = anclaDeEstudiar(window.location.hash);
+  if (ancla && ancla.seccion !== "temario" && ancla.numero) {
+    irAAnclaDeSeccionEstudiar(window.location.hash, ancla.numero, evento instanceof Event);
+    return;
+  }
+  const objetivo = obtenerDestinoDeAncla(window.location.hash);
+  const grupo = objetivo ? objetivo.closest(".temario-grupo") : null;
+  if (!grupo || grupo.parentElement !== contenedor) return;
+
+  const tablist = contenedor.querySelector(':scope > [role="tablist"]');
+  if (!tablist) return;
+  const grupos = Array.from(contenedor.children).filter((hijo) => hijo.tagName === "DETAILS");
+  seleccionarGrupoEnModoPestanas(contenedor, tablist, grupos.indexOf(grupo));
+  objetivo.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
 // Interior giratorio (technique grid-stack: frente/reverso comparten la
@@ -5895,10 +6291,18 @@ async function renderizarInfografias() {
   const contenedor = document.getElementById("contenedor-infografias");
   if (!contenedor) return;
 
-  const datos = await obtenerInfografias(TRIMESTRE_ACTUAL);
+  const todas = await obtenerInfografias(TRIMESTRE_ACTUAL);
 
-  if (datos.length === 0) {
+  if (todas.length === 0) {
     mostrarSinResultados(contenedor, "Las infografías de este trimestre aún no están disponibles.", "🎨");
+    return;
+  }
+
+  // Solo las de la secuencia activa de la página (ver asegurarSecuenciaEstudiar).
+  const datos = filtrarPorSecuenciaEstudiar(todas, "secuencia");
+  actualizarLineaSecuenciaEstudiar(contenedor);
+  if (datos.length === 0) {
+    mostrarSinResultados(contenedor, "No hay infografías para esta secuencia.", "🎨");
     return;
   }
 
@@ -5949,6 +6353,7 @@ async function renderizarInfografias() {
 
       const tarjeta = document.createElement("article");
       tarjeta.className = "tarjeta-infografia";
+      tarjeta.id = item.id; // ancla a la infografía, ver activarPestanaTemarioDesdeHash()
 
       const boton = document.createElement("button");
       boton.type = "button";
@@ -6279,7 +6684,8 @@ function calcularEstadoProgresoItem(tipo, item) {
   if (itemEstaCompletado(tipo, item.id)) {
     return { estado: "completada", texto: textoEstadoEntrega("completada") };
   }
-  if (itemEstaVencido(tipo, item, perfil.grupo)) {
+  // Docente con grupo elegido: vencimiento con ese grupo (grupoEntregasInicio), no con perfil.grupo.
+  if (itemEstaVencido(tipo, item, grupoEntregasInicio(perfil))) {
     return { estado: "atrasada", texto: textoEstadoEntrega("atrasada") };
   }
   return { estado: "pendiente", texto: textoEstadoEntrega("pendiente") };
@@ -6348,6 +6754,9 @@ function crearControlVistaSecuencias(idControl) {
       ["contenedor-tareas", "contenedor-actividades", "contenedor-proyectos"].forEach(
         aplicarModoVistaSecuencia
       );
+      // La vista se reconstruye con todos los grupos y pestañas visibles:
+      // se reaplica el filtro de los contadores (A2-2d).
+      aplicarFiltroTrabajos();
     });
     control.appendChild(boton);
   });
@@ -6384,6 +6793,10 @@ function seleccionarGrupoEnModoPestanas(contenedor, tablist, indiceSeleccionado)
     tab.classList.toggle("tablist-secuencias__tab--activo", seleccionado);
     tab.tabIndex = seleccionado ? 0 : -1;
   });
+
+  // Solo el Temario de Estudiar: sus pestañas son el control de la secuencia
+  // activa de toda la página. Trabajos no pasa por aquí (otro id).
+  if (contenedor.id === "contenedor-temario") alSeleccionarPestanaTemario(tablist.children[indiceSeleccionado]);
 }
 
 // Aplica vistaSecuenciasActual al contenido YA renderizado de
@@ -6393,7 +6806,19 @@ function seleccionarGrupoEnModoPestanas(contenedor, tablist, indiceSeleccionado)
 // que cambia la preferencia — siempre parte de limpiar cualquier
 // tablist anterior antes de reconstruir, así que es seguro llamarla
 // varias veces seguidas.
-function aplicarModoVistaSecuencia(idContenedor) {
+//
+// "opciones" (todas opcionales; Trabajos no pasa ninguna y se comporta igual
+// que antes). Las usa el Temario (renderizarTemario):
+//   vista        "acordeon" | "pestanas" en vez de vistaSecuenciasActual.
+//   tabpanel     true: cada grupo es un role="tabpanel" con aria-labelledby
+//                a su pestaña, y el tablist responde a Inicio/Fin.
+//   etiqueta     aria-label del tablist.
+//   indiceInicial  pestaña que arranca seleccionada.
+//   etiquetaTab  función (título del grupo) → texto corto de la pestaña; el
+//                título completo queda como tooltip (title). Con ella la
+//                pestaña no lleva el conteo.
+function aplicarModoVistaSecuencia(idContenedor, opciones = {}) {
+  const vista = opciones.vista || vistaSecuenciasActual;
   const contenedor = document.getElementById(idContenedor);
   if (!contenedor) return;
 
@@ -6403,15 +6828,26 @@ function aplicarModoVistaSecuencia(idContenedor) {
   const tablistPrevio = contenedor.querySelector(':scope > [role="tablist"]');
   if (tablistPrevio) tablistPrevio.remove();
 
-  if (vistaSecuenciasActual === "acordeon") {
+  // A2-2e: grupo inicial = el de la tarjeta del trabajo más próximo
+  // (data-trabajo-proximo, ver abrirTrabajoProximo()); sin ella, el primero.
+  const indiceInicial =
+    opciones.indiceInicial !== undefined
+      ? Math.min(Math.max(0, opciones.indiceInicial), grupos.length - 1)
+      : Math.max(0, grupos.findIndex((grupo) => grupo.querySelector("[data-trabajo-proximo]")));
+
+  if (vista === "acordeon") {
     grupos.forEach((grupo, indice) => {
       grupo.classList.remove("grupo--oculto-por-tab");
+      if (opciones.tabpanel) {
+        grupo.removeAttribute("role");
+        grupo.removeAttribute("aria-labelledby");
+      }
       const resumen = grupo.querySelector(":scope > summary");
       if (resumen) resumen.hidden = false;
-      // Mismo comportamiento que ya existe hoy: primer grupo abierto,
-      // resto cerrado — no se recuerda cuál estaba abierto antes de
-      // pasar a "pestañas".
-      grupo.open = indice === 0;
+      // Solo abierto el grupo inicial (el del trabajo más próximo o el
+      // primero) — no se recuerda cuál estaba abierto antes de pasar a
+      // "pestañas".
+      grupo.open = indice === indiceInicial;
     });
     return;
   }
@@ -6423,6 +6859,7 @@ function aplicarModoVistaSecuencia(idContenedor) {
   const tablist = document.createElement("div");
   tablist.className = "tablist-secuencias";
   tablist.setAttribute("role", "tablist");
+  if (opciones.etiqueta) tablist.setAttribute("aria-label", opciones.etiqueta);
 
   grupos.forEach((grupo, indice) => {
     grupo.open = true;
@@ -6444,6 +6881,10 @@ function aplicarModoVistaSecuencia(idContenedor) {
     tab.id = idContenedor + "-tab-" + indice;
     tab.setAttribute("aria-controls", grupo.id);
     tab.dataset.indice = String(indice);
+    if (opciones.tabpanel) {
+      grupo.setAttribute("role", "tabpanel");
+      grupo.setAttribute("aria-labelledby", tab.id);
+    }
 
     const tituloTab = document.createElement("span");
     tituloTab.className = "tablist-secuencias__tab-titulo";
@@ -6453,7 +6894,13 @@ function aplicarModoVistaSecuencia(idContenedor) {
     conteoTab.className = "tablist-secuencias__tab-conteo";
     conteoTab.textContent = conteo ? conteo.textContent : "";
 
-    tab.append(tituloTab, conteoTab);
+    if (opciones.etiquetaTab) {
+      tab.title = tituloTab.textContent;
+      tituloTab.textContent = opciones.etiquetaTab(tituloTab.textContent);
+      tab.append(tituloTab);
+    } else {
+      tab.append(tituloTab, conteoTab);
+    }
     tab.addEventListener("click", () => {
       seleccionarGrupoEnModoPestanas(contenedor, tablist, Number(tab.dataset.indice));
     });
@@ -6466,19 +6913,28 @@ function aplicarModoVistaSecuencia(idContenedor) {
   // de arriba: solo la pestaña activa es alcanzable con Tab, así que
   // sin flechas el resto sería inalcanzable por teclado).
   tablist.addEventListener("keydown", (evento) => {
-    if (evento.key !== "ArrowLeft" && evento.key !== "ArrowRight") return;
+    const esInicioFin = opciones.tabpanel && (evento.key === "Home" || evento.key === "End");
+    if (evento.key !== "ArrowLeft" && evento.key !== "ArrowRight" && !esInicioFin) return;
     const tabs = Array.from(tablist.children);
     const indiceActual = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
     if (indiceActual === -1) return;
-    const delta = evento.key === "ArrowRight" ? 1 : -1;
-    const siguiente = (indiceActual + delta + tabs.length) % tabs.length;
+    let siguiente = indiceActual;
+    if (esInicioFin) {
+      siguiente = evento.key === "Home" ? 0 : tabs.length - 1;
+    } else {
+      const delta = evento.key === "ArrowRight" ? 1 : -1;
+      // Salta las pestañas ocultas por el filtro de los contadores (A2-2d).
+      do {
+        siguiente = (siguiente + delta + tabs.length) % tabs.length;
+      } while (tabs[siguiente].hidden && siguiente !== indiceActual);
+    }
     evento.preventDefault();
     seleccionarGrupoEnModoPestanas(contenedor, tablist, siguiente);
     tabs[siguiente].focus();
   });
 
   contenedor.insertBefore(tablist, grupos[0]);
-  seleccionarGrupoEnModoPestanas(contenedor, tablist, 0);
+  seleccionarGrupoEnModoPestanas(contenedor, tablist, indiceInicial);
 }
 
 // Deep-link desde progreso.html (anclas "#tarea-{id}"/"#actividad-{id}"/
@@ -6571,6 +7027,33 @@ function quitarEntradaDeDestino(destino) {
   return true;
 }
 
+// Aviso discreto cuando un enlace o la URL apuntan a un #ancla que no existe.
+// La región (#aviso-ancla, role="status" + aria-live="polite") la crea JS la
+// primera vez; se vacía sola a los 5 s. Nunca se llama desde colocar() de
+// sostenerAnclaEnCarga: ahí un id ausente aún puede crearse con el render.
+const TIEMPO_AVISO_ANCLA_MS = 5000;
+const TEXTO_ANCLA_INEXISTENTE = "No encontré esa sección.";
+let temporizadorAvisoAncla;
+
+function avisarAnclaInexistente() {
+  let aviso = document.getElementById("aviso-ancla");
+  if (!aviso) {
+    aviso = document.createElement("p");
+    aviso.id = "aviso-ancla";
+    aviso.className = "aviso-ancla";
+    aviso.setAttribute("role", "status");
+    aviso.setAttribute("aria-live", "polite");
+    document.body.appendChild(aviso);
+  }
+  clearTimeout(temporizadorAvisoAncla);
+  temporizadorAvisoAncla = setTimeout(() => {
+    aviso.textContent = "";
+  }, TIEMPO_AVISO_ANCLA_MS);
+  // Clic + hashchange del mismo enlace: un solo anuncio.
+  if (aviso.textContent === TEXTO_ANCLA_INEXISTENTE) return;
+  aviso.textContent = TEXTO_ANCLA_INEXISTENTE;
+}
+
 function activarAperturaPlegablesPorAncla() {
   // (a) Cambio de hash (atrás/adelante, enlaces que cambian el hash): el
   // navegador ya desplazó con el contenido cerrado o con la tarjeta todavía
@@ -6579,11 +7062,19 @@ function activarAperturaPlegablesPorAncla() {
   // scroll-behavior: smooth del CSS ni animar con movimiento reducido.
   window.addEventListener("hashchange", () => {
     const destino = obtenerDestinoDeAncla(window.location.hash);
-    if (!destino) return;
+    if (!destino) {
+      // Un ítem de otra secuencia de Estudiar existe, solo no está pintado:
+      // activarPestanaTemarioDesdeHash() cambia la secuencia y lo coloca.
+      if (window.location.hash.length > 1 && !anclaDeEstudiar(window.location.hash)) avisarAnclaInexistente();
+      return;
+    }
+    // Primero el filtro de los contadores (A2-2f): con la tarjeta oculta el
+    // salto nativo no llegó a ningún lado, así que hay que recolocar.
+    const liberado = liberarDestinoDelFiltro(destino);
     const estabaCerrado = Boolean(plegableCerradoDeDestino(destino));
     if (estabaCerrado) abrirPlegableDeAncla(window.location.hash);
     const teniaEntrada = quitarEntradaDeDestino(destino);
-    if (estabaCerrado || teniaEntrada) {
+    if (liberado || estabaCerrado || teniaEntrada) {
       destino.scrollIntoView({ behavior: "instant", block: "start" });
     }
     // El salto nativo mueve la vista pero no el foco: se lleva al destino
@@ -6611,9 +7102,11 @@ function activarAperturaPlegablesPorAncla() {
       }
       if (normalizarRuta(url.pathname) !== normalizarRuta(window.location.pathname)) return;
       if (url.hash.length < 2) return;
+      if (!obtenerDestinoDeAncla(url.hash) && !anclaDeEstudiar(url.hash)) avisarAnclaInexistente();
       // Antes del salto nativo: así el desplazamiento (suave o no) ya se
       // calcula sin los 32 px de la animación de entrada y el hashchange de
       // después no tiene nada que corregir.
+      liberarDestinoDelFiltro(obtenerDestinoDeAncla(url.hash));
       const destinoClic = abrirPlegableDeAncla(url.hash);
       if (destinoClic) quitarEntradaDeDestino(destinoClic);
       // El foco va después del salto nativo (y del preventDefault del índice
@@ -6632,6 +7125,18 @@ function activarAperturaPlegablesPorAncla() {
   // desplazar. En "navigate" sostenerAnclaEnCarga() coloca el destino; en
   // reload/back_forward el navegador restaura la posición guardada.
   if (window.location.hash.length > 1) abrirPlegableDeAncla(window.location.hash);
+
+  // (d) "Atrás" desde otra página con la página restaurada de la bfcache: el
+  // filtro de los contadores sigue como se dejó y no hay hashchange. Si
+  // oculta la tarjeta del #ancla, se quita (A2-2f) y se lleva a ella.
+  window.addEventListener("pageshow", (evento) => {
+    if (!evento.persisted) return;
+    const destino = obtenerDestinoDeAncla(window.location.hash);
+    if (destino && liberarDestinoDelFiltro(destino)) {
+      abrirPlegableDeAncla(window.location.hash);
+      destino.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+  });
 }
 
 // Enlace directo a un #ancla: el navegador salta en cuanto puede, pero
@@ -6737,6 +7242,14 @@ function sostenerAnclaEnCarga() {
     clearTimeout(temporizadorQuietud);
   }
 
+  // Cierre por tope de tiempo (no por gesto del usuario): si el destino
+  // sigue sin existir, se avisa una vez.
+  function terminarPorTiempo() {
+    const yaTerminada = parada.signal.aborted;
+    terminar();
+    if (!yaTerminada && !obtenerDestinoDeAncla(hash) && !anclaDeEstudiar(hash)) avisarAnclaInexistente();
+  }
+
   function esperarQuietud() {
     if (!cargaLista || parada.signal.aborted) return;
     clearTimeout(temporizadorQuietud);
@@ -6748,6 +7261,7 @@ function sostenerAnclaEnCarga() {
       // lo movió a otro elemento.
       if (abortadoAntes) return;
       const destino = obtenerDestinoDeAncla(hash);
+      if (!destino) avisarAnclaInexistente();
       const activo = document.activeElement;
       if (destino && destino.getClientRects().length > 0 && (!activo || activo === document.body)) {
         enfocarTemporalmente(destino);
@@ -6761,7 +7275,7 @@ function sostenerAnclaEnCarga() {
   });
   observador.observe(document.body);
 
-  const temporizadorTopeAbsoluto = setTimeout(terminar, TOPE_ABSOLUTO_ANCLA_EN_CARGA_MS);
+  const temporizadorTopeAbsoluto = setTimeout(terminarPorTiempo, TOPE_ABSOLUTO_ANCLA_EN_CARGA_MS);
 
   ["wheel", "touchstart", "keydown", "mousedown"].forEach((evento) => {
     window.addEventListener(evento, terminar, { capture: true, passive: true, signal: parada.signal });
@@ -6779,13 +7293,19 @@ function sostenerAnclaEnCarga() {
   Promise.all([renderListo, paginaCargada, document.fonts.ready]).then(() => {
     if (parada.signal.aborted) return;
     cargaLista = true;
-    temporizadorTope = setTimeout(terminar, TOPE_ANCLA_EN_CARGA_MS);
+    temporizadorTope = setTimeout(terminarPorTiempo, TOPE_ANCLA_EN_CARGA_MS);
     esperarQuietud();
   });
 
   programarColocacion();
   return marcarRenderListo;
 }
+
+// A2-2: listas ya filtradas por grupo que pintó el último render de cada
+// sección de Trabajos; pintarContadoresTrabajos() las reutiliza para contar
+// sin volver a consultar fechas_override. Sin Recuperación 3°C ni
+// Proyectos 3°E (viven en sus propios renders).
+const trabajosPintados = { tarea: [], actividad: [], proyecto: [] };
 
 async function renderizarTareas() {
   const contenedor = document.getElementById("contenedor-tareas");
@@ -6801,6 +7321,7 @@ async function renderizarTareas() {
   }
 
   const datos = (await obtenerTareas(TRIMESTRE_ACTUAL)).filter(elementoCoincideConGrupo);
+  trabajosPintados.tarea = datos;
 
   if (datos.length === 0) {
     mostrarSinResultados(contenedor, mensajeSeccionVacia("No hay tareas registradas para este grupo."), "📝");
@@ -6872,9 +7393,8 @@ async function renderizarTareas() {
       const tarjeta = document.createElement("details");
       tarjeta.className = "tarjeta tarjeta-tarea";
       tarjeta.id = "tarea-" + item.id;
-      // Pendientes abiertas por defecto (llaman la atención); completadas
-      // cerradas, para que no estorben en la vista de lo que falta hacer.
-      tarjeta.open = !itemEstaCompletado("tarea", item.id);
+      // Cerrada (compacta: título, estado y fecha): solo se abre sola la del
+      // trabajo más próximo, ver abrirTrabajoProximo() (A2-2e).
 
       const resumenTarjeta = document.createElement("summary");
       resumenTarjeta.className = "tarjeta-tarea__resumen";
@@ -6917,8 +7437,9 @@ async function renderizarTareas() {
       }
 
       // Indicador de progreso personal (ver progresoCache): aparte por
-      // completo del filtro de grupo.
-      tarjeta.appendChild(crearChecklistProgreso("tarea", item, tarjeta));
+      // completo del filtro de grupo. En el <summary> para que el estado se
+      // vea también con la tarjeta cerrada (A2-2e).
+      resumenTarjeta.appendChild(crearChecklistProgreso("tarea", item, tarjeta));
 
       cuadriculaGrupo.appendChild(tarjeta);
     });
@@ -6954,7 +7475,7 @@ function estadoTrabajoRecuperacion(item) {
   if (itemEstaVencido("tarea", item, "3C")) return { estado: "atrasada", icono: "🔒", palabra: "Cerrado" };
   if (iso === formatearClaveFecha(new Date())) {
     const { icono, palabra } = ESTADOS_ENTREGA["vence-hoy"];
-    return { estado: "pendiente", icono, palabra };
+    return { estado: "vence-hoy", icono, palabra };
   }
   return { estado: null, icono: "📂", palabra: "Abierto" };
 }
@@ -7180,6 +7701,7 @@ async function renderizarActividades() {
   }
 
   const datos = (await obtenerActividades(TRIMESTRE_ACTUAL)).filter(elementoCoincideConGrupo);
+  trabajosPintados.actividad = datos;
 
   if (datos.length === 0) {
     mostrarSinResultados(contenedor, mensajeSeccionVacia("No hay actividades registradas para este grupo."), "🎯");
@@ -7251,9 +7773,8 @@ async function renderizarActividades() {
       const tarjeta = document.createElement("details");
       tarjeta.className = "tarjeta tarjeta-actividad";
       tarjeta.id = "actividad-" + item.id;
-      // Pendientes abiertas por defecto; completadas cerradas (mismo
-      // criterio que Tareas).
-      tarjeta.open = !itemEstaCompletado("actividad", item.id);
+      // Cerrada, como en Tareas: solo se abre sola la del trabajo más
+      // próximo (abrirTrabajoProximo(), A2-2e).
 
       const resumenTarjeta = document.createElement("summary");
       resumenTarjeta.className = "tarjeta-actividad__resumen";
@@ -7291,8 +7812,8 @@ async function renderizarActividades() {
       }
 
       // Indicador de progreso personal, mismo patrón que en Tareas (ver
-      // progresoCache).
-      tarjeta.appendChild(crearChecklistProgreso("actividad", item, tarjeta));
+      // progresoCache): en el <summary> (A2-2e).
+      resumenTarjeta.appendChild(crearChecklistProgreso("actividad", item, tarjeta));
 
       cuadriculaGrupo.appendChild(tarjeta);
     });
@@ -7320,6 +7841,7 @@ async function renderizarProyectos() {
   }
 
   const datos = (await obtenerProyectos(TRIMESTRE_ACTUAL)).filter(elementoCoincideConGrupo);
+  trabajosPintados.proyecto = datos;
 
   if (datos.length === 0) {
     mostrarSinResultados(contenedor, mensajeSeccionVacia("No hay proyectos registrados para este grupo."), "🚀");
@@ -7393,10 +7915,8 @@ async function renderizarProyectos() {
       const tarjeta = document.createElement("details");
       tarjeta.className = "tarjeta tarjeta-proyecto";
       tarjeta.id = "proyecto-" + item.id;
-      // En curso (avance < 100) abierta; ya terminado al 100% cerrado. A
-      // diferencia de Tareas/Actividades, este estado no depende de un
-      // checkbox: se fija una sola vez con el "avance" estático al renderizar.
-      tarjeta.open = item.avance < 100;
+      // Cerrada, como Tareas y Actividades (ya no depende del avance): solo
+      // se abre sola la del trabajo más próximo (abrirTrabajoProximo(), A2-2e).
 
       const resumenTarjeta = document.createElement("summary");
       resumenTarjeta.className = "tarjeta-proyecto__resumen";
@@ -7469,10 +7989,10 @@ async function renderizarProyectos() {
       }
 
       // Indicador de progreso personal (ver progresoCache): independiente
-      // por completo del "avance" estático de arriba, que es del proyecto
-      // en general y no del alumno. El border-top de .indicador-progreso ya
-      // lo separa visualmente de ese bloque.
-      tarjeta.appendChild(crearChecklistProgreso("proyecto", item, tarjeta));
+      // por completo del "avance" estático de abajo, que es del proyecto en
+      // general y no del alumno. En el <summary> para que el estado se vea
+      // también con la tarjeta cerrada (A2-2e).
+      resumenTarjeta.appendChild(crearChecklistProgreso("proyecto", item, tarjeta));
 
       cuadriculaGrupo.appendChild(tarjeta);
     });
@@ -7576,10 +8096,17 @@ async function renderizarVideos() {
   const contenedor = document.getElementById("contenedor-videos");
   if (!contenedor) return;
 
-  const datos = (await obtenerVideos(TRIMESTRE_ACTUAL)).filter(elementoCoincideConGrupo);
+  const delGrupo = (await obtenerVideos(TRIMESTRE_ACTUAL)).filter(elementoCoincideConGrupo);
 
-  if (datos.length === 0) {
+  if (delGrupo.length === 0) {
     mostrarSinResultados(contenedor, mensajeSeccionVacia("No hay videos registrados para este grupo."), "🎬");
+    return;
+  }
+
+  const datos = filtrarPorSecuenciaEstudiar(delGrupo, "titulo");
+  actualizarLineaSecuenciaEstudiar(contenedor);
+  if (datos.length === 0) {
+    mostrarSinResultados(contenedor, "No hay videos para esta secuencia.", "🎬");
     return;
   }
 
@@ -7587,6 +8114,7 @@ async function renderizarVideos() {
   datos.forEach((item) => {
     const tarjeta = document.createElement("article");
     tarjeta.className = "tarjeta-video";
+    tarjeta.id = "video-" + item.id; // ancla al video, ver activarPestanaTemarioDesdeHash()
 
     const marco = document.createElement("div");
     marco.className = "tarjeta-video__marco";
@@ -7612,14 +8140,205 @@ async function renderizarVideos() {
   });
 }
 
+// "Para repasar" (trimestre-N.html): pone el conteo de cada cuadro con los
+// mismos datos y el mismo filtro de grupo que las secciones de abajo, para
+// que el número siempre coincida con lo que se ve. Solo texto: no cargar
+// iframes ni imágenes aquí (Gamma/YouTube siguen bajo demanda).
+async function renderizarParaRepasar() {
+  const cuadros = document.querySelectorAll("[data-repasar-conteo]");
+  if (cuadros.length === 0) return;
+
+  const [infografias, presentaciones, videos] = await Promise.all([
+    obtenerInfografias(TRIMESTRE_ACTUAL),
+    obtenerPresentaciones(TRIMESTRE_ACTUAL),
+    obtenerVideos(TRIMESTRE_ACTUAL),
+  ]);
+  // Solo los de la secuencia activa, igual que las secciones de abajo.
+  const conteos = {
+    infografias: [filtrarPorSecuenciaEstudiar(infografias, "secuencia").length, "infografía", "infografías"],
+    presentaciones: [filtrarPorSecuenciaEstudiar(presentaciones, "titulo").length, "presentación", "presentaciones"],
+    videos: [
+      filtrarPorSecuenciaEstudiar(videos.filter(elementoCoincideConGrupo), "titulo").length,
+      "video",
+      "videos",
+    ],
+  };
+
+  cuadros.forEach((el) => {
+    const dato = conteos[el.dataset.repasarConteo];
+    if (!dato) return;
+    const [n, singular, plural] = dato;
+    el.textContent = n === 1 ? "1 " + singular : n + " " + plural;
+  });
+}
+
+// "Tema de esta semana" (trimestre-N.html, encima del Temario): el tema del
+// trabajo más próximo, con la MISMA regla y los MISMOS candidatos que la
+// tarjeta "Lo que te toca ahora" de Inicio (renderizarProgreso): ítems del
+// trimestre filtrados por el grupo del perfil (calcularProgresoDetalladoPorTrimestre),
+// fechas por grupoEntregasInicio() y elegirTrabajoProximo(). En Estudiar del
+// trimestre desbloqueado es el mismo trabajo que Inicio; en otro trimestre es
+// el próximo de ESE trimestre. El tema sale de item.temaId (DATOS_*); sin él
+// solo se muestra "Secuencia N".
+//
+// Solo se pinta en la página del trimestre desbloqueado; en los demás se
+// oculta. Rótulo según la distancia: vencido "Tema que te toca" (+ nota);
+// faltan 0 a 7 días "Tema de esta semana"; más de 7 "Tema que sigue".
+//
+// Oculto: otro trimestre, sin sesión, "Todos"/sin grupo, progreso cargando o
+// con error, o pendientes sin fecha. Sin pendientes: "Estás al día". Se reconstruye entero
+// con replaceChildren() tras cada renderizarTodo(), así que no se duplica.
+async function renderizarTemaSemana() {
+  const seccion = document.getElementById("tema-semana");
+  if (!seccion) return;
+  // Se oculta solo al salir sin tarjeta; al repintar con tarjeta no parpadea.
+  const ocultar = () => {
+    seccion.hidden = true;
+  };
+
+  if (Number(TRIMESTRE_ACTUAL) !== Number(trimestreDesbloqueado)) return ocultar();
+
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  if (estadoCargaProgreso !== "listo" || !perfil || (grupo !== "3C" && grupo !== "3E")) return ocultar();
+
+  const detalle = await calcularProgresoDetalladoPorTrimestre(perfil);
+  // Tras el await el estado pudo cambiar (cierre de sesión, error).
+  if (estadoCargaProgreso !== "listo" || obtenerPerfilActivo() !== perfil) return ocultar();
+  const entrada = detalle.porTrimestre.find((p) => p.trimestre === String(TRIMESTRE_ACTUAL));
+  if (!entrada) return ocultar();
+
+  const candidatos = [
+    ...entrada.tareas.map((item) => ({ tipo: "tarea", item })),
+    ...entrada.actividades.map((item) => ({ tipo: "actividad", item })),
+    ...entrada.proyectos.map((item) => ({ tipo: "proyecto", item })),
+  ];
+  const proximo = elegirTrabajoProximo(TRIMESTRE_ACTUAL, grupo, candidatos);
+  const hayPendientes = candidatos.some(({ tipo, item }) => !itemEstaCompletado(tipo, item.id, TRIMESTRE_ACTUAL));
+  if (!proximo && hayPendientes) return ocultar(); // pendientes sin fecha: nada que destacar
+
+  const titulo = document.getElementById("tema-semana-titulo");
+  const tarjeta = document.createElement("div");
+  tarjeta.className = "tema-semana__tarjeta";
+
+  if (!proximo) {
+    titulo.textContent = "Tema de esta semana";
+    const alDia = document.createElement("p");
+    alDia.className = "tema-semana__tema";
+    alDia.textContent = "Estás al día";
+    tarjeta.appendChild(alDia);
+    seccion.querySelector(".tema-semana__cuerpo").replaceChildren(tarjeta);
+    seccion.hidden = false;
+    return;
+  }
+
+  const { tipo, item, iso } = proximo;
+  const vencido = estadoEntregaInicio(tipo, item, TRIMESTRE_ACTUAL, grupo) === "atrasada";
+  const dias = diasHastaISO(iso);
+  titulo.textContent = vencido ? "Tema que te toca" : dias <= 7 ? "Tema de esta semana" : "Tema que sigue";
+
+  const temas = await obtenerTemario(TRIMESTRE_ACTUAL);
+  const tema = item.temaId ? temas.find((t) => t.id === item.temaId) : null;
+  const numeroSecuencia = (String(item.secuencia || "").match(/Secuencia\s+(\d+)/) || [])[1] || null;
+  // Solo se lee: propone la secuencia inicial de Estudiar (una vez).
+  aplicarSecuenciaTemaSemana((tema && numeroDeSecuencia(tema.unidad)) || numeroSecuencia);
+
+  const nombreTema = document.createElement("h3");
+  nombreTema.className = "tema-semana__tema";
+  nombreTema.textContent = tema ? tema.titulo : numeroSecuencia ? "Secuencia " + numeroSecuencia : item.titulo;
+
+  const paraTrabajo = document.createElement("p");
+  paraTrabajo.className = "tema-semana__trabajo";
+  const etiquetaTipo = { tarea: "la tarea", actividad: "la actividad", proyecto: "el proyecto" }[tipo];
+  const nombreTrabajo = document.createElement("strong");
+  nombreTrabajo.textContent = item.titulo;
+  paraTrabajo.append("Te sirve para " + etiquetaTipo + " ", nombreTrabajo);
+
+  const fecha = document.createElement("p");
+  fecha.className = "tema-semana__fecha";
+  if (dias === 0) fecha.textContent = "Vence hoy";
+  else if (dias === 1) fecha.textContent = "Vence mañana, " + fechaEnPalabras(iso);
+  else if (dias > 1) fecha.textContent = "Vence el " + fechaEnPalabras(iso) + " · faltan " + dias + " días";
+  else fecha.textContent = "Venció el " + fechaEnPalabras(iso);
+
+  tarjeta.append(nombreTema, paraTrabajo, fecha);
+
+  if (vencido) {
+    const nota = document.createElement("p");
+    nota.className = "tema-semana__nota";
+    nota.textContent = "Este trabajo ya venció, pero todavía puedes entregarlo.";
+    tarjeta.appendChild(nota);
+  }
+
+  if (tema || numeroSecuencia) {
+    const boton = document.createElement("a");
+    boton.className = "boton-primario boton-primario--principal tema-semana__boton";
+    boton.href = tema ? "#" + tema.id : "#contenedor-temario";
+    boton.append(crearIconoLibroTemaSemana(), tema ? "Leer el tema" : "Ver la secuencia");
+    boton.addEventListener("click", (evento) => {
+      evento.preventDefault();
+      if (tema) {
+        // Mismo hash ya puesto: no habría "hashchange", se activa a mano.
+        if (window.location.hash === "#" + tema.id) activarPestanaTemarioDesdeHash();
+        else window.location.hash = "#" + tema.id;
+      } else {
+        abrirSecuenciaTemario(numeroSecuencia);
+      }
+    });
+    tarjeta.appendChild(boton);
+  }
+
+  seccion.querySelector(".tema-semana__cuerpo").replaceChildren(tarjeta);
+  seccion.hidden = false;
+}
+
+function crearIconoLibroTemaSemana() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", "20");
+  svg.setAttribute("height", "20");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const trazo = document.createElementNS(ns, "path");
+  trazo.setAttribute("d", "M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14");
+  svg.appendChild(trazo);
+  return svg;
+}
+
+// Sin tema: abre la pestaña de la secuencia N (su pestaña guarda el título
+// completo en "title", ver aplicarModoVistaSecuencia) y baja al Temario.
+function abrirSecuenciaTemario(numero) {
+  const contenedor = document.getElementById("contenedor-temario");
+  const tablist = contenedor ? contenedor.querySelector(':scope > [role="tablist"]') : null;
+  if (!tablist) return;
+  const patron = new RegExp("Secuencia\\s+" + numero + "\\b");
+  const indice = Array.from(tablist.children).findIndex((tab) => patron.test(tab.title));
+  if (indice === -1) return;
+  seleccionarGrupoEnModoPestanas(contenedor, tablist, indice);
+  tablist.scrollIntoView({ behavior: "instant", block: "start" });
+}
+
 async function renderizarPresentaciones() {
   const contenedor = document.getElementById("contenedor-presentaciones");
   if (!contenedor) return;
 
-  const datos = await obtenerPresentaciones(TRIMESTRE_ACTUAL);
+  const todas = await obtenerPresentaciones(TRIMESTRE_ACTUAL);
 
-  if (datos.length === 0) {
+  if (todas.length === 0) {
     mostrarSinResultados(contenedor, "No hay presentaciones registradas para este bloque.", "📽️");
+    return;
+  }
+
+  const datos = filtrarPorSecuenciaEstudiar(todas, "titulo");
+  actualizarLineaSecuenciaEstudiar(contenedor);
+  if (datos.length === 0) {
+    mostrarSinResultados(contenedor, "No hay presentaciones para esta secuencia.", "📽️");
     return;
   }
 
@@ -7627,6 +8346,7 @@ async function renderizarPresentaciones() {
   datos.forEach((item) => {
     const tarjeta = document.createElement("article");
     tarjeta.className = "tarjeta-presentacion";
+    tarjeta.id = "presentacion-" + item.id; // ancla a la presentación, ver activarPestanaTemarioDesdeHash()
 
     const marco = document.createElement("div");
     marco.className = "tarjeta-presentacion__marco";
@@ -8762,7 +9482,7 @@ function construirFilaSemaforo(estado) {
 // presentación pura: reutiliza obtenerPendientesOrdenados()/
 // calcularEstadoSemaforo()/itemEstaVencido() en vez de recalcular
 // vencimiento. "Próxima entrega" reutiliza el mismo par
-// badge-estado[data-estado] (completada/pendiente/atrasada) que ya usa el
+// badge-estado[data-estado] (completada/pendiente/vence-hoy/atrasada) que ya usa el
 // detalle itemizado de abajo — colores fijos en :root, ya AA en los 10
 // temas, sin necesidad de validarlos de nuevo aquí.
 function construirSemaforoPendientes(pendientes, trimestre, grupo) {
@@ -8798,7 +9518,9 @@ function construirSemaforoPendientes(pendientes, trimestre, grupo) {
 
       const badge = document.createElement("span");
       badge.className = "badge-estado";
-      badge.dataset.estado = itemEstaVencido(tipo, item, grupo) ? "atrasada" : "pendiente";
+      badge.dataset.estado = itemEstaVencido(tipo, item, grupo)
+        ? "atrasada"
+        : iso === formatearClaveFecha(new Date()) ? "vence-hoy" : "pendiente";
       badge.textContent = formatearFecha(iso);
       fila.appendChild(badge);
 
@@ -8825,8 +9547,8 @@ function grupoEntregasInicio(perfil) {
   return perfil.rol === "docente" ? grupoActual : perfil.grupo;
 }
 
-// Tarjeta "Lo que te toca ahora": el pendiente más urgente (conFecha[0],
-// ya ordenado ascendente por obtenerPendientesOrdenados()) como única
+// Tarjeta "Lo que te toca ahora": el pendiente más urgente (elegirTrabajoProximo(),
+// misma regla que las prácticas) como única
 // tarjeta destacada de la portada. Sin pendientes muestra "Estás al día"
 // sin badge, fecha, aviso ni botón Entregar. El estado combina ícono +
 // palabra (ESTADOS_ENTREGA) para no depender solo del color.
@@ -8850,9 +9572,6 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
   const fecha = document.createElement("p");
   fecha.className = "tarjeta-ahora__fecha";
 
-  const faltan = document.createElement("p");
-  faltan.className = "tarjeta-ahora__faltan";
-
   const aviso = document.createElement("p");
   aviso.className = "tarjeta-ahora__aviso";
   aviso.textContent = "Si ya enviaste, se actualiza en un momento.";
@@ -8861,22 +9580,21 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
     // Docente con "Todos" (o sin grupo): no hay entregas de un grupo concreto.
     titulo.textContent = "Elige un grupo (3°C o 3°E) para ver sus entregas";
     fecha.hidden = true;
-    faltan.hidden = true;
     aviso.hidden = true;
-    tarjeta.append(encabezado, titulo, fecha, faltan, aviso);
+    tarjeta.append(encabezado, titulo, fecha, aviso);
     return tarjeta;
   }
 
-  if (conFecha.length === 0) {
+  const proximo = elegirTrabajoProximo(trimestre, grupo, conFecha);
+  if (!proximo) {
     titulo.textContent = "Estás al día";
     fecha.hidden = true;
-    faltan.hidden = true;
     aviso.hidden = true;
-    tarjeta.append(encabezado, titulo, fecha, faltan, aviso);
+    tarjeta.append(encabezado, titulo, fecha, aviso);
     return tarjeta;
   }
 
-  const { tipo, item, iso } = conFecha[0];
+  const { tipo, item, iso } = proximo;
   const dias = diasHastaISO(iso);
 
   const estadoEl = document.createElement("span");
@@ -8886,14 +9604,20 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
 
   titulo.textContent = item.titulo;
 
-  if (dias === 0) fecha.textContent = "Vence hoy";
-  else if (dias === 1) fecha.textContent = "Vence mañana";
-  else if (dias > 1) fecha.textContent = "Vence el " + fechaEnPalabras(iso);
-  else fecha.textContent = "Venció el " + fechaEnPalabras(iso);
-
-  if (dias > 1) faltan.textContent = "Faltan " + dias + " días";
-  else if (dias === 1) faltan.textContent = "Falta 1 día";
-  else faltan.hidden = true;
+  if (dias === 0) {
+    fecha.textContent = "Vence hoy";
+  } else if (dias === 1) {
+    fecha.textContent = "Vence mañana, " + fechaEnPalabras(iso);
+  } else if (dias > 1) {
+    // "· faltan N días" va en un span que no se parte: si no cabe, baja entero.
+    fecha.append("Vence el " + fechaEnPalabras(iso) + " ");
+    const faltan = document.createElement("span");
+    faltan.className = "tarjeta-ahora__faltan";
+    faltan.textContent = "· faltan " + dias + " días";
+    fecha.appendChild(faltan);
+  } else {
+    fecha.textContent = "Venció el " + fechaEnPalabras(iso);
+  }
 
   const acciones = document.createElement("div");
   acciones.className = "tarjeta-ahora__acciones";
@@ -8909,7 +9633,7 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
   instrucciones.textContent = "Instrucciones y rúbrica";
 
   acciones.append(entregar, instrucciones);
-  tarjeta.append(encabezado, titulo, fecha, faltan, acciones, aviso);
+  tarjeta.append(encabezado, titulo, fecha, acciones, aviso);
   return tarjeta;
 }
 
@@ -9804,7 +10528,8 @@ async function renderizarCalendario() {
   const primerDiaDelMes = new Date(anioVisible, mesVisible, 1);
   const nombreMes = primerDiaDelMes.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
   const nombreMesSolo = primerDiaDelMes.toLocaleDateString("es-MX", { month: "long" });
-  cabecera.textContent = nombreMes;
+  // Solo la primera letra en mayúscula: "Diciembre de 2026" (no "Diciembre De 2026").
+  cabecera.textContent = nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1);
 
   // --- Cuadrícula del mes visible ---
   const grid = document.getElementById("calendario-grid");
@@ -12414,8 +13139,43 @@ function calcularEstadoTrimestre(numero) {
 const TEXTO_ESTADO_TRIMESTRE = {
   finalizado: "Finalizado",
   actual: "Actual",
-  proximamente: "🔒 Próximamente",
+  proximamente: "Próximamente",
 };
+
+// Candado dibujado (reemplaza al emoji 🔒): trazo con currentColor, así toma
+// el color de texto de la etiqueta en todos los temas.
+function crearIconoCandado() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "tarjeta-trimestre__candado");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("width", "12");
+  svg.setAttribute("height", "12");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const cuerpo = document.createElementNS(ns, "rect");
+  cuerpo.setAttribute("x", "3");
+  cuerpo.setAttribute("y", "7");
+  cuerpo.setAttribute("width", "10");
+  cuerpo.setAttribute("height", "7");
+  cuerpo.setAttribute("rx", "1.5");
+  const arco = document.createElementNS(ns, "path");
+  arco.setAttribute("d", "M5 7V5a3 3 0 0 1 6 0v2");
+  svg.append(cuerpo, arco);
+  return svg;
+}
+
+function pintarEtiquetaEstadoTrimestre(etiqueta, estado) {
+  etiqueta.textContent = "";
+  if (estado === "proximamente") {
+    const oculto = document.createElement("span");
+    oculto.className = "sr-only";
+    oculto.textContent = "Bloqueado: ";
+    etiqueta.append(crearIconoCandado(), oculto, document.createTextNode(TEXTO_ESTADO_TRIMESTRE[estado]));
+    return;
+  }
+  etiqueta.textContent = TEXTO_ESTADO_TRIMESTRE[estado];
+}
 
 // Marca cada .tarjeta-trimestre de la portada con el estado calculado por
 // calcularEstadoTrimestre(). Las tarjetas "proximamente" son <a href>
@@ -12432,13 +13192,17 @@ function actualizarEstadoTarjetasTrimestre() {
     const estado = calcularEstadoTrimestre(numero);
 
     tarjeta.dataset.estado = estado;
-    if (etiqueta) etiqueta.textContent = TEXTO_ESTADO_TRIMESTRE[estado];
+    if (etiqueta) pintarEtiquetaEstadoTrimestre(etiqueta, estado);
     // Borde animado (.borde-animado-acento, ver css/style.css) solo en la
     // tarjeta del trimestre actual — migra sola en cada carga siguiendo a
     // trimestreDesbloqueado, sin tocar calcularEstadoTrimestre() ni el
     // resto del sistema de estados.
     tarjeta.classList.toggle("borde-animado-acento", estado === "actual");
 
+    // Una sola vez por tarjeta: la función puede volver a llamarse y el
+    // estado se lee en el momento del clic.
+    if (tarjeta.dataset.bloqueoEscuchado) return;
+    tarjeta.dataset.bloqueoEscuchado = "true";
     tarjeta.addEventListener("click", (evento) => {
       if (tarjeta.dataset.estado === "proximamente") {
         evento.preventDefault();
@@ -12612,6 +13376,296 @@ function activarResaltadoDeNavegacion() {
   secciones.forEach((seccion) => observador.observe(seccion));
 }
 
+// A2-2: contadores Por hacer / Entregado / Vencido de Trabajos
+// (#contadores-trabajos, solo en trimestre-N-practica.html). Se pinta tras
+// los renders de cada renderizarTodo() (carga, Reintentar, cambio de grupo,
+// inicio/cierre de sesión). Ocultos sin sesión, con progreso no "listo"
+// (nunca un "0" falso; el CSS reserva su alto mientras carga y los quita
+// con error) y sin un grupo concreto (docente con "Todos"). Grupo =
+// grupoEntregasInicio(): el del perfil del alumno o el elegido por el docente.
+function pintarContadoresTrabajos() {
+  const bloque = document.getElementById("contadores-trabajos");
+  if (!bloque) return;
+  activarFiltroTrabajos(bloque);
+
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  if (estadoCargaProgreso !== "listo" || !perfil || (grupo !== "3C" && grupo !== "3E")) {
+    bloque.toggleAttribute("data-oculto", true);
+    // A2-2d: sin contadores no hay filtro (sin sesión, "Todos", error).
+    quitarFiltroTrabajos();
+    return;
+  }
+
+  const candidatos = LISTAS_TRABAJOS.flatMap(({ tipo }) => trabajosPintados[tipo].map((item) => ({ tipo, item })));
+  const conteo = contarEstadosTrabajos(TRIMESTRE_ACTUAL, grupo, candidatos);
+
+  // A2-2d: cada tarjeta lleva su estado con la misma regla que el conteo.
+  LISTAS_TRABAJOS.forEach(({ tipo, contenedor }) => {
+    const lista = document.getElementById(contenedor);
+    if (!lista) return;
+    trabajosPintados[tipo].forEach((item) => {
+      const tarjeta = lista.querySelector("#" + CSS.escape(tipo + "-" + item.id));
+      if (tarjeta) tarjeta.dataset.estadoFiltro = estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo);
+    });
+  });
+
+  bloque.querySelectorAll(".contador-trabajo").forEach((boton) => {
+    const numero = boton.querySelector('[data-rol="contador-numero"]');
+    if (numero) numero.textContent = String(conteo[boton.dataset.filtro] ?? 0);
+  });
+  bloque.toggleAttribute("data-oculto", false);
+  // Tras Reintentar o un cambio de grupo las tarjetas son nuevas: se
+  // reaplica el filtro elegido, sin volver a anunciarlo.
+  aplicarFiltroTrabajos();
+}
+
+/* A2-2d: filtro de los contadores de Trabajos. Tocar un contador muestra
+   solo las tarjetas de ese estado en Tareas, Actividades y Proyectos;
+   tocarlo otra vez lo quita. No se guarda: al abrir la página no hay
+   ninguno activo. Valores = data-filtro de los botones = data-estado-filtro
+   de las tarjetas ("por-hacer" | "entregado" | "vencido"); null = sin
+   filtro. Sin Recuperación 3°C ni Proyectos 3°E (no cuentan en los
+   contadores). */
+let filtroTrabajosActivo = null;
+// Último filtro aplicado al DOM: sin filtro antes ni ahora no hay nada que
+// mostrar de nuevo y no se silencian las listas.
+let filtroTrabajosAplicado = null;
+let temporizadorListasTrabajos = null;
+
+const LISTAS_TRABAJOS = [
+  { tipo: "tarea", contenedor: "contenedor-tareas", seccion: "tareas" },
+  { tipo: "actividad", contenedor: "contenedor-actividades", seccion: "actividades" },
+  { tipo: "proyecto", contenedor: "contenedor-proyectos", seccion: "proyectos" },
+];
+
+const TEXTOS_FILTRO_TRABAJOS = {
+  "por-hacer": { singular: "trabajo por hacer", plural: "trabajos por hacer" },
+  entregado: { singular: "trabajo entregado", plural: "trabajos entregados" },
+  vencido: { singular: "trabajo vencido", plural: "trabajos vencidos" },
+};
+
+// Un solo listener por bloque (dataset.filtroActivado):
+// pintarContadoresTrabajos() corre en cada renderizarTodo(). Enter y
+// Espacio llegan como click (son <button>).
+function activarFiltroTrabajos(bloque) {
+  if (bloque.dataset.filtroActivado) return;
+  bloque.dataset.filtroActivado = "true";
+  bloque.addEventListener("click", (evento) => {
+    const boton = evento.target instanceof Element ? evento.target.closest(".contador-trabajo") : null;
+    if (!boton || !bloque.contains(boton)) return;
+    const filtro = boton.dataset.filtro;
+    filtroTrabajosActivo = filtroTrabajosActivo === filtro ? null : filtro;
+    anunciarFiltroTrabajos(aplicarFiltroTrabajos());
+  });
+}
+
+// Las 3 listas son aria-live="polite" (anuncian su re-render): volver a
+// mostrar tarjetas ocultas por el filtro se leería como contenido nuevo,
+// tarjeta por tarjeta. Mientras se aplica se les quita aria-live y se
+// devuelve medio segundo después; lo único que se anuncia es
+// #aviso-filtro-trabajos. Atributo propio (data-aria-live-filtro), aparte
+// del data-aria-live-original de ajustarAriaLiveProgreso(), que reparte
+// otros nodos (resúmenes y Próximas fechas).
+function silenciarListasTrabajos() {
+  LISTAS_TRABAJOS.forEach(({ contenedor }) => {
+    const lista = document.getElementById(contenedor);
+    if (!lista || lista.hasAttribute("data-aria-live-filtro")) return;
+    lista.setAttribute("data-aria-live-filtro", lista.getAttribute("aria-live") || "");
+    lista.removeAttribute("aria-live");
+  });
+  clearTimeout(temporizadorListasTrabajos);
+  temporizadorListasTrabajos = setTimeout(() => {
+    LISTAS_TRABAJOS.forEach(({ contenedor }) => {
+      const lista = document.getElementById(contenedor);
+      if (!lista || !lista.hasAttribute("data-aria-live-filtro")) return;
+      const original = lista.getAttribute("data-aria-live-filtro");
+      if (original) lista.setAttribute("aria-live", original);
+      lista.removeAttribute("data-aria-live-filtro");
+    });
+  }, 500);
+}
+
+// Aplica filtroTrabajosActivo al DOM ya renderizado, sin reconstruirlo
+// (mismo patrón de "hidden" que filtrarGlosario()): tarjetas, grupos de
+// secuencia y, en la vista Pestañas de T1, sus pestañas. Una sección sin
+// tarjetas visibles se oculta con su chip de atajos y su enlace del riel
+// (mismo patrón que Recuperación 3°C; el índice lateral ya ignora las
+// secciones [hidden]). En Acordeón los grupos que quedan se abren para que
+// el resultado se vea sin buscarlo. Devuelve cuántas tarjetas quedan
+// visibles en las 3 listas.
+function aplicarFiltroTrabajos() {
+  const filtro = filtroTrabajosActivo;
+  document.querySelectorAll("#contadores-trabajos .contador-trabajo").forEach((boton) => {
+    boton.setAttribute("aria-pressed", String(boton.dataset.filtro === filtro));
+  });
+  if (filtro || filtroTrabajosAplicado) silenciarListasTrabajos();
+
+  let visiblesTotal = 0;
+  LISTAS_TRABAJOS.forEach(({ contenedor: idContenedor, seccion: idSeccion }) => {
+    const contenedor = document.getElementById(idContenedor);
+    const seccion = document.getElementById(idSeccion);
+    if (!contenedor || !seccion) return;
+
+    const grupos = Array.from(contenedor.children).filter((hijo) => hijo.tagName === "DETAILS");
+    const tablist = contenedor.querySelector(':scope > [role="tablist"]');
+    const tabs = tablist ? Array.from(tablist.children) : [];
+    let visiblesLista = 0;
+
+    grupos.forEach((grupo, indice) => {
+      let visiblesGrupo = 0;
+      grupo.querySelectorAll(":scope > .cuadricula > .tarjeta").forEach((tarjeta) => {
+        const visible = !filtro || tarjeta.dataset.estadoFiltro === filtro;
+        tarjeta.hidden = !visible;
+        if (visible) visiblesGrupo++;
+      });
+      grupo.hidden = Boolean(filtro) && visiblesGrupo === 0;
+      if (tabs[indice]) tabs[indice].hidden = grupo.hidden;
+      if (filtro && !grupo.hidden && !tablist) grupo.open = true;
+      visiblesLista += visiblesGrupo;
+    });
+
+    // Pestañas: si la seleccionada quedó oculta, pasa a la primera visible.
+    if (tablist) {
+      const seleccionada = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+      if (seleccionada === -1 || tabs[seleccionada].hidden) {
+        const primeraVisible = tabs.findIndex((tab) => !tab.hidden);
+        if (primeraVisible !== -1) seleccionarGrupoEnModoPestanas(contenedor, tablist, primeraVisible);
+      }
+    }
+
+    const seccionVacia = Boolean(filtro) && visiblesLista === 0;
+    seccion.hidden = seccionVacia;
+    document
+      .querySelectorAll('.nav-anclas a[href="#' + idSeccion + '"], .atajos-trabajos a[href="#' + idSeccion + '"]')
+      .forEach((enlace) => {
+        enlace.hidden = seccionVacia;
+      });
+    visiblesTotal += visiblesLista;
+  });
+
+  const vacio = document.getElementById("filtro-trabajos-vacio");
+  if (vacio) {
+    vacio.hidden = !filtro || visiblesTotal > 0;
+    if (filtro) vacio.textContent = "No tienes " + TEXTOS_FILTRO_TRABAJOS[filtro].plural;
+  }
+  filtroTrabajosAplicado = filtro;
+  return visiblesTotal;
+}
+
+// Aviso propio de A2-2d (#aviso-filtro-trabajos, aria-live="polite"):
+// solo al tocar un contador o al quitarse el filtro por un ancla; los
+// re-render no anuncian. Se vacía antes para que el mismo texto dos veces
+// seguidas también se lea.
+function anunciarFiltroTrabajos(visibles) {
+  const aviso = document.getElementById("aviso-filtro-trabajos");
+  if (!aviso) return;
+  const filtro = filtroTrabajosActivo;
+  let texto = "Mostrando todos los trabajos";
+  if (filtro) {
+    const textos = TEXTOS_FILTRO_TRABAJOS[filtro];
+    texto = visibles === 0
+      ? "No tienes " + textos.plural
+      : "Mostrando " + visibles + " " + (visibles === 1 ? textos.singular : textos.plural);
+  }
+  aviso.textContent = "";
+  setTimeout(() => {
+    aviso.textContent = texto;
+  }, 50);
+}
+
+// Quita el filtro sin anunciarlo. Devuelve si había uno.
+function quitarFiltroTrabajos() {
+  if (!filtroTrabajosActivo) return false;
+  filtroTrabajosActivo = null;
+  aplicarFiltroTrabajos();
+  return true;
+}
+
+// A2-2f: llegar con #tarea-/#actividad-/#proyecto- (clic, hashchange o
+// "atrás" con bfcache) a una tarjeta que el filtro oculta: se quita el
+// filtro ANTES de que las anclas (activarAperturaPlegablesPorAncla)
+// abran plegables y desplacen. Al recargar no hay filtro (no se guarda).
+// Devuelve si lo quitó.
+function liberarDestinoDelFiltro(destino) {
+  if (!filtroTrabajosActivo || !destino) return false;
+  if (!/^(tarea|actividad|proyecto)-/.test(destino.id)) return false;
+  if (!destino.closest("#contenedor-tareas, #contenedor-actividades, #contenedor-proyectos")) return false;
+  if (!destino.closest("[hidden]")) return false;
+  quitarFiltroTrabajos();
+  // Pestañas (T1): el filtro pudo haber pasado la selección a otra pestaña
+  // (la del destino quedó oculta); se vuelve a la del destino.
+  const grupo = destino.closest(".tareas-grupo, .actividades-grupo, .proyectos-grupo");
+  const contenedor = grupo?.parentElement;
+  const tablist = contenedor?.querySelector(':scope > [role="tablist"]');
+  if (tablist && grupo.classList.contains("grupo--oculto-por-tab")) {
+    const grupos = Array.from(contenedor.children).filter((hijo) => hijo.tagName === "DETAILS");
+    seleccionarGrupoEnModoPestanas(contenedor, tablist, grupos.indexOf(grupo));
+  }
+  anunciarFiltroTrabajos();
+  return true;
+}
+
+// A2-2e: en las prácticas solo se abre sola la tarjeta del trabajo más
+// próximo: elegirTrabajoProximo() con los mismos candidatos y grupo que los
+// contadores (la misma regla que "Lo que te toca ahora" de Inicio). Las
+// demás quedan cerradas. Lleva el botón Entregar (a #entrega de esta
+// página; sin .enlace-instrucciones, la clase que intercepta el Modo Demo)
+// y, si está vencido, la nota de que aún se puede entregar. Su grupo es el
+// único abierto en Acordeón y su pestaña la inicial en Pestañas (T1, vía
+// aplicarModoVistaSecuencia()). Sin trabajo próximo (todo entregado, sin
+// sesión, "Todos" o progreso no listo) ninguna tarjeta se abre sola. Corre
+// tras los renders de renderizarTodo() y antes de pintarContadoresTrabajos()
+// (que reaplica el filtro). Las anclas (#tarea-…) siguen abriendo la suya.
+function abrirTrabajoProximo() {
+  if (!document.getElementById("contadores-trabajos")) return;
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  if (estadoCargaProgreso !== "listo" || !perfil || (grupo !== "3C" && grupo !== "3E")) return;
+
+  const candidatos = LISTAS_TRABAJOS.flatMap(({ tipo }) => trabajosPintados[tipo].map((item) => ({ tipo, item })));
+  const proximo = elegirTrabajoProximo(TRIMESTRE_ACTUAL, grupo, candidatos);
+  if (!proximo) return;
+
+  const { tipo, item } = proximo;
+  const lista = LISTAS_TRABAJOS.find((entrada) => entrada.tipo === tipo);
+  const contenedor = document.getElementById(lista.contenedor);
+  const tarjeta = contenedor ? contenedor.querySelector("#" + CSS.escape(tipo + "-" + item.id)) : null;
+  if (!tarjeta) return;
+
+  tarjeta.open = true;
+  // Dos renderizarTodo() solapados pueden llegar aquí con la misma
+  // tarjeta: el botón y la nota se agregan una sola vez.
+  if (!tarjeta.dataset.trabajoProximo) {
+    tarjeta.dataset.trabajoProximo = "true";
+
+    const entregar = document.createElement("a");
+    entregar.className = "boton-primario boton-primario--principal tarjeta__entregar";
+    entregar.href = "#entrega";
+    entregar.textContent = "Entregar";
+    // Arriba de los botones que ya tiene la tarjeta (instrucciones,
+    // material, hojas, Ver detalles); sin ninguno, al final.
+    tarjeta.insertBefore(entregar, tarjeta.querySelector(":scope > a, :scope > button"));
+
+    if (estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo) === "vencido") {
+      const nota = document.createElement("p");
+      nota.className = "tarjeta__aviso-vencido";
+      nota.textContent = "Aunque haya vencido, todavía puedes entregarlo. Si ya enviaste, se actualiza en un momento.";
+      tarjeta.appendChild(nota);
+    }
+  }
+
+  if (TRIMESTRE_ACTUAL === "1") {
+    aplicarModoVistaSecuencia(lista.contenedor);
+  } else {
+    Array.from(contenedor.children)
+      .filter((hijo) => hijo.tagName === "DETAILS")
+      .forEach((grupoSecuencia) => {
+        grupoSecuencia.open = grupoSecuencia.contains(tarjeta);
+      });
+  }
+}
+
 async function renderizarTodo() {
   await Promise.all([
     renderizarAvisos(),
@@ -12629,8 +13683,11 @@ async function renderizarTodo() {
     renderizarProximasFechasTrimestre(),
     renderizarVideos(),
     renderizarPresentaciones(),
+    renderizarParaRepasar(),
     renderizarSeccionAplicaConocimientos(),
   ]);
+  abrirTrabajoProximo();
+  pintarContadoresTrabajos();
   // Secuenciadas a propósito (no dentro del Promise.all de arriba):
   // ambas piden el mismo detalle por trimestre vía
   // calcularProgresoDetalladoPorTrimestre() (ver cacheProgresoDetallado) —
@@ -12640,6 +13697,9 @@ async function renderizarTodo() {
   // renderizarProgresoDetallado() la reutiliza sin volver a consultar.
   await renderizarProgreso();
   await renderizarProgresoDetallado();
+  // Después de las dos de arriba: reutiliza calcularProgresoDetalladoPorTrimestre()
+  // ya cacheada en vez de repetir las consultas.
+  await renderizarTemaSemana();
   activarBotonEncuadreAnual();
   activarExpansionReglamento();
 }
@@ -13127,7 +14187,36 @@ function obtenerPerfilActivo() {
 // la función regresa ya (para que el primer render no quede esperando) y,
 // si los datos llegan después, los aplica igual que siempre, pasa a "listo"
 // y repinta solo con renderizarTodo().
-async function sincronizarPerfilActivo() {
+//
+// Una sola carga a la vez: si ya hay una en curso se devuelve esa misma
+// promesa (mismo patrón que reintentarCargaProgreso). Resuelve con el
+// user.id leído de la sesión, o null para un visitante.
+//
+// Con { nueva: true } (SIGNED_IN, SIGNED_OUT, USER_UPDATED: la sesión
+// cambió) NO se reutiliza la carga en curso: se espera a que termine la que
+// haya (sin importar cómo) y se lanza una nueva. Varias "nueva" seguidas se
+// encadenan en orden; quien llame sin opciones recibe la más reciente.
+function sincronizarPerfilActivo({ nueva = false } = {}) {
+  if (sincronizacionPerfilEnCurso && !nueva) return sincronizacionPerfilEnCurso;
+  const anterior = sincronizacionPerfilEnCurso;
+  const propia = (anterior
+    ? anterior.catch(() => {}).then(ejecutarSincronizacionPerfil)
+    : ejecutarSincronizacionPerfil()
+  ).finally(() => {
+    if (sincronizacionPerfilEnCurso === propia) sincronizacionPerfilEnCurso = null;
+  });
+  sincronizacionPerfilEnCurso = propia;
+  if (!promesaCargaInicialPerfil) promesaCargaInicialPerfil = propia;
+  return propia;
+}
+
+// ¿El user.id que leyó una carga ya no es el de la sesión vigente? Solo se
+// sabe tras un SIGNED_IN / SIGNED_OUT / USER_UPDATED (idSesionVigente).
+function resultadoDeOtroUsuario(idLeido) {
+  return idSesionVigente !== undefined && idSesionVigente !== idLeido;
+}
+
+async function ejecutarSincronizacionPerfil() {
   const generacion = ++generacionCargaProgreso;
   // Invalida el detalle por trimestre cacheado (ver cacheProgresoDetallado):
   // cualquier repoblación de perfilActivoCache/progresoCache (cambio de
@@ -13145,7 +14234,7 @@ async function sincronizarPerfilActivo() {
     // anterior, no una elección de quien está usando ahora el navegador.
     if (localStorage.getItem(CLAVE_GRUPO_DESDE_PERFIL)) limpiarGrupoGuardado();
     aplicarEstadoGrupo("visitante", grupoGuardadoVisitante());
-    return;
+    return null;
   }
 
   // Con sesión: hasta tener respuesta no se sabe nada del alumno. Si ya
@@ -13195,6 +14284,7 @@ async function sincronizarPerfilActivo() {
       .then(async (tardio) => {
         if (generacion !== generacionCargaProgreso) return;
         if (tardio.fallo || evaluarRespuestaCargaProgreso(tardio.resPerfil, tardio.resProgreso) === "error") return;
+        if (resultadoDeOtroUsuario(session.user.id)) return;
         await aplicarPerfilYProgreso(tardio.resPerfil.data, tardio.resProgreso.data);
         if (generacion !== generacionCargaProgreso) return;
         fijarEstadoCargaProgreso("listo");
@@ -13202,7 +14292,7 @@ async function sincronizarPerfilActivo() {
         await renderizarTodo();
       })
       .catch(() => {});
-    return;
+    return session.user.id;
   }
 
   // Sin excepción y sin error de consulta (PGRST116 en perfiles incluido,
@@ -13210,6 +14300,10 @@ async function sincronizarPerfilActivo() {
   // igual que antes también con error (perfil/progreso llegan null → caches
   // vacíos, como hoy), pero los renders consultan el estado y no pintan
   // cifras ni insignias falsas.
+  // La sesión cambió de usuario mientras esta carga estaba en vuelo: sus
+  // datos son de otro alumno. No se aplican ni se toca el estado; la carga
+  // nueva (ya encadenada detrás de esta) fija todo.
+  if (resultadoDeOtroUsuario(session.user.id)) return session.user.id;
   const resultadoPerfil = primero.fallo ? null : primero.resPerfil.data;
   const resultadoProgreso = primero.fallo ? null : primero.resProgreso.data;
   await aplicarPerfilYProgreso(resultadoPerfil, resultadoProgreso);
@@ -13217,6 +14311,7 @@ async function sincronizarPerfilActivo() {
     primero.fallo ? "error" : evaluarRespuestaCargaProgreso(primero.resPerfil, primero.resProgreso)
   );
   pintarEstadoCargaProgreso();
+  return session.user.id;
 }
 
 // Aplica lo leído por sincronizarPerfilActivo() a las caches y al estado de
@@ -14156,11 +15251,30 @@ function activarAccionesPerfilProgreso() {
 // La sincronización inicial (antes del primer renderizarTodo) corre por
 // separado en DOMContentLoaded para no depender del orden de disparo del
 // evento "INITIAL_SESSION" de Supabase.
-clienteSupabase.auth.onAuthStateChange(async (evento) => {
+clienteSupabase.auth.onAuthStateChange(async (evento, sesion) => {
+  // INITIAL_SESSION no aporta nada si la carga inicial (ver
+  // promesaCargaInicialPerfil) ya corrió o sigue en curso para el mismo
+  // usuario: repetirla pedía perfiles y progreso dos veces y volvía a
+  // pintar todo. Solo se re-aplica el deep-link (ver comentario de abajo).
+  // Si la carga inicial no ha empezado, falló o leyó otro usuario, sigue
+  // el camino completo de siempre.
+  if (evento === "INITIAL_SESSION" && promesaCargaInicialPerfil) {
+    const usuarioCargaInicial = await promesaCargaInicialPerfil.catch(() => undefined);
+    if (usuarioCargaInicial !== undefined && usuarioCargaInicial === (sesion?.user?.id ?? null)) {
+      if (TRIMESTRE_ACTUAL === "1") activarPestanaDesdeHash();
+      return;
+    }
+  }
   // Antes de sincronizar: en computadoras compartidas el siguiente alumno
   // no debe heredar el grupo de quien acaba de cerrar sesión.
   if (evento === "SIGNED_OUT") limpiarGrupoGuardado();
-  await sincronizarPerfilActivo();
+  // La sesión cambió (o se actualizó): nada de reutilizar una carga en
+  // curso, que puede ser de otro usuario. Se anota el usuario vigente
+  // para que la carga vieja descarte su resultado, y se lanza una nueva
+  // después de que termine. INITIAL_SESSION y TOKEN_REFRESHED comparten.
+  const sesionCambio = evento === "SIGNED_IN" || evento === "SIGNED_OUT" || evento === "USER_UPDATED";
+  if (sesionCambio) idSesionVigente = sesion?.user?.id ?? null;
+  await sincronizarPerfilActivo({ nueva: sesionCambio });
   await actualizarUISesion();
   await renderizarTodo();
   // Mismo motivo que en alCambiarGrupo(): re-wirea los badges compactos
@@ -14237,6 +15351,9 @@ if (ES_PAGINA_ADMIN) {
     // Puebla perfilActivoCache (nombre/grupo) para mostrar el nombre del
     // docente en el header; no depende de que el DOMContentLoaded
     // compartido ya la haya poblado, para no encadenar con esa carrera.
+    // Si ya hay una sincronización en vuelo (DOMContentLoaded o
+    // INITIAL_SESSION), sincronizarPerfilActivo() devuelve esa misma
+    // promesa: no se repiten las consultas.
     await sincronizarPerfilActivo();
     const nombreDocente = document.getElementById("admin-nombre-docente");
     if (nombreDocente) {
@@ -14338,11 +15455,18 @@ function activarToastModoDemo() {
 
   toast.hidden = false;
   document.body.classList.add("modo-demo-toast-visible");
+  // El alto real depende del ancho y del tamaño de texto: se mide en vez de
+  // fiarse de los 3.25rem del CSS (que quedan solo como valor inicial).
   // La clase baja la barra de grupo vía top sin cambiar su alto, así que el
   // ResizeObserver de la pila fija no lo ve (igual que la franja de
   // Independencia): se vuelve a medir aquí. No hay cierre en vivo:
   // desactivarModoDemo recarga la página, así que no hace falta nada al cerrar.
-  medirPilaFija();
+  const medirToast = () => {
+    document.body.style.setProperty("--alto-toast-modo-demo", toast.getBoundingClientRect().height + "px");
+    medirPilaFija();
+  };
+  medirToast();
+  new ResizeObserver(medirToast).observe(toast);
 
   const boton = document.getElementById("boton-desactivar-modo-demo");
   boton?.addEventListener("click", desactivarModoDemo);
@@ -26743,8 +27867,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Espera la sesión de Supabase antes del primer render: itemEstaCompletado,
   // renderizarProgreso y renderizarProgresoDetallado leen
   // obtenerPerfilActivo()/progresoCache de forma síncrona y necesitan las
-  // cachés ya pobladas (ver sección 11).
-  await sincronizarPerfilActivo();
+  // cachés ya pobladas (ver sección 11). Si INITIAL_SESSION o el guard de
+  // admin.html ya arrancaron la carga inicial, se espera esa misma (en
+  // curso o terminada) en vez de pedir perfiles y progreso otra vez.
+  await (promesaCargaInicialPerfil || sincronizarPerfilActivo());
   // Fase 14: sin await a propósito — no bloquea renderizarTodo() ni el
   // resto de la carga; solo alumnos con grupo y sesión llegan a
   // consultar algo (ver verificarCelebracionTemasDesbloqueados), así que

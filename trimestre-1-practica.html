@@ -250,7 +250,7 @@
        body.modo-demo-toast-visible, para nunca tapar contenido. -->
   <div id="toast-modo-demo" hidden>
     <span class="toast-modo-demo__icono" aria-hidden="true">🧪</span>
-    <span class="toast-modo-demo__texto">Modo Demo activo — estás viendo datos ficticios</span>
+    <span class="toast-modo-demo__texto">Modo Demo activo<span class="toast-modo-demo__detalle"> — estás viendo datos ficticios</span></span>
     <button type="button" id="boton-desactivar-modo-demo" class="toast-modo-demo__boton">Desactivar</button>
   </div>
 
@@ -274,26 +274,40 @@
     <p>✍️ <strong>Trimestre 1 en curso:</strong> Consulta tus próximas fechas, tareas, rúbricas y proyectos, y entrega tus trabajos de este periodo.</p>
   </div>
 
-  <!-- Atajos a las secciones de esta página (sin estado activo; se ocultan con el índice lateral). -->
-  <nav class="atajos-trabajos" aria-label="Atajos de esta página">
-    <a class="atajo-chip" href="#proximas-fechas-trimestre">Fechas</a>
-    <a class="atajo-chip" href="#tareas">Tareas</a>
-    <a class="atajo-chip" href="#recuperacion-3c" hidden>Recuperación 3°C</a>
-    <a class="atajo-chip" href="#proyectos-3e" hidden>Proyectos 3°E</a>
-    <a class="atajo-chip" href="#entrega">Entregar</a>
-    <a class="atajo-chip" href="#rubricas">Rúbricas</a>
-    <a class="atajo-chip" href="#actividades">Actividades</a>
-    <a class="atajo-chip" href="#proyectos">Proyectos</a>
-    <a class="atajo-chip" href="#chatbot-reglas">Chatbot</a>
-    <a class="atajo-chip" href="#aplica-tus-conocimientos">Reto</a>
-  </nav>
-
   <main id="main-content">
     <!-- Aviso de error de carga del progreso (con Reintentar): lo llena y lo
          muestra pintarEstadoCargaProgreso() en js/main.js; fuera de las
          regiones aria-live de abajo para que su role="alert" sea el único
          anuncio. -->
     <div id="aviso-progreso-trabajos" class="aviso-progreso-trabajos" hidden></div>
+
+    <!-- Contadores de Trabajos (A2-2): Por hacer (incluye Vence hoy y los
+         trabajos sin fecha), Entregado y Vencido de Tareas + Actividades +
+         Proyectos de este trimestre y grupo (sin Recuperación 3°C ni
+         Proyectos 3°E). Los llena y muestra pintarContadoresTrabajos() en
+         js/main.js; ocultos sin sesión, con "Todos" y si la carga falla.
+         Mientras carga, el CSS reserva su alto sin mostrar cifras. -->
+    <div id="contadores-trabajos" class="contadores-trabajos" role="group" aria-label="Tus trabajos de este trimestre" data-oculto>
+      <button type="button" class="contador-trabajo" data-estado="pendiente" data-filtro="por-hacer" aria-pressed="false">
+        <span class="contador-trabajo__numero" data-rol="contador-numero">0</span>
+        <span class="contador-trabajo__etiqueta">Por hacer</span>
+      </button>
+      <button type="button" class="contador-trabajo" data-estado="completada" data-filtro="entregado" aria-pressed="false">
+        <span class="contador-trabajo__numero" data-rol="contador-numero">0</span>
+        <span class="contador-trabajo__etiqueta"><span aria-hidden="true">✅</span> Entregado</span>
+      </button>
+      <button type="button" class="contador-trabajo" data-estado="atrasada" data-filtro="vencido" aria-pressed="false">
+        <span class="contador-trabajo__numero" data-rol="contador-numero">0</span>
+        <span class="contador-trabajo__etiqueta"><span aria-hidden="true">⚠️</span> Vencido</span>
+      </button>
+    </div>
+
+    <!-- A2-2d: tocar un contador filtra Tareas, Actividades y Proyectos.
+         Mensaje cuando el filtro deja las 3 listas vacías y aviso para
+         lectores de pantalla; los llenan aplicarFiltroTrabajos() y
+         anunciarFiltroTrabajos() en js/main.js. -->
+    <p id="filtro-trabajos-vacio" class="sin-resultados filtro-trabajos-vacio" hidden></p>
+    <p id="aviso-filtro-trabajos" class="sr-only" aria-live="polite"></p>
 
     <!-- ===================== PRÓXIMAS FECHAS ===================== -->
     <section id="proximas-fechas-trimestre" class="seccion" data-indice="Fechas">
@@ -380,7 +394,7 @@
             <li><strong>Formatos aceptados:</strong> PDF, Word, Excel, PowerPoint, o foto bien iluminada de tu cuaderno (solo si el profesor lo indica).</li>
             <li>En el formulario, elige tu <strong>Grupo</strong> y tu <strong>Número de Lista</strong>, y selecciona la actividad que vas a entregar.</li>
           </ol>
-          <p class="entrega__actualizacion-automatica">⚡ <strong>Tu progreso se actualiza solo:</strong> en un par de minutos, la actividad cambiará a ✅ Entregado en tu panel de Tu Progreso — no necesitas marcarla tú mismo.</p>
+          <p class="entrega__actualizacion-automatica">Cuando envíes el formulario, tu trabajo pasa a Entregado. Si ya enviaste, se actualiza en un momento.</p>
         </div>
         <a
           href="https://forms.gle/wHhUxDb91gcA5Nnj8"
@@ -488,6 +502,53 @@
       <div id="aplica-conocimientos-temas" class="aplica-conocimientos-temas" aria-live="polite"></div>
 
       <div id="aplica-conocimientos-reto" class="aplica-conocimientos-reto" aria-live="polite"></div>
+    </section>
+
+    <!-- Más de esta secuencia: lista de atajos a otras secciones de la página (sin estado
+         activo; se oculta con el índice lateral). Conserva .atajos-trabajos y los href:
+         renderizarRecuperacion3C, renderizarProyectos3E y aplicarFiltroTrabajos (js/main.js)
+         ocultan las filas con a[href="#id"]. Sin data-indice ni id: el índice lateral la ignora. -->
+    <section class="seccion atajos-trabajos">
+      <div class="seccion__encabezado">
+        <h2>Más de esta secuencia</h2>
+      </div>
+      <nav class="atajos-trabajos__lista" aria-label="Más de esta secuencia">
+      <a class="atajo-fila" href="#proyectos">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg></span>
+        <span class="atajo-fila__nombre">Proyectos</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#rubricas">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg></span>
+        <span class="atajo-fila__nombre">Rúbricas</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#actividades">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>
+        <span class="atajo-fila__nombre">Actividades</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#chatbot-reglas">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>
+        <span class="atajo-fila__nombre">Chatbot</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#aplica-tus-conocimientos">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/></svg></span>
+        <span class="atajo-fila__nombre">Reto</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#recuperacion-3c" hidden>
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+        <span class="atajo-fila__nombre">Recuperación 3°C</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#proyectos-3e" hidden>
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+        <span class="atajo-fila__nombre">Proyectos 3°E</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      </nav>
     </section>
   </main>
 
