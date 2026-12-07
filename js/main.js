@@ -1008,6 +1008,7 @@ const DATOS_TAREAS = {
   1: [
     {
       id: "t5",
+      temaId: "tm1-1",
       secuencia: "🧠 Secuencia 1 — Inteligencia Artificial · Proyecto: Mi Chatbot en Papel",
       grupo: "todos",
       titulo: "Detective de IA en mi casa",
@@ -1033,6 +1034,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t6",
+      temaId: "tm1-2",
       secuencia: "🧠 Secuencia 1 — Inteligencia Artificial · Proyecto: Mi Chatbot en Papel",
       grupo: "todos",
       titulo: "Mi diálogo con un asistente virtual",
@@ -1057,6 +1059,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t7",
+      temaId: "tm1-4",
       secuencia: "🧠 Secuencia 1 — Inteligencia Artificial · Proyecto: Mi Chatbot en Papel",
       grupo: "todos",
       titulo: "La IA y mi creatividad",
@@ -1082,6 +1085,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t8",
+      temaId: "tm1-6",
       secuencia: "🥽 Secuencia 2 — Realidad Virtual · Proyecto: Mi Metaverso Educativo",
       grupo: "todos",
       titulo: "Cazador de AR/VR",
@@ -1105,6 +1109,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t9",
+      temaId: "tm1-6",
       secuencia: "🥽 Secuencia 2 — Realidad Virtual · Proyecto: Mi Metaverso Educativo",
       grupo: "todos",
       titulo: "Mi casa en Realidad Aumentada",
@@ -1127,6 +1132,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t10",
+      temaId: "tm1-7",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Noticia del futuro",
@@ -1149,6 +1155,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t11",
+      temaId: "tm1-9",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Detective de Robots",
@@ -1172,6 +1179,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t12",
+      temaId: "tm1-11",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Mi rutina como algoritmo",
@@ -1194,6 +1202,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t13",
+      temaId: "tm1-12",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Mi robot ideal — Boceto inicial",
@@ -1221,6 +1230,7 @@ const DATOS_TAREAS = {
     // ===== SECUENCIA 4: CIENCIA DE DATOS =====
     {
       id: "t-s4-1",
+      temaId: "tm2-1",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "🔍 Detective de Datos en mi Vida",
@@ -1243,6 +1253,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s4-2",
+      temaId: "tm2-1",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "📊 Mi Semana en Números",
@@ -1267,6 +1278,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s4-3",
+      temaId: "tm2-2",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "🕵️‍♂️ El Algoritmo me Vigila",
@@ -1292,6 +1304,7 @@ const DATOS_TAREAS = {
     // ===== SECUENCIA 5: HOJAS DE CÁLCULO =====
     {
       id: "t-s5-1",
+      temaId: "tm2-5",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -1322,6 +1335,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s5-2",
+      temaId: "tm2-4",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -1350,6 +1364,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s5-3",
+      temaId: "tm2-5",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -1383,6 +1398,7 @@ const DATOS_TAREAS = {
     // ===== SECUENCIA 6: SEGURIDAD DIGITAL Y CIUDADANÍA =====
     {
       id: "t-s6-1",
+      temaId: "tm2-7",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -1411,6 +1427,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s6-2",
+      temaId: "tm2-8",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -1441,6 +1458,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s6-3",
+      temaId: "tm2-9",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -1473,6 +1491,7 @@ const DATOS_TAREAS = {
     // ===== SECUENCIA 7: SOLUCIONES DIGITALES =====
     {
       id: "t-s7-1",
+      temaId: "tm3-1",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "🔍 Detective de Soluciones Digitales",
@@ -1490,6 +1509,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s7-2",
+      temaId: "tm3-1",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "📝 Mi Rutina como Algoritmo Mejorado",
@@ -1508,6 +1528,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s7-3",
+      temaId: "tm3-3",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "🎨 Mi App Ideal — Boceto en Papel",
@@ -1527,6 +1548,7 @@ const DATOS_TAREAS = {
     // ===== SECUENCIA 8: DISEÑO WEB =====
     {
       id: "t-s8-1",
+      temaId: "tm3-5",
       secuencia: "🌐 Secuencia 8 — Diseño Web · Proyecto: Mi Portafolio Web en Papel",
       grupo: "todos",
       titulo: "🔍 Crítico de Sitios Web",
@@ -1544,6 +1566,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s8-2",
+      temaId: "tm3-5",
       secuencia: "🌐 Secuencia 8 — Diseño Web · Proyecto: Mi Portafolio Web en Papel",
       grupo: "todos",
       titulo: "📝 Mi Sitio Web en Papel — Wireframe",
@@ -1579,6 +1602,7 @@ const DATOS_TAREAS = {
     // ===== SECUENCIA 9: PROTOTIPOS IOT =====
     {
       id: "t-s9-1",
+      temaId: "tm3-8",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "🔍 Detective de IoT",
@@ -1596,6 +1620,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s9-2",
+      temaId: "tm3-7",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "📝 Mi Primer MVP en Papel",
@@ -1613,6 +1638,7 @@ const DATOS_TAREAS = {
     },
     {
       id: "t-s9-3",
+      temaId: "tm3-9",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "🎤 Mi Pitch de 3 Minutos — Escrito",
@@ -1743,6 +1769,7 @@ const DATOS_ACTIVIDADES = {
   1: [
     {
       id: "a4",
+      temaId: "tm1-1",
       secuencia: "🧠 Secuencia 1 — Inteligencia Artificial · Proyecto: Mi Chatbot en Papel",
       grupo: "todos",
       titulo: "Rompecabezas de Conceptos",
@@ -1768,6 +1795,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a5",
+      temaId: "tm1-4",
       secuencia: "🧠 Secuencia 1 — Inteligencia Artificial · Proyecto: Mi Chatbot en Papel",
       grupo: "todos",
       titulo: "Teatro de Chatbots",
@@ -1816,6 +1844,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a7",
+      temaId: "tm1-6",
       secuencia: "🥽 Secuencia 2 — Realidad Virtual · Proyecto: Mi Metaverso Educativo",
       grupo: "todos",
       titulo: "Juego de Cartas AR/VR/MR",
@@ -1840,6 +1869,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a8",
+      temaId: "tm1-5",
       secuencia: "🥽 Secuencia 2 — Realidad Virtual · Proyecto: Mi Metaverso Educativo",
       grupo: "todos",
       titulo: "Construcción de Mundos Virtuales",
@@ -1863,6 +1893,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a9",
+      temaId: "tm1-7",
       secuencia: "🥽 Secuencia 2 — Realidad Virtual · Proyecto: Mi Metaverso Educativo",
       grupo: "todos",
       titulo: "Tribunal del Metaverso",
@@ -1886,6 +1917,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a10",
+      temaId: "tm1-9",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Simulación de Fábrica Robotizada",
@@ -1909,6 +1941,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a11",
+      temaId: "tm1-10",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Programación en Papel: El Laberinto",
@@ -1932,6 +1965,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a12",
+      temaId: "tm1-11",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Estación de Sensores",
@@ -1957,6 +1991,7 @@ const DATOS_ACTIVIDADES = {
     // ===== SECUENCIA 4: CIENCIA DE DATOS =====
     {
       id: "a-s4-1",
+      temaId: "tm2-1",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "🏭 La fábrica de datos del grupo",
@@ -1984,6 +2019,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s4-2",
+      temaId: "tm2-3",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "📊 Analiza y grafica",
@@ -2011,6 +2047,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s4-3",
+      temaId: "tm2-2",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "🤖 El reclutador robot",
@@ -2067,6 +2104,7 @@ const DATOS_ACTIVIDADES = {
     // ===== SECUENCIA 5: HOJAS DE CÁLCULO =====
     {
       id: "a-s5-1",
+      temaId: "tm2-4",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -2096,6 +2134,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s5-2",
+      temaId: "tm2-5",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -2126,6 +2165,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s5-3",
+      temaId: "tm2-6",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -2156,6 +2196,7 @@ const DATOS_ACTIVIDADES = {
     // ===== SECUENCIA 6: SEGURIDAD DIGITAL Y CIUDADANÍA =====
     {
       id: "a-s6-1",
+      temaId: "tm2-7",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "fisico",
@@ -2185,6 +2226,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s6-2",
+      temaId: "tm2-8",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "fisico",
@@ -2245,6 +2287,7 @@ const DATOS_ACTIVIDADES = {
     // ===== SECUENCIA 7: SOLUCIONES DIGITALES =====
     {
       id: "a-s7-1",
+      temaId: "tm3-1",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "🧩 Rompecabezas de Pensamiento Computacional",
@@ -2264,6 +2307,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s7-2",
+      temaId: "tm3-1",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "🏭 La Fábrica de Algoritmos",
@@ -2283,6 +2327,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s7-3",
+      temaId: "tm3-3",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "🚀 Simulacro de Hackatón",
@@ -2304,6 +2349,7 @@ const DATOS_ACTIVIDADES = {
     // ===== SECUENCIA 8: DISEÑO WEB =====
     {
       id: "a-s8-1",
+      temaId: "tm3-5",
       secuencia: "🌐 Secuencia 8 — Diseño Web · Proyecto: Mi Portafolio Web en Papel",
       grupo: "todos",
       titulo: "🏗️ Arquitectos de la Información",
@@ -2323,6 +2369,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s8-2",
+      temaId: "tm3-4",
       secuencia: "🌐 Secuencia 8 — Diseño Web · Proyecto: Mi Portafolio Web en Papel",
       grupo: "todos",
       titulo: "💻 Mi Primera Página en Bloc de Notas",
@@ -2343,6 +2390,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s8-3",
+      temaId: "tm3-4",
       secuencia: "🌐 Secuencia 8 — Diseño Web · Proyecto: Mi Portafolio Web en Papel",
       grupo: "todos",
       titulo: "🎨 CSS en Papel: Dando Estilo a mi Web",
@@ -2364,6 +2412,7 @@ const DATOS_ACTIVIDADES = {
     // ===== SECUENCIA 9: PROTOTIPOS IOT =====
     {
       id: "a-s9-1",
+      temaId: "tm3-7",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "🧠 Design Thinking Express",
@@ -2383,6 +2432,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s9-2",
+      temaId: "tm3-8",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "🔌 Estación de Sensores y Actuadores",
@@ -2402,6 +2452,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s9-3",
+      temaId: "tm3-9",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "🚀 Hackatón Final: Prototipo IoT",
@@ -2431,6 +2482,7 @@ const DATOS_PROYECTOS = {
   1: [
     {
       id: "p3",
+      temaId: "tm1-4",
       secuencia: "🧠 Secuencia 1 — Inteligencia Artificial · Proyecto: Mi Chatbot en Papel",
       grupo: "todos",
       titulo: "Mi Chatbot en Papel",
@@ -2456,6 +2508,7 @@ const DATOS_PROYECTOS = {
     },
     {
       id: "p4",
+      temaId: "tm1-7",
       secuencia: "🥽 Secuencia 2 — Realidad Virtual · Proyecto: Mi Metaverso Educativo",
       grupo: "todos",
       titulo: "Mi Metaverso Educativo",
@@ -2482,6 +2535,7 @@ const DATOS_PROYECTOS = {
     },
     {
       id: "p5",
+      temaId: "tm1-12",
       secuencia: "🤖 Secuencia 3 — Robótica · Proyecto: Diseña tu Robot Ideal",
       grupo: "todos",
       titulo: "Diseña tu Robot Ideal",
@@ -2511,6 +2565,7 @@ const DATOS_PROYECTOS = {
   2: [
     {
       id: "p-s4",
+      temaId: "tm2-3",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "Mi Análisis de Datos Escolar",
@@ -2539,6 +2594,7 @@ const DATOS_PROYECTOS = {
     },
     {
       id: "p-s5",
+      temaId: "tm2-6",
       secuencia: "📗 Secuencia 5 — Hojas de Cálculo · Proyecto: Mi Hoja de Cálculo para Decidir",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -2610,6 +2666,7 @@ const DATOS_PROYECTOS = {
   3: [
     {
       id: "p-s7",
+      temaId: "tm3-3",
       secuencia: "🧠 Secuencia 7 — Soluciones Digitales · Proyecto: Mi Solución Digital Social",
       grupo: "todos",
       titulo: "Mi Solución Digital Social",
@@ -2633,6 +2690,7 @@ const DATOS_PROYECTOS = {
     },
     {
       id: "p-s8",
+      temaId: "tm3-4",
       secuencia: "🌐 Secuencia 8 — Diseño Web · Proyecto: Mi Portafolio Web en Papel",
       grupo: "todos",
       titulo: "Mi Portafolio Web en Papel",
@@ -2657,6 +2715,7 @@ const DATOS_PROYECTOS = {
     },
     {
       id: "p-s9",
+      temaId: "tm3-7",
       secuencia: "🔧 Secuencia 9 — Prototipos Tecnológicos e IoT · Proyecto: Mi Prototipo Tecnológico Integrador",
       grupo: "todos",
       titulo: "Mi Prototipo Tecnológico Integrador",
