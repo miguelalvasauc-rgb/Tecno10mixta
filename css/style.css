@@ -10241,10 +10241,6 @@ summary {
     transition: none;
   }
 
-  .barra-lateral {
-    transition: none;
-  }
-
   body {
     transition: background-color 0.25s ease, color 0.25s ease;
   }
@@ -11295,275 +11291,6 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
   margin-bottom: 0.5rem;
 }
 
-/* =========================================================
-   BARRA LATERAL LEGADA — SOLO admin.html
-   admin.html no se migró al riel de 2 columnas (queda pendiente para un
-   prompt aparte); conserva su <aside class="barra-lateral"> original de
-   una sola columna, así que estas reglas se quedan solo para esa página.
-   No colisionan con .riel/.riel-flyout de arriba: ninguna de las 7
-   páginas migradas tiene ya elementos .barra-lateral en su HTML.
-   ========================================================= */
-.barra-lateral {
-  display: none; /* visible solo ≥1024px, ver media query abajo */
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 256px;
-  flex-direction: column;
-  gap: var(--espacio-gutter);
-  background-color: var(--color-superficie-baja);
-  border-right: 1px solid var(--md-outline-variant);
-  padding: var(--espacio-gutter) var(--espacio-base);
-  overflow-y: auto;
-  z-index: 80;
-  transition: width 0.3s ease;
-}
-
-.barra-lateral__logo {
-  display: flex;
-  justify-content: center;
-  padding: var(--espacio-base) 0;
-}
-
-.barra-lateral__logo-img {
-  width: 72px;
-  height: 72px;
-  object-fit: cover;
-  border-radius: var(--radio-full);
-  filter: grayscale(1) contrast(1.05);
-}
-
-:root[data-theme="oscuro"] .barra-lateral__logo-img {
-  filter: grayscale(1) contrast(1.05) brightness(0.85);
-}
-
-.barra-lateral__eyebrow {
-  margin: -0.5rem 0 0;
-  text-align: center;
-  font-size: var(--tamano-fuente-label-sm);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--color-texto-suave);
-}
-
-.barra-lateral__grupo {
-  padding: 0 var(--espacio-base);
-}
-
-.barra-lateral .campo-grupo {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.3rem;
-}
-
-.barra-lateral .campo-grupo label {
-  color: var(--color-texto-suave);
-  font-weight: 600;
-}
-
-.barra-lateral #selector-grupo {
-  background-color: var(--color-superficie);
-  color: var(--color-texto);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-md);
-  padding: 0.5rem 0.6rem;
-}
-
-.barra-lateral__nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0 var(--espacio-base);
-}
-
-.barra-lateral__nav a {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-width: 0;
-  text-decoration: none;
-  font-family: var(--font-cuerpo);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-texto-suave);
-  padding: 0.55rem 0.75rem;
-  border-radius: var(--radio-md);
-  border-left: 3px solid transparent;
-}
-
-.barra-lateral__nav-icono {
-  font-size: var(--tamano-fuente-titulo-modal);
-  line-height: 1;
-  flex-shrink: 0;
-  width: 1.3rem;
-  text-align: center;
-}
-
-.barra-lateral__nav-texto {
-  overflow: hidden;
-  white-space: nowrap;
-  min-width: 0;
-}
-
-.barra-lateral__nav a:hover {
-  background-color: var(--color-superficie);
-  color: var(--color-texto);
-}
-
-.barra-lateral__nav a.nav-link--activo {
-  background-color: var(--color-superficie);
-  color: var(--md-secondary);
-  border-left-color: var(--md-secondary);
-}
-
-.barra-lateral__nav-grupo {
-  display: flex;
-  flex-direction: column;
-}
-
-.barra-lateral__nav-fila {
-  display: flex;
-  align-items: stretch;
-}
-
-.barra-lateral__nav-fila .barra-lateral__nav-enlace,
-.barra-lateral__nav-enlace-simple {
-  flex: 1;
-}
-
-.barra-lateral__nav-toggle {
-  background: none;
-  border: none;
-  color: inherit;
-  cursor: pointer;
-  padding: 0 0.9rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.barra-lateral__nav-toggle-icono {
-  display: inline-block;
-  transition: transform 0.2s ease;
-}
-
-.barra-lateral__nav-toggle[aria-expanded="true"] .barra-lateral__nav-toggle-icono {
-  transform: rotate(180deg);
-}
-
-.barra-lateral__submenu {
-  display: flex;
-  flex-direction: column;
-  padding-left: 1.5rem;
-}
-
-.barra-lateral__submenu[hidden] {
-  display: none;
-}
-
-.barra-lateral__toggle {
-  align-self: flex-end;
-  width: 32px;
-  height: 32px;
-  margin: -0.5rem 0 -0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  border-radius: var(--radio-md);
-  color: var(--color-texto-suave);
-  font-size: var(--tamano-fuente-secundario);
-  cursor: pointer;
-}
-
-.barra-lateral__toggle:hover {
-  background-color: var(--color-superficie);
-  color: var(--color-texto);
-}
-
-.barra-lateral__tema {
-  margin: auto var(--espacio-base) 0;
-  justify-content: center;
-}
-
-/* Disparador de perfil (ver data-boton-cuenta en actualizarUISesion()) */
-.barra-lateral__perfil {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 var(--espacio-base);
-  background-color: var(--color-superficie);
-  color: var(--color-texto);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-md);
-  padding: 0.55rem 0.75rem;
-  font-family: var(--font-cuerpo);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: left;
-}
-
-.barra-lateral__perfil:hover {
-  background-color: var(--color-superficie-baja);
-}
-
-.barra-lateral--colapsada {
-  width: 64px;
-  overflow-x: hidden;
-}
-
-.barra-lateral--colapsada .barra-lateral__toggle {
-  align-self: center;
-}
-
-.barra-lateral--colapsada .barra-lateral__nav {
-  min-width: 0;
-}
-
-.barra-lateral--colapsada .barra-lateral__nav a {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  justify-content: center;
-  padding-left: 0;
-  padding-right: 0;
-}
-
-.barra-lateral--colapsada .barra-lateral__nav-texto {
-  display: none;
-}
-
-.barra-lateral--colapsada .barra-lateral__nav-icono {
-  width: auto;
-}
-
-.barra-lateral--colapsada .barra-lateral__eyebrow,
-.barra-lateral--colapsada .barra-lateral__grupo {
-  visibility: hidden;
-  overflow: hidden;
-  max-height: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.barra-lateral--colapsada .barra-lateral__perfil,
-.barra-lateral--colapsada .barra-lateral__tema {
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-  justify-content: center;
-}
-
-.barra-lateral a:focus-visible,
-.barra-lateral button:focus-visible {
-  outline: 3px solid var(--color-focus-outline);
-  outline-offset: 2px;
-}
-
 /* ---------- Barra inferior (móvil) ---------- */
 .barra-inferior {
   display: flex; /* oculta ≥1024px, ver media query abajo */
@@ -11656,18 +11383,9 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 }
 
 /* ---------- Distribución general según ancho de pantalla ----------
-   Las 10 páginas del sitio ya usan el riel (60px fijos). Las reglas
-   body:has(.barra-lateral)/.barra-lateral--colapsada de abajo quedaron
-   sin ninguna página que las dispare tras migrar sitemap.html y
-   admin.html (las dos últimas en usar esa barra lateral de una sola
-   columna) — se dejan tal cual, candidatas a limpieza junto con el JS
-   correspondiente (ver "BARRA LATERAL LEGADA" en js/main.js). */
+   Las páginas del sitio usan el riel (60px fijos). */
 @media (min-width: 1024px) {
   .riel {
-    display: flex;
-  }
-
-  .barra-lateral {
     display: flex;
   }
 
@@ -11679,14 +11397,6 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
     padding-left: 60px;
   }
 
-  body:has(.barra-lateral) {
-    padding-left: 256px;
-  }
-
-  body:has(.barra-lateral--colapsada) {
-    padding-left: 64px;
-  }
-
   /* .seccion/.seccion--alterna > * ya centran con margin:0 auto, pero
      ESE auto centra dentro del content-box de <body> -- que a este ancho
      ya viene recortado por el padding-left de arriba (barra fija). El
@@ -11696,10 +11406,7 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
      fuerzan un margin-left explícito que resta la mitad del padding-left
      correspondiente, para que el conjunto barra+contenido quede centrado
      de verdad respecto a toda la ventana. 590px = mitad de max-width
-     1180px; 30px/128px = mitad de 60px/256px (el padding-left de
-     .riel/.barra-lateral arriba). .barra-lateral ya no la dispara
-     ninguna página (ver nota de arriba), pero se agrega igual por
-     simetría con esa regla ya existente.
+     1180px; 30px = mitad de 60px (el padding-left de .riel arriba).
 
      :not(.seccion--alterna) en el primer selector de cada par es
      necesario: un <section class="seccion seccion--alterna"> coincide
@@ -11723,14 +11430,6 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
   body:has(.riel) .aviso-progreso-trabajos,
   body:has(.riel) .contadores-trabajos {
     margin-left: max(0px, calc(50% - 590px - 30px));
-    margin-right: auto;
-  }
-
-  body:has(.barra-lateral) .seccion:not(.seccion--alterna),
-  body:has(.barra-lateral) .seccion--alterna > *,
-  body:has(.barra-lateral) .aviso-progreso-trabajos,
-  body:has(.barra-lateral) .contadores-trabajos {
-    margin-left: max(0px, calc(50% - 590px - 128px));
     margin-right: auto;
   }
 

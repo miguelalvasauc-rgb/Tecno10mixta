@@ -4046,24 +4046,6 @@ let escalaTextoActual =
 const CLAVE_VISTA_SECUENCIAS = "vistaSecuenciasTrimestre1";
 let vistaSecuenciasActual = localStorage.getItem(CLAVE_VISTA_SECUENCIAS) || "acordeon";
 
-// ---- Barra lateral legada de una sola columna (código muerto: las 10
-// páginas del sitio ya usan el riel de 2 columnas — ver activarFlyoutsRiel
-// en la sección 8) ----
-const CLAVE_SIDEBAR_COLAPSADA = "sidebarColapsada";
-const CLAVE_SUBMENU_INICIO = "submenuInicioExpandido";
-const CLAVE_SUBMENU_TRIMESTRE = "submenuTrimestreExpandido";
-
-// Preferencia de sidebar colapsada/expandida (desktop ≥1024px). Se lee
-// y se aplica aquí mismo, en código de nivel superior que corre antes
-// de DOMContentLoaded: el <aside> y el botón ya existen en el DOM en
-// este punto porque el <script> va al final del <body>, así que no hay
-// que esperar al evento para evitar un "flash" de sidebar expandida
-// que luego se colapsa. aplicarEstadoSidebarColapsada está definida más
-// abajo (sección 8) pero se puede llamar aquí por hoisting; es un no-op
-// seguro en las 10 páginas del sitio — ya ninguna tiene .barra-lateral
-// (sitemap.html y admin.html fueron las últimas en migrar al riel).
-let sidebarColapsada = localStorage.getItem(CLAVE_SIDEBAR_COLAPSADA) === "true";
-aplicarEstadoSidebarColapsada(sidebarColapsada);
 
 // Cliente de Supabase. Se define aquí (antes que nada que lo use) porque
 // el guard de trimestre de abajo necesita consultarlo de inmediato, en
@@ -12618,61 +12600,6 @@ function crearCapaIconosFlotantesFinDeCurso() {
    8. BARRA LATERAL / BARRA INFERIOR Y FILTRO DE GRUPO
    ========================================================= */
 
-// ---- Barra lateral legada de una sola columna (código muerto) ----
-// Colapsa/expande la barra lateral a un riel de solo íconos (ver
-// .barra-lateral--colapsada en css/style.css). Quedó sin ningún <aside
-// class="barra-lateral"> que la use tras migrar sitemap.html y
-// admin.html (las dos últimas) al riel de navegación — se deja tal cual
-// (no-op seguro en toda página) en vez de borrarla en ese mismo cambio;
-// candidata a limpieza en un pase aparte.
-function aplicarEstadoSidebarColapsada(colapsada) {
-  document.body.classList.toggle("body--sidebar-colapsada", colapsada);
-
-  const barraLateral = document.querySelector(".barra-lateral");
-  if (barraLateral) barraLateral.classList.toggle("barra-lateral--colapsada", colapsada);
-
-  const boton = document.getElementById("boton-colapsar-sidebar");
-  if (boton) {
-    boton.setAttribute("aria-expanded", String(!colapsada));
-    boton.setAttribute("aria-label", colapsada ? "Expandir menú lateral" : "Colapsar menú lateral");
-    const icono = boton.querySelector("span");
-    if (icono) icono.textContent = colapsada ? "▶" : "◀";
-  }
-}
-
-function alternarSidebarColapsada() {
-  // Se guarda en localStorage para que el estado no se reinicie al
-  // navegar entre la portada y las páginas de trimestre.
-  sidebarColapsada = !sidebarColapsada;
-  localStorage.setItem(CLAVE_SIDEBAR_COLAPSADA, String(sidebarColapsada));
-  aplicarEstadoSidebarColapsada(sidebarColapsada);
-}
-
-function aplicarEstadoSubmenu(grupo, expandido) {
-  const boton = document.querySelector('.barra-lateral__nav-toggle[data-grupo="' + grupo + '"]');
-  const submenu = document.getElementById("submenu-" + grupo);
-  if (!boton || !submenu) return;
-  boton.setAttribute("aria-expanded", String(expandido));
-  submenu.hidden = !expandido;
-}
-
-// Código muerto (ver nota de aplicarEstadoSidebarColapsada arriba): ese
-// selector .barra-lateral__nav-toggle ya no existe en ninguna página.
-function activarSubmenusSidebar() {
-  ["inicio", "trimestre"].forEach((grupo) => {
-    const clave = grupo === "inicio" ? CLAVE_SUBMENU_INICIO : CLAVE_SUBMENU_TRIMESTRE;
-    aplicarEstadoSubmenu(grupo, localStorage.getItem(clave) === "true");
-
-    const boton = document.querySelector('.barra-lateral__nav-toggle[data-grupo="' + grupo + '"]');
-    if (!boton) return;
-    boton.addEventListener("click", () => {
-      const nuevoEstado = boton.getAttribute("aria-expanded") !== "true";
-      localStorage.setItem(clave, String(nuevoEstado));
-      aplicarEstadoSubmenu(grupo, nuevoEstado);
-    });
-  });
-}
-
 // ---- Motor genérico de paneles con disparador (hoy lo usan los flyouts
 // del riel de escritorio) ----
 // Cada botón con aria-haspopup="true" dentro de selectorDisparadores abre
@@ -18341,7 +18268,7 @@ function actualizarEstadoNavegacionTablaCalificacion() {
 }
 
 // Botones ◀▶ de scroll horizontal, solo visibles en mobile por CSS
-// (mismo breakpoint <1024px que .barra-lateral/.barra-inferior — ver
+// (mismo breakpoint <1024px que .barra-inferior — ver
 // css/style.css). Siguen existiendo en el DOM en desktop, solo ocultos,
 // así que no hace falta ningún chequeo de "es mobile" aquí en JS.
 function activarNavegacionMovilTablaCalificacion() {
@@ -27895,10 +27822,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   activarSelectorTema();
   activarModalCelebracionTema();
-  // Código muerto (ver nota de aplicarEstadoSidebarColapsada arriba):
-  // #boton-colapsar-sidebar ya no existe en ninguna página.
-  const botonColapsarSidebar = document.getElementById("boton-colapsar-sidebar");
-  if (botonColapsarSidebar) botonColapsarSidebar.addEventListener("click", alternarSidebarColapsada);
   document.querySelectorAll(".selector-grupo-control").forEach((select) => {
     select.addEventListener("change", alCambiarGrupo);
   });
@@ -27908,7 +27831,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   activarBotonImprimirProgreso();
   activarBuscadorGlosario();
   actualizarUISesion();
-  activarSubmenusSidebar();
   activarFlyoutsRiel();
   activarSelectorModoTrimestre();
   activarControlEscalaTexto();
