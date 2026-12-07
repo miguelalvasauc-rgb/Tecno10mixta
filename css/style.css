@@ -9556,6 +9556,79 @@ summary {
   text-align: center;
 }
 
+/* ---------- Para padres: tarjetas, filas táctiles y ancho de lectura ----------
+   Escopado a body[data-pagina="padres"]. Mismos tokens que .tarjeta
+   (superficie, borde, --radio-lg, --sombra); 44px mínimos de alto. */
+body[data-pagina="padres"] .criterio-tarjeta,
+body[data-pagina="padres"] .tarjeta-presentacion {
+  border-radius: var(--radio-lg);
+}
+
+body[data-pagina="padres"] .padres-lista-enlaces {
+  gap: 0.25rem;
+}
+
+body[data-pagina="padres"] .padres-lista-enlaces li {
+  align-items: center;
+  min-height: 44px;
+}
+
+body[data-pagina="padres"] .padres-lista-enlaces li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+body[data-pagina="padres"] .enlace-instrucciones,
+body[data-pagina="padres"] .tarjeta-presentacion__boton-ver,
+body[data-pagina="padres"] .tarjeta-presentacion__abrir {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+body[data-pagina="padres"] .tarjeta-rubrica > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* El ⓘ mide 18px: el área táctil se amplía sin cambiar su tamaño visual. */
+body[data-pagina="padres"] .criterio-tarjeta__info {
+  position: relative;
+}
+
+body[data-pagina="padres"] .criterio-tarjeta__info::after {
+  content: "";
+  position: absolute;
+  inset: -13px;
+}
+
+body[data-pagina="padres"] .criterio-tarjeta__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+body[data-pagina="padres"] .padres-texto {
+  gap: 0.75rem;
+}
+
+body[data-pagina="padres"] .padres-texto p {
+  margin: 0;
+}
+
+body[data-pagina="padres"] .padres-texto p,
+body[data-pagina="padres"] .seccion__encabezado p,
+body[data-pagina="padres"] .faq-item__respuesta,
+body[data-pagina="padres"] .criterios-nota {
+  max-width: 70ch;
+}
+
+body[data-pagina="padres"] .criterios-nota {
+  margin-inline: auto;
+}
+
 /* ---------- Borde animado con acento (mixin reutilizable) ----------
    Haz de luz animado (inspirado en "Sign In Card" de jatin-yadav05,
    21st.dev — solo como referencia visual, traducido a CSS vanilla, ver

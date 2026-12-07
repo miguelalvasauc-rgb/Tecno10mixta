@@ -39,7 +39,7 @@
   <a href="#main-content" class="enlace-saltar">Saltar al contenido principal</a>
 
   <!-- ===================== RIEL DE NAVEGACIÓN (desktop ≥1024px) (y menú de Ajustes): lo genera montarMenuAlumno() en js/main.js ===================== -->
-  <h1 class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</h1>
+  <p class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</p>
 
 <!-- ===================== MIGAS DE PAN ===================== -->
   <nav aria-label="breadcrumb" class="migas-de-pan">
@@ -50,26 +50,28 @@
     </ol>
   </nav>
 
-  <main id="main-content">
-    <section id="padres-intro" class="seccion">
-      <div class="seccion__encabezado">
-        <h2>👨‍👩‍👧‍👦 Para Padres y Tutores</h2>
-        <p>Este espacio les permite dar seguimiento al avance de su hijo(a), consultar fechas importantes y resolver dudas directamente con el profesor, sin depender de mensajes sueltos por WhatsApp.</p>
-      </div>
-    </section>
+  <header class="encabezado-pagina">
+    <div class="encabezado-pagina__texto">
+      <p class="encabezado-pagina__contexto">Ayuda</p>
+      <h1 class="encabezado-pagina__titulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><circle cx="17" cy="9" r="2.25"/><path d="M17 14a4 4 0 0 1 4 4v2"/></svg>Para Padres y Tutores</h1>
+      <p class="encabezado-pagina__descripcion">Este espacio les permite dar seguimiento al avance de su hijo(a), consultar fechas importantes y resolver dudas directamente con el profesor, sin depender de mensajes sueltos por WhatsApp.</p>
+    </div>
+    <img class="encabezado-pagina__logo" src="assets/logo-10mixta.jpg" alt="" width="64" height="64">
+  </header>
 
+  <main id="main-content">
     <section id="padres-que-encontrar" class="seccion seccion--alterna">
       <div class="seccion__encabezado">
         <h2>¿Qué pueden encontrar aquí?</h2>
       </div>
       <ul class="padres-lista-enlaces">
-        <li><a href="progreso.html">📊 Tu Progreso</a><span class="padres-lista-enlaces__desc">— qué ha entregado su hijo(a) en cada trimestre</span></li>
-        <li><a href="progreso.html">📅 Asistencia</a><span class="padres-lista-enlaces__desc">— faltas, retardos y justificantes de su hijo(a)</span></li>
-        <li><a href="index.html#calendario">📅 Calendario</a><span class="padres-lista-enlaces__desc">— fechas de entrega, vacaciones y días sin clases (CTE)</span></li>
-        <li><a href="index.html#reglamento-taller">📖 Reglamento del salón de cómputo</a><span class="padres-lista-enlaces__desc">— normas de convivencia</span></li>
+        <li><a href="progreso.html">Tu Progreso</a><span class="padres-lista-enlaces__desc">— qué ha entregado su hijo(a) en cada trimestre</span></li>
+        <li><a href="progreso.html">Asistencia</a><span class="padres-lista-enlaces__desc">— faltas, retardos y justificantes de su hijo(a)</span></li>
+        <li><a href="index.html#calendario">Calendario</a><span class="padres-lista-enlaces__desc">— fechas de entrega, vacaciones y días sin clases (CTE)</span></li>
+        <li><a href="index.html#reglamento-taller">Reglamento del salón de cómputo</a><span class="padres-lista-enlaces__desc">— normas de convivencia</span></li>
       </ul>
       <a href="https://drive.google.com/file/d/1G8IEl11PSdV7OCcaZ-3UBjR5Q2WPiKtf/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="enlace-instrucciones">
-        📄 Descargar reglamento completo (PDF)
+        Descargar reglamento completo (PDF)
       </a>
     </section>
 
@@ -88,7 +90,7 @@
             </span>
           </h3>
           <span id="criterio-info-tareas" class="sr-only">Entregables para realizar en casa y subir a la plataforma.</span>
-          <div class="criterio-tarjeta__barra"><div class="criterio-tarjeta__relleno" style="width: 30%;"></div></div>
+          <div class="criterio-tarjeta__barra"><div class="criterio-tarjeta__relleno criterio-tarjeta__relleno--30"></div></div>
         </div>
         <div class="criterio-tarjeta">
           <div class="criterio-tarjeta__porcentaje">30%</div>
@@ -100,10 +102,10 @@
             </span>
           </h3>
           <span id="criterio-info-actividades" class="sr-only">Trabajo continuo en el taller, con sellos en el cuaderno o códigos del día en el archivo, según la actividad.</span>
-          <div class="criterio-tarjeta__barra"><div class="criterio-tarjeta__relleno" style="width: 30%;"></div></div>
+          <div class="criterio-tarjeta__barra"><div class="criterio-tarjeta__relleno criterio-tarjeta__relleno--30"></div></div>
         </div>
         <div class="criterio-tarjeta criterio-tarjeta--destacada">
-          <span class="criterio-tarjeta__badge">🏆 Mayor peso</span>
+          <span class="criterio-tarjeta__badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg> Mayor peso</span>
           <div class="criterio-tarjeta__porcentaje">40%</div>
           <h3>
             Proyectos
@@ -113,15 +115,15 @@
             </span>
           </h3>
           <span id="criterio-info-proyectos" class="sr-only">Prácticas integradoras de mayor peso al final del periodo.</span>
-          <div class="criterio-tarjeta__barra"><div class="criterio-tarjeta__relleno" style="width: 40%;"></div></div>
+          <div class="criterio-tarjeta__barra"><div class="criterio-tarjeta__relleno criterio-tarjeta__relleno--40"></div></div>
         </div>
       </div>
-      <p class="criterios-nota">📋 El Examen de Diagnóstico no tiene valor en la calificación; solo sirve para conocer el punto de partida del grupo al inicio del ciclo.</p>
+      <p class="criterios-nota">El Examen de Diagnóstico no tiene valor en la calificación; solo sirve para conocer el punto de partida del grupo al inicio del ciclo.</p>
     </section>
 
     <section id="padres-encuadre" class="seccion seccion--alterna">
       <div class="seccion__encabezado">
-        <h2>📋 Encuadre Anual 2026-2027</h2>
+        <h2>Encuadre Anual 2026-2027</h2>
         <p>Cómo trabajaremos este ciclo escolar: forma de trabajo, sistema de sellos, reglamento y cómo se calcula el promedio.</p>
       </div>
 
@@ -174,8 +176,10 @@
       <div class="seccion__encabezado">
         <h2>¿Tienen alguna duda?</h2>
       </div>
+      <div class="tarjeta padres-texto">
       <p>Pueden escribir directamente al profesor: <a href="mailto:hiram.alvarado@jaliscoedu.mx">hiram.alvarado@jaliscoedu.mx</a>, de lunes a viernes de 7:00 am a 8:00 pm, o solicitar una cita presencial en el horario de atención de la escuela (7:00 am – 12:00 pm).</p>
-      <p>📩 Para dudas generales sobre avance, fechas o materiales, escríbanme por correo — respondo en un máximo de 24 a 48 horas hábiles. Si el tema es delicado o requiere privacidad (situaciones personales, familiares o de conducta), les pido que lo indiquen en su mensaje para agendar una cita presencial y platicarlo con calma, sin prisas ni interrupciones.</p>
+      <p>Para dudas generales sobre avance, fechas o materiales, escríbanme por correo — respondo en un máximo de 24 a 48 horas hábiles. Si el tema es delicado o requiere privacidad (situaciones personales, familiares o de conducta), les pido que lo indiquen en su mensaje para agendar una cita presencial y platicarlo con calma, sin prisas ni interrupciones.</p>
+      </div>
     </section>
   </main>
 
