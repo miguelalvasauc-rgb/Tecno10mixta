@@ -7924,6 +7924,156 @@ async function renderizarParaRepasar() {
   });
 }
 
+// "Tema de esta semana" (trimestre-N.html, encima del Temario): el tema del
+// trabajo más próximo, con la MISMA regla y los MISMOS candidatos que la
+// tarjeta "Lo que te toca ahora" de Inicio (renderizarProgreso): ítems del
+// trimestre filtrados por el grupo del perfil (calcularProgresoDetalladoPorTrimestre),
+// fechas por grupoEntregasInicio() y elegirTrabajoProximo(). En Estudiar del
+// trimestre desbloqueado es el mismo trabajo que Inicio; en otro trimestre es
+// el próximo de ESE trimestre. El tema sale de item.temaId (DATOS_*); sin él
+// solo se muestra "Secuencia N".
+//
+// Solo se pinta en la página del trimestre desbloqueado; en los demás se
+// oculta. Rótulo según la distancia: vencido "Tema que te toca" (+ nota);
+// faltan 0 a 7 días "Tema de esta semana"; más de 7 "Tema que sigue".
+//
+// Oculto: otro trimestre, sin sesión, "Todos"/sin grupo, progreso cargando o
+// con error, o pendientes sin fecha. Sin pendientes: "Estás al día". Se reconstruye entero
+// con replaceChildren() tras cada renderizarTodo(), así que no se duplica.
+async function renderizarTemaSemana() {
+  const seccion = document.getElementById("tema-semana");
+  if (!seccion) return;
+  // Se oculta solo al salir sin tarjeta; al repintar con tarjeta no parpadea.
+  const ocultar = () => {
+    seccion.hidden = true;
+  };
+
+  if (Number(TRIMESTRE_ACTUAL) !== Number(trimestreDesbloqueado)) return ocultar();
+
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  if (estadoCargaProgreso !== "listo" || !perfil || (grupo !== "3C" && grupo !== "3E")) return ocultar();
+
+  const detalle = await calcularProgresoDetalladoPorTrimestre(perfil);
+  // Tras el await el estado pudo cambiar (cierre de sesión, error).
+  if (estadoCargaProgreso !== "listo" || obtenerPerfilActivo() !== perfil) return ocultar();
+  const entrada = detalle.porTrimestre.find((p) => p.trimestre === String(TRIMESTRE_ACTUAL));
+  if (!entrada) return ocultar();
+
+  const candidatos = [
+    ...entrada.tareas.map((item) => ({ tipo: "tarea", item })),
+    ...entrada.actividades.map((item) => ({ tipo: "actividad", item })),
+    ...entrada.proyectos.map((item) => ({ tipo: "proyecto", item })),
+  ];
+  const proximo = elegirTrabajoProximo(TRIMESTRE_ACTUAL, grupo, candidatos);
+  const hayPendientes = candidatos.some(({ tipo, item }) => !itemEstaCompletado(tipo, item.id, TRIMESTRE_ACTUAL));
+  if (!proximo && hayPendientes) return ocultar(); // pendientes sin fecha: nada que destacar
+
+  const titulo = document.getElementById("tema-semana-titulo");
+  const tarjeta = document.createElement("div");
+  tarjeta.className = "tema-semana__tarjeta";
+
+  if (!proximo) {
+    titulo.textContent = "Tema de esta semana";
+    const alDia = document.createElement("p");
+    alDia.className = "tema-semana__tema";
+    alDia.textContent = "Estás al día";
+    tarjeta.appendChild(alDia);
+    seccion.querySelector(".tema-semana__cuerpo").replaceChildren(tarjeta);
+    seccion.hidden = false;
+    return;
+  }
+
+  const { tipo, item, iso } = proximo;
+  const vencido = estadoEntregaInicio(tipo, item, TRIMESTRE_ACTUAL, grupo) === "atrasada";
+  const dias = diasHastaISO(iso);
+  titulo.textContent = vencido ? "Tema que te toca" : dias <= 7 ? "Tema de esta semana" : "Tema que sigue";
+
+  const temas = await obtenerTemario(TRIMESTRE_ACTUAL);
+  const tema = item.temaId ? temas.find((t) => t.id === item.temaId) : null;
+  const numeroSecuencia = (String(item.secuencia || "").match(/Secuencia\s+(\d+)/) || [])[1] || null;
+
+  const nombreTema = document.createElement("h3");
+  nombreTema.className = "tema-semana__tema";
+  nombreTema.textContent = tema ? tema.titulo : numeroSecuencia ? "Secuencia " + numeroSecuencia : item.titulo;
+
+  const paraTrabajo = document.createElement("p");
+  paraTrabajo.className = "tema-semana__trabajo";
+  const etiquetaTipo = { tarea: "la tarea", actividad: "la actividad", proyecto: "el proyecto" }[tipo];
+  const nombreTrabajo = document.createElement("strong");
+  nombreTrabajo.textContent = item.titulo;
+  paraTrabajo.append("Te sirve para " + etiquetaTipo + " ", nombreTrabajo);
+
+  const fecha = document.createElement("p");
+  fecha.className = "tema-semana__fecha";
+  if (dias === 0) fecha.textContent = "Vence hoy";
+  else if (dias === 1) fecha.textContent = "Vence mañana, " + fechaEnPalabras(iso);
+  else if (dias > 1) fecha.textContent = "Vence el " + fechaEnPalabras(iso) + " · faltan " + dias + " días";
+  else fecha.textContent = "Venció el " + fechaEnPalabras(iso);
+
+  tarjeta.append(nombreTema, paraTrabajo, fecha);
+
+  if (vencido) {
+    const nota = document.createElement("p");
+    nota.className = "tema-semana__nota";
+    nota.textContent = "Este trabajo ya venció, pero todavía puedes entregarlo.";
+    tarjeta.appendChild(nota);
+  }
+
+  if (tema || numeroSecuencia) {
+    const boton = document.createElement("a");
+    boton.className = "boton-primario boton-primario--principal tema-semana__boton";
+    boton.href = tema ? "#" + tema.id : "#contenedor-temario";
+    boton.append(crearIconoLibroTemaSemana(), tema ? "Leer el tema" : "Ver la secuencia");
+    boton.addEventListener("click", (evento) => {
+      evento.preventDefault();
+      if (tema) {
+        // Mismo hash ya puesto: no habría "hashchange", se activa a mano.
+        if (window.location.hash === "#" + tema.id) activarPestanaTemarioDesdeHash();
+        else window.location.hash = "#" + tema.id;
+      } else {
+        abrirSecuenciaTemario(numeroSecuencia);
+      }
+    });
+    tarjeta.appendChild(boton);
+  }
+
+  seccion.querySelector(".tema-semana__cuerpo").replaceChildren(tarjeta);
+  seccion.hidden = false;
+}
+
+function crearIconoLibroTemaSemana() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", "20");
+  svg.setAttribute("height", "20");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const trazo = document.createElementNS(ns, "path");
+  trazo.setAttribute("d", "M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14");
+  svg.appendChild(trazo);
+  return svg;
+}
+
+// Sin tema: abre la pestaña de la secuencia N (su pestaña guarda el título
+// completo en "title", ver aplicarModoVistaSecuencia) y baja al Temario.
+function abrirSecuenciaTemario(numero) {
+  const contenedor = document.getElementById("contenedor-temario");
+  const tablist = contenedor ? contenedor.querySelector(':scope > [role="tablist"]') : null;
+  if (!tablist) return;
+  const patron = new RegExp("Secuencia\\s+" + numero + "\\b");
+  const indice = Array.from(tablist.children).findIndex((tab) => patron.test(tab.title));
+  if (indice === -1) return;
+  seleccionarGrupoEnModoPestanas(contenedor, tablist, indice);
+  tablist.scrollIntoView({ behavior: "instant", block: "start" });
+}
+
 async function renderizarPresentaciones() {
   const contenedor = document.getElementById("contenedor-presentaciones");
   if (!contenedor) return;
@@ -13289,6 +13439,9 @@ async function renderizarTodo() {
   // renderizarProgresoDetallado() la reutiliza sin volver a consultar.
   await renderizarProgreso();
   await renderizarProgresoDetallado();
+  // Después de las dos de arriba: reutiliza calcularProgresoDetalladoPorTrimestre()
+  // ya cacheada en vez de repetir las consultas.
+  await renderizarTemaSemana();
   activarBotonEncuadreAnual();
   activarExpansionReglamento();
 }

@@ -3320,6 +3320,78 @@ summary {
   background-color: transparent;
 }
 
+/* ---------- Tema de esta semana (trimestre-N.html, encima del Temario).
+   Tarjeta del tablero "Pulido · Estudiar": franja turquesa de 4 px arriba.
+   Solo tokens ya validados: texto / texto-suave sobre --color-superficie; el
+   botón es .boton-primario (par propio ya validado). ---------- */
+.seccion--tema-semana {
+  padding-bottom: 0;
+}
+
+.seccion--tema-semana > h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  color: var(--color-texto);
+}
+
+.tema-semana__tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 1.25rem;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-top: 4px solid var(--color-turquesa);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  color: var(--color-texto);
+}
+
+.tema-semana__tema {
+  margin: 0;
+  font-family: var(--font-encabezados);
+  font-size: var(--tamano-fuente-titular);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.tema-semana__trabajo,
+.tema-semana__fecha,
+.tema-semana__nota {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tema-semana__trabajo {
+  color: var(--color-texto-suave);
+}
+
+.tema-semana__trabajo strong {
+  color: var(--color-texto);
+}
+
+.tema-semana__fecha {
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.tema-semana__nota {
+  font-size: var(--tamano-fuente-secundario);
+  color: var(--color-texto-suave);
+}
+
+.tema-semana__boton {
+  margin-top: 0.25rem;
+}
+
+.tema-semana__boton:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
 /* ---------- Para repasar (trimestre-N.html): 3 atajos a Infografías,
    Presentaciones y Videos. Solo tokens ya validados: texto / texto-suave
    sobre --color-superficie y texto sobre --color-superficie-alterna (icono).

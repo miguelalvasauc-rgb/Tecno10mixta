@@ -274,6 +274,14 @@
   </div>
 
   <main id="main-content">
+    <!-- ===================== TEMA DE ESTA SEMANA ===================== -->
+    <!-- Oculta hasta que renderizarTemaSemana() tenga un trabajo próximo del
+         alumno (o docente con grupo). Sin data-indice: no entra al índice. -->
+    <section id="tema-semana" class="seccion seccion--tema-semana" aria-labelledby="tema-semana-titulo" hidden>
+      <h2 id="tema-semana-titulo">Tema de esta semana</h2>
+      <div class="tema-semana__cuerpo"></div>
+    </section>
+
     <!-- ===================== TEMARIO ===================== -->
     <section id="temario" class="seccion" data-indice="Temario">
       <div class="seccion__encabezado">
