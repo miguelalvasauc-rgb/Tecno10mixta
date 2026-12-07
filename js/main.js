@@ -14808,7 +14808,21 @@ async function actualizarUISesion() {
   // ni siquiera se llama a calcularAvanceGeneralAlumno().
   const paginaConNivel = Boolean(document.body.dataset.trimestre) || Boolean(document.getElementById("progreso-resumen-general"));
   const avanceGeneral = perfil && paginaConNivel ? await calcularAvanceGeneralAlumno(perfil) : null;
-  const nivelAlumno = avanceGeneral != null ? calcularNivelAlumno(avanceGeneral) : null;
+  let nivelAlumno = avanceGeneral != null ? calcularNivelAlumno(avanceGeneral) : null;
+  // Fuera de las páginas con gate no se recalcula (9 consultas): el riel
+  // reutiliza el último nivel calculado en esta sesión del navegador para
+  // este mismo usuario. Nunca se muestra el de otro usuario.
+  const claveNivelRiel = "nivelAlumnoRiel";
+  try {
+    if (nivelAlumno) {
+      sessionStorage.setItem(claveNivelRiel, JSON.stringify({ usuario: session.user.id, ...nivelAlumno }));
+    } else if (!paginaConNivel) {
+      const guardado = JSON.parse(sessionStorage.getItem(claveNivelRiel) || "null");
+      if (guardado && guardado.usuario === session.user.id) {
+        nivelAlumno = { nivel: guardado.nivel, subtitulo: guardado.subtitulo };
+      }
+    }
+  } catch (e) { /* sessionStorage no disponible: el nivel solo se oculta */ }
 
   // Pill de Nivel del flyout Perfil (riel) — misma etiqueta que ya arma construirTarjetaNivel() en
   // progreso.html, no un cálculo nuevo. Se oculta fuera de las páginas
