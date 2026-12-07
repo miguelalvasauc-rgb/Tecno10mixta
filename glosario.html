@@ -38,26 +38,8 @@
 <body data-pagina="glosario">
   <a href="#main-content" class="enlace-saltar">Saltar al contenido principal</a>
 
-  <!-- ===================== RIEL DE NAVEGACIÓN (desktop ≥1024px): lo genera montarMenuAlumno() en js/main.js; #flyout-ajustes sigue aquí ===================== -->
+  <!-- ===================== RIEL DE NAVEGACIÓN (desktop ≥1024px) (y menú de Ajustes): lo genera montarMenuAlumno() en js/main.js ===================== -->
   <h1 class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</h1>
-
-  <div id="flyout-ajustes" class="riel-flyout" role="group" aria-label="Ajustes" hidden>
-    <p class="riel-flyout__titulo">Ajustes</p>
-    <div id="campo-grupo-selector" class="campo-grupo riel-flyout__campo campo-grupo-selector-slot">
-      <label for="selector-grupo">Grupo</label>
-      <select id="selector-grupo" class="selector-grupo-control" aria-label="Filtrar contenido por grupo">
-        <option value="todos">Todos los grupos</option>
-        <option value="3C">3°C</option>
-        <option value="3E">3°E</option>
-      </select>
-    </div>
-    <p id="texto-grupo-alumno" class="riel-flyout__texto-grupo texto-grupo-alumno-slot" hidden></p>
-    <!-- Botón de cambio de tema claro/oscuro. La preferencia se guarda en localStorage para que no se pierda al navegar entre páginas. -->
-    <button id="boton-tema" class="boton-tema riel-flyout__tema" type="button" aria-haspopup="dialog" aria-label="Elegir tema">
-      <span class="boton-tema__icono" aria-hidden="true">🌙</span>
-      <span class="boton-tema__texto">Elegir tema</span>
-    </button>
-  </div>
 
   <!-- ===================== BARRA INFERIOR (móvil <1024px) ===================== -->
   <nav class="barra-inferior" aria-label="Navegación móvil">

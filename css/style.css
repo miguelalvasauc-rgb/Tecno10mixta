@@ -11075,12 +11075,7 @@ body.modo-demo-toast-visible .franja-tricolor-independencia {
 }
 
 .riel--plano .riel__pie {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
   margin-top: auto;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--color-borde);
 }
 
 .riel--plano .riel__boton {
@@ -11114,25 +11109,130 @@ body.modo-demo-toast-visible .franja-tricolor-independencia {
   right: 8px;
 }
 
-.riel--plano .riel__nombre {
+.riel--plano .riel__nombre,
+.riel--plano .riel__rotulo-texto {
+  min-width: 0;
   opacity: 0;
   transform: translateX(-8px);
   transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .riel--plano:focus-within .riel__nombre,
-.riel--plano:has([aria-expanded="true"]) .riel__nombre {
+.riel--plano:has([aria-expanded="true"]) .riel__nombre,
+.riel--plano:focus-within .riel__rotulo-texto,
+.riel--plano:has([aria-expanded="true"]) .riel__rotulo-texto {
   opacity: 1;
   transform: none;
   transition-delay: 0.06s;
 }
 
 @media (hover: hover) {
-  .riel--plano:hover .riel__nombre {
+  .riel--plano:hover .riel__nombre,
+  .riel--plano:hover .riel__rotulo-texto {
     opacity: 1;
     transform: none;
     transition-delay: 0.06s;
   }
+}
+
+/* Secciones del riel (Mi curso / Ayuda / Cuenta): rótulo en mayúsculas
+   pequeñas. Plegado se reemplaza por una línea fina; expandido aparece el
+   texto con la misma animación de los nombres. Color: --color-texto-suave
+   sobre --color-superficie-baja (par validado del riel). */
+.riel--plano .riel__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.riel--plano .riel__rotulo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin: 0;
+  padding: 0 0.75rem;
+  color: var(--color-texto-suave);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.riel--plano .riel__rotulo::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 32px;
+  height: 1px;
+  background-color: var(--color-borde);
+  transition: opacity 0.16s ease;
+}
+
+.riel--plano:focus-within .riel__rotulo::before,
+.riel--plano:has([aria-expanded="true"]) .riel__rotulo::before {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .riel--plano:hover .riel__rotulo::before {
+    opacity: 0;
+  }
+}
+
+/* "Mi perfil": nombre corto y nivel en dos líneas junto al avatar; con
+   nombres o subtítulos largos se recortan con puntos suspensivos. */
+.riel--plano .riel__nombre--perfil {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 0.75rem;
+  line-height: 1.2;
+}
+
+.riel--plano .riel__perfil-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.riel--plano .riel__perfil-nombre,
+.riel--plano .riel__perfil-nivel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Grupo del alumno (texto fijo, no se elige): píldora con borde. */
+.riel--plano .riel__perfil-grupo {
+  flex: none;
+  padding: 0 0.4rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+  color: var(--color-texto);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.riel--plano .riel__perfil-grupo[hidden] {
+  display: none;
+}
+
+.riel--plano .riel__perfil-nivel {
+  /* --color-texto (no -suave): texto-suave no llega a 4.5:1 sobre los
+     fondos tonales de activo/hover en 9 temas; texto sí (pares del riel). */
+  color: var(--color-texto);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 400;
+}
+
+.riel--plano .riel__perfil-nivel[hidden] {
+  display: none;
 }
 
 /* Estados con tokens del tema (el prefijo :root iguala la especificidad de
@@ -11160,16 +11260,174 @@ body.modo-demo-toast-visible .franja-tricolor-independencia {
   outline-offset: -3px;
 }
 
-/* El popover de Ajustes se abre junto al riel ya expandido. */
+/* El panel lateral viejo ya no existe en las páginas del riel plano
+   (admin conserva su riel y sus flyouts de 60px). */
 body:has(.riel--plano) .riel-flyout {
   left: 272px;
   top: var(--alto-toast-modo-demo, 0px);
   max-height: calc(100vh - var(--alto-toast-modo-demo, 0px));
 }
 
+/* ---------- Menú emergente de Ajustes (riel plano) ----------
+   Anclado ENCIMA del botón Ajustes (su "bottom" lo pone activarFlyoutsRiel
+   al abrir), dentro del ancho del riel expandido: 12px de margen + 248px.
+   Mismo fondo, borde, radio y filas de 48px que el riel. */
+.riel-popover {
+  position: fixed;
+  left: 12px;
+  bottom: 120px;
+  z-index: 1010; /* sobre el riel (1000), bajo el skip link (1100) */
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 248px;
+  max-height: calc(100vh - var(--alto-toast-modo-demo, 0px) - 16px);
+  padding: 0.25rem;
+  overflow-y: auto;
+  background-color: var(--color-superficie-baja);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.riel-popover[hidden] {
+  display: none;
+}
+
+.riel-popover--visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.riel-popover__fila {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border-radius: var(--radio-md);
+}
+
+/* Fila "Tema": el botón global .boton-tema es una píldora turquesa;
+   aquí se vuelve una fila plana (el prefijo :root iguala el override de
+   modo claro y este bloque va después). */
+:root .riel-popover .boton-tema {
+  justify-content: flex-start;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radio-md);
+  background: none;
+  color: var(--color-texto);
+  font-family: var(--font-cuerpo);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  filter: none;
+}
+
+:root .riel-popover .boton-tema:hover,
+:root .riel-popover .boton-tema:focus-visible {
+  background-color: var(--riel-hover-fondo);
+  filter: none;
+}
+
+.riel-popover .boton-tema__actual {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "Ver como": etiqueta a la izquierda, selector a la derecha. */
+.riel-popover .campo-grupo {
+  justify-content: space-between;
+}
+
+.riel-popover .campo-grupo label {
+  color: var(--color-texto);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.riel-popover #selector-grupo {
+  min-width: 0;
+  max-width: 9rem;
+  background-color: var(--color-superficie-baja);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  padding: 0.5rem 0.6rem;
+}
+
+.riel-popover #selector-grupo option {
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+/* "Tamaño de texto": opciones pegadas A− | Normal | A+; el nivel actual
+   (centro) es el segmento activo, con el mismo fondo tonal del riel. */
+.riel-popover .control-escala-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+}
+
+.riel-popover .control-escala-texto__etiqueta {
+  color: var(--color-texto);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.riel-popover .control-escala-texto__fila {
+  gap: 0;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  overflow: hidden;
+}
+
+.riel-popover .control-escala-texto__boton {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 40px;
+  border: 0;
+  border-radius: 0;
+  background-color: var(--color-superficie-baja);
+  color: var(--color-texto);
+}
+
+.riel-popover .control-escala-texto__nivel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-inline: 1px solid var(--color-borde);
+  background-color: var(--riel-activo-fondo);
+  color: var(--color-texto);
+  font-weight: 600;
+}
+
+.riel-popover .control-escala-texto__boton:focus-visible,
+.riel-popover #selector-grupo:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: -3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .riel--plano,
-  .riel--plano .riel__nombre {
+  .riel--plano .riel__nombre,
+  .riel--plano .riel__rotulo-texto,
+  .riel--plano .riel__rotulo::before,
+  .riel-popover {
     transition: none;
   }
 }

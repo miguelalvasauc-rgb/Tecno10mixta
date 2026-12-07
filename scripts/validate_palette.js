@@ -227,6 +227,30 @@ const PARES_CONTRASTE = [
     tamano: "normal",
     nota: "Pestañas de trimestre: pestaña bloqueada (aria-disabled)",
   },
+  {
+    fg: "--color-texto",
+    bg: "--color-superficie-baja",
+    tamano: "normal",
+    nota: "Menú de Ajustes del riel: filas (Tema, Ver como, etiqueta de Tamaño de texto) y botones A−/A+ sobre el fondo del popover",
+  },
+  {
+    fg: "--color-texto",
+    bg: "--riel-activo-fondo",
+    tamano: "normal",
+    nota: "Menú de Ajustes del riel: segmento activo (nivel de texto) del control A− | Normal | A+",
+  },
+  {
+    fg: "--color-texto",
+    bg: "--riel-hover-fondo",
+    tamano: "normal",
+    nota: "Menú de Ajustes del riel: fila Tema en hover/foco y nombre del tema actual",
+  },
+  {
+    fg: "--color-texto-suave",
+    bg: "--color-superficie-baja",
+    tamano: "normal",
+    nota: "Riel plano: rótulos de sección (MI CURSO / AYUDA / CUENTA, 11px)",
+  },
 ];
 
 // Orden del selector de 10 temas (TEMAS_DISPONIBLES en js/main.js).

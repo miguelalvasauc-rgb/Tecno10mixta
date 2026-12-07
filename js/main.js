@@ -11143,6 +11143,9 @@ function aplicarTema(tema) {
     boton.setAttribute("aria-label", "Elegir tema (actual: " + nombreSinEmoji + ")");
     const icono = boton.querySelector(".boton-tema__icono");
     if (icono) icono.textContent = emoji;
+    // Fila "Tema" del menú de Ajustes del riel: nombre del tema actual.
+    const actual = boton.querySelector(".boton-tema__actual");
+    if (actual) actual.textContent = nombreSinEmoji;
   });
 }
 
@@ -12859,7 +12862,29 @@ function activarTooltipsInfo() {
 
 // Riel de navegación (Discord/Notion-style, desktop ≥1024px).
 function activarFlyoutsRiel() {
-  activarPanelesConDisparador('.riel [aria-haspopup="true"]', "riel-flyout--visible");
+  // Riel plano: Ajustes es un menú emergente anclado encima de su botón,
+  // dentro del ancho del riel expandido (248px, con 12px de margen).
+  const controlador = activarPanelesConDisparador('.riel--plano [aria-haspopup="true"]', "riel-popover--visible", {
+    alAbrir: (panel) => {
+      const boton = document.getElementById("riel-boton-ajustes");
+      if (boton) panel.style.bottom = Math.max(8, window.innerHeight - boton.getBoundingClientRect().top + 4) + "px";
+    },
+  });
+  // Al abrir el <dialog> de temas, el menú se cierra; al cerrarse el diálogo,
+  // el foco vuelve al botón Ajustes (el botón Tema ya no está visible).
+  let temaDesdeAjustes = false;
+  document.getElementById("boton-tema")?.addEventListener("click", () => {
+    temaDesdeAjustes = true;
+    controlador?.cerrarPanel();
+  });
+  document.getElementById("modal-tema")?.addEventListener("close", () => {
+    if (!temaDesdeAjustes) return;
+    temaDesdeAjustes = false;
+    document.getElementById("riel-boton-ajustes")?.focus();
+  });
+
+  // Riel viejo (admin.html): flyouts laterales.
+  activarPanelesConDisparador('.riel:not(.riel--plano) [aria-haspopup="true"]', "riel-flyout--visible");
 }
 
 // Los enlaces de la barra lateral que apuntan a secciones dentro de una
@@ -12914,15 +12939,29 @@ const ICONOS_RIEL = {
 
 // pagina = valor de body[data-pagina] que marca el ítem como activo.
 // enlace = data-enlace que reescribe actualizarEnlacesEstudiarTrabajos().
-const ITEMS_RIEL = [
-  { pagina: "index", icono: "inicio", nombre: "Inicio", href: "index.html" },
-  { pagina: "estudiar", icono: "estudiar", nombre: "Estudiar", href: "trimestre-1.html", enlace: "estudiar", badge: true },
-  { pagina: "trabajos", icono: "trabajos", nombre: "Trabajos", href: "trimestre-1-practica.html", enlace: "trabajos", badge: true },
-  { pagina: "progreso", icono: "progreso", nombre: "Mi progreso", href: "progreso.html" },
-  { pagina: "glosario", icono: "glosario", nombre: "Glosario", href: "glosario.html" },
-  { pagina: "faq", icono: "faq", nombre: "FAQ", href: "faq.html" },
-  { pagina: "padres", icono: "padres", nombre: "Para padres", href: "padres.html" },
-  { pagina: "guia", icono: "guia", nombre: "Guía del alumno", href: "guia.html" },
+// Secciones del riel: cada una es un grupo con rótulo (aria-labelledby).
+// "Cuenta" (Ajustes + Mi perfil) se arma aparte, abajo del riel.
+const GRUPOS_RIEL = [
+  {
+    id: "curso",
+    rotulo: "Mi curso",
+    items: [
+      { pagina: "index", icono: "inicio", nombre: "Inicio", href: "index.html" },
+      { pagina: "estudiar", icono: "estudiar", nombre: "Estudiar", href: "trimestre-1.html", enlace: "estudiar", badge: true },
+      { pagina: "trabajos", icono: "trabajos", nombre: "Trabajos", href: "trimestre-1-practica.html", enlace: "trabajos", badge: true },
+      { pagina: "progreso", icono: "progreso", nombre: "Mi progreso", href: "progreso.html" },
+    ],
+  },
+  {
+    id: "ayuda",
+    rotulo: "Ayuda",
+    items: [
+      { pagina: "guia", icono: "guia", nombre: "Guía del alumno", href: "guia.html" },
+      { pagina: "faq", icono: "faq", nombre: "Preguntas frecuentes", href: "faq.html" },
+      { pagina: "glosario", icono: "glosario", nombre: "Glosario", href: "glosario.html" },
+      { pagina: "padres", icono: "padres", nombre: "Para padres", href: "padres.html" },
+    ],
+  },
 ];
 
 function crearIconoRiel(clave) {
@@ -13043,6 +13082,78 @@ function actualizarPestanasTrimestre() {
   });
 }
 
+// Contenedor de sección del riel: rótulo + ítems, anunciado como grupo.
+// Plegado, el rótulo se ve como una línea fina; expandido, como texto
+// (el texto siempre está en el DOM).
+function crearGrupoRiel(id, rotulo) {
+  const grupo = document.createElement("div");
+  grupo.className = "riel__grupo";
+  grupo.setAttribute("role", "group");
+  grupo.setAttribute("aria-labelledby", "riel-rotulo-" + id);
+  const titulo = document.createElement("p");
+  titulo.className = "riel__rotulo";
+  titulo.id = "riel-rotulo-" + id;
+  const texto = document.createElement("span");
+  texto.className = "riel__rotulo-texto";
+  texto.textContent = rotulo;
+  titulo.appendChild(texto);
+  grupo.appendChild(titulo);
+  return grupo;
+}
+
+// Menú emergente de Ajustes (reemplaza al panel lateral #flyout-ajustes).
+// Conserva #boton-tema, #selector-grupo y los slots que usa el resto del JS.
+// "Tamaño de texto" lo inserta activarControlEscalaTexto() justo después del
+// botón de tema (por la clase .riel-flyout__tema).
+function crearPopoverAjustes() {
+  const popover = document.createElement("div");
+  popover.id = "flyout-ajustes";
+  popover.className = "riel-popover";
+  popover.setAttribute("role", "group");
+  popover.setAttribute("aria-label", "Ajustes");
+  popover.hidden = true;
+
+  const tema = document.createElement("button");
+  tema.type = "button";
+  tema.id = "boton-tema";
+  tema.className = "boton-tema riel-flyout__tema riel-popover__fila";
+  tema.setAttribute("aria-haspopup", "dialog");
+  tema.setAttribute("aria-label", "Elegir tema");
+  const iconoTema = document.createElement("span");
+  iconoTema.className = "boton-tema__icono";
+  iconoTema.setAttribute("aria-hidden", "true");
+  iconoTema.textContent = "🌙";
+  const textoTema = document.createElement("span");
+  textoTema.className = "boton-tema__texto";
+  textoTema.textContent = "Tema";
+  const actualTema = document.createElement("span");
+  actualTema.className = "boton-tema__actual";
+  tema.append(iconoTema, textoTema, actualTema);
+
+  // "Ver como": solo sin sesión o con cuenta docente (actualizarFlyoutAjustesGrupo
+  // oculta este campo con alumno o grupo sin identificar).
+  const campo = document.createElement("div");
+  campo.id = "campo-grupo-selector";
+  campo.className = "campo-grupo riel-popover__fila campo-grupo-selector-slot";
+  const etiqueta = document.createElement("label");
+  etiqueta.htmlFor = "selector-grupo";
+  etiqueta.textContent = "Ver como";
+  const selector = document.createElement("select");
+  selector.id = "selector-grupo";
+  selector.className = "selector-grupo-control";
+  selector.setAttribute("aria-label", "Filtrar contenido por grupo");
+  [["todos", "Todos los grupos"], ["3C", "3°C"], ["3E", "3°E"]].forEach(([valor, texto]) => {
+    const opcion = document.createElement("option");
+    opcion.value = valor;
+    opcion.textContent = texto;
+    selector.appendChild(opcion);
+  });
+  campo.append(etiqueta, selector);
+
+  popover.append(tema, campo);
+  return popover;
+}
+
 function montarMenuAlumno() {
   const pagina = document.body.dataset.pagina;
   if (!pagina || pagina === "admin" || document.querySelector(".riel")) return;
@@ -13064,18 +13175,22 @@ function montarMenuAlumno() {
   const nav = document.createElement("nav");
   nav.className = "riel__nav";
   nav.setAttribute("aria-label", "Secciones");
-  ITEMS_RIEL.forEach((item) => {
-    const enlace = document.createElement("a");
-    enlace.className = "riel__boton";
-    enlace.href = item.href;
-    if (item.enlace) enlace.dataset.enlace = item.enlace;
-    if (item.pagina === pagina) enlace.setAttribute("aria-current", "page");
-    llenarItemRiel(enlace, item.icono, item.nombre, item.badge);
-    nav.appendChild(enlace);
+  GRUPOS_RIEL.forEach((definicion) => {
+    const grupo = crearGrupoRiel(definicion.id, definicion.rotulo);
+    definicion.items.forEach((item) => {
+      const enlace = document.createElement("a");
+      enlace.className = "riel__boton";
+      enlace.href = item.href;
+      if (item.enlace) enlace.dataset.enlace = item.enlace;
+      if (item.pagina === pagina) enlace.setAttribute("aria-current", "page");
+      llenarItemRiel(enlace, item.icono, item.nombre, item.badge);
+      grupo.appendChild(enlace);
+    });
+    nav.appendChild(grupo);
   });
 
-  const pie = document.createElement("div");
-  pie.className = "riel__pie";
+  const pie = crearGrupoRiel("cuenta", "Cuenta");
+  pie.classList.add("riel__pie");
 
   const ajustes = document.createElement("button");
   ajustes.type = "button";
@@ -13092,6 +13207,25 @@ function montarMenuAlumno() {
   perfil.href = "cuenta.html";
   if (pagina === "cuenta") perfil.setAttribute("aria-current", "page");
   llenarItemRiel(perfil, "perfil", "Mi perfil", false);
+  // Nombre corto + grupo (alumno) y nivel junto al avatar (se rellenan en
+  // actualizarUISesion y actualizarFlyoutAjustesGrupo). El span de nivel
+  // lleva .perfil-nivel-pill: es la clase que ya puebla actualizarUISesion
+  // con "Nivel N · subtítulo" (sin duplicar el cálculo).
+  const nombrePerfil = perfil.querySelector(".riel__nombre");
+  nombrePerfil.classList.add("riel__nombre--perfil");
+  const filaPerfil = document.createElement("span");
+  filaPerfil.className = "riel__perfil-fila";
+  const textoPerfil = document.createElement("span");
+  textoPerfil.className = "riel__perfil-nombre";
+  textoPerfil.textContent = "Mi perfil";
+  const grupoPerfil = document.createElement("span");
+  grupoPerfil.className = "riel__perfil-grupo";
+  grupoPerfil.hidden = true;
+  filaPerfil.append(textoPerfil, grupoPerfil);
+  const nivelPerfil = document.createElement("span");
+  nivelPerfil.className = "riel__perfil-nivel perfil-nivel-pill";
+  nivelPerfil.hidden = true;
+  nombrePerfil.replaceChildren(filaPerfil, nivelPerfil);
 
   pie.append(ajustes, perfil);
 
@@ -13116,6 +13250,7 @@ function montarMenuAlumno() {
   // Antes del <h1 class="sr-only"> estático (o, si falta, tras el skip link).
   const referencia = document.querySelector("body > h1.sr-only") || document.body.children[1] || null;
   document.body.insertBefore(aside, referencia);
+  aside.after(crearPopoverAjustes());
 }
 
 // Trimestre al que apunta el menú de Trimestre (riel y barra inferior)
@@ -13896,6 +14031,14 @@ function sincronizarSelectorGrupo(valor) {
 // .campo-grupo-selector-slot/.texto-grupo-alumno-slot, uno de cada por
 // contenedor).
 function actualizarFlyoutAjustesGrupo() {
+  // Con sesión de alumno el grupo no se elige: queda como texto en Mi perfil.
+  document.querySelectorAll(".riel__perfil-grupo").forEach((chip) => {
+    const fijo = modoGrupo === "alumno" || modoGrupo === "sin-identificar";
+    chip.hidden = !fijo;
+    if (modoGrupo === "alumno") chip.textContent = textoGrupo(grupoActual);
+    if (modoGrupo === "sin-identificar") chip.textContent = "Sin grupo";
+  });
+
   const camposSelector = document.querySelectorAll(".campo-grupo-selector-slot");
   const textosFijos = document.querySelectorAll(".texto-grupo-alumno-slot");
   if (camposSelector.length === 0 && textosFijos.length === 0) return;
@@ -14591,6 +14734,15 @@ function actualizarAvatarPerfil(nombre) {
   });
 }
 
+// Texto del nombre en el ítem "Mi perfil" del riel: "Iniciar sesión" sin
+// sesión, el nombre corto con sesión. El nivel lo puebla el mismo código
+// que llena .perfil-nivel-pill (ver actualizarUISesion).
+function actualizarNombrePerfilRiel(texto) {
+  document.querySelectorAll(".riel__perfil-nombre").forEach((nombre) => {
+    nombre.textContent = texto;
+  });
+}
+
 // Botón "Perfil" de la barra lateral (desktop) y de la barra inferior
 // (móvil), marcados con data-boton-cuenta: antes alternaban el modal de
 // identificación, ahora reflejan la sesión de Supabase y llevan a
@@ -14620,12 +14772,14 @@ async function actualizarUISesion() {
     });
     etiquetasNivel.forEach((etiqueta) => { etiqueta.hidden = true; });
     actualizarAvatarPerfil(null);
+    actualizarNombrePerfilRiel("Iniciar sesión");
     return;
   }
 
   const perfil = obtenerPerfilActivo();
   const nombreMostrado = perfil?.nombre ? perfil.nombre.split(" ")[0] : "Mi cuenta";
   actualizarAvatarPerfil(perfil?.nombre || null);
+  actualizarNombrePerfilRiel(nombreMostrado);
 
   // Etiqueta de Nivel (solo el número, sin subtítulo — el espacio del
   // sidebar/barra inferior es reducido; el subtítulo completo ya vive en
