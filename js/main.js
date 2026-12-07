@@ -12868,6 +12868,18 @@ function activarFlyoutsRiel() {
 // Práctica: trimestre-N-practica.html — ver división de Fase 7). En una
 // página de trimestre ya son anclas locales ("#temario") y no se tocan;
 // en el resto de páginas públicas se reescriben usando ultimoTrimestreVisto.
+// Secciones de Inicio que el resaltado por scroll y la miga de sección
+// observan (las mismas que lista el flyout de Inicio del riel).
+const ANCLAS_INICIO = [
+  "avisos",
+  "calendario",
+  "perfil-docente",
+  "horario-clases",
+  "criterios-evaluacion",
+  "reglamento-taller",
+  "lista-materiales",
+  "contacto",
+];
 const ANCLAS_TEORIA = ["temario", "infografias", "presentaciones", "videos"];
 const ANCLAS_PRACTICA = [
   "proximas-fechas-trimestre",
@@ -13151,8 +13163,18 @@ function mostrarMensajeTrimestreBloqueado() {
 // [Sección]") con el nombre de la sección que el observer marcó como
 // activa. Si la página no tiene migas de pan (por ejemplo la portada),
 // los getElementById devuelven null y la función no hace nada.
-function actualizarMigaDeSeccion(enlaceActivo) {
-  if (!enlaceActivo) return;
+// Etiqueta corta de una sección para la miga: data-indice si existe; si no,
+// el primer h2/h3 sin el emoji o símbolo inicial; y como último recurso, el id.
+function etiquetaDeSeccion(seccion) {
+  const corta = seccion.dataset.indice?.trim();
+  if (corta) return corta;
+  const titulo = seccion.querySelector("h2, h3")?.textContent ?? "";
+  return titulo.replace(/^[^\p{L}\p{N}]+/u, "").trim() || seccion.id;
+}
+
+function actualizarMigaDeSeccion(seccionActiva) {
+  if (!seccionActiva) return;
+  const etiqueta = etiquetaDeSeccion(seccionActiva);
 
   const separador = document.getElementById("miga-separador-seccion");
   const item = document.getElementById("miga-item-seccion");
@@ -13160,11 +13182,11 @@ function actualizarMigaDeSeccion(enlaceActivo) {
   const migaTrimestre = document.getElementById("miga-trimestre");
   if (!separador || !item || !texto) return;
 
-  texto.textContent = enlaceActivo.textContent;
+  texto.textContent = etiqueta;
   texto.setAttribute("aria-current", "page");
   // En móvil la miga se recorta a una línea (ver .migas-de-pan en style.css);
   // el title conserva el nombre completo de lo que quede con puntos suspensivos.
-  texto.title = enlaceActivo.textContent.trim();
+  texto.title = etiqueta;
   if (migaTrimestre) {
     migaTrimestre.removeAttribute("aria-current");
     migaTrimestre.title = migaTrimestre.textContent.trim();
@@ -13223,36 +13245,23 @@ function activarBotonVolverArriba() {
 function activarResaltadoDeNavegacion() {
   if (typeof IntersectionObserver === "undefined") return;
 
-  // .nav-anclas marca las listas de enlaces de Inicio/Trimestre en
-  // los flyouts del riel (escritorio) — el resaltado debe marcar el enlace activo en
-  // todas las listas a la vez, aunque el flyout esté cerrado.
-  const enlaces = Array.from(document.querySelectorAll('.nav-anclas a[href^="#"]'));
-  if (enlaces.length === 0) return;
-
-  // seccionPorEnlace guarda un enlace representativo por sección (da igual
-  // cuál de las dos copias, marcarActivo() ya resalta ambas por href) y
-  // secciones deduplica para no observar el mismo elemento dos veces.
-  const seccionPorEnlace = new Map();
-  const secciones = [];
-  enlaces.forEach((enlace) => {
-    const id = enlace.getAttribute("href").slice(1);
-    const seccion = document.getElementById(id);
-    if (seccion && !seccionPorEnlace.has(seccion)) {
-      seccionPorEnlace.set(seccion, enlace);
-      secciones.push(seccion);
-    }
-  });
+  // Se observan las secciones por id (no los enlaces del riel): el
+  // resaltado y la miga siguen funcionando aunque el menú no las liste.
+  // Los ids que no existen en la página (o están hidden, que nunca
+  // intersectan) simplemente no aportan nada.
+  const ids = [...ANCLAS_INICIO, ...ANCLAS_TEORIA, ...ANCLAS_PRACTICA, "recuperacion-3c", "proyectos-3e"];
+  const secciones = ids.map((id) => document.getElementById(id)).filter(Boolean);
   if (secciones.length === 0) return;
 
-  function marcarActivo(enlaceActivo) {
-    // Comparación por href (no por referencia): el mismo destino existe
-    // más de una vez en el DOM (p. ej. en varios flyouts) y todas
-    // copias deben resaltarse juntas, no solo la que disparó el cálculo.
-    const hrefActivo = enlaceActivo.getAttribute("href");
-    enlaces.forEach((enlace) => {
+  function marcarActivo(seccionActiva) {
+    // Todos los enlaces .nav-anclas con ese destino se resaltan juntos
+    // (el mismo destino puede estar en más de un flyout), exista o no la
+    // lista en la página.
+    const hrefActivo = "#" + seccionActiva.id;
+    document.querySelectorAll('.nav-anclas a[href^="#"]').forEach((enlace) => {
       enlace.classList.toggle("nav-link--activo", enlace.getAttribute("href") === hrefActivo);
     });
-    actualizarMigaDeSeccion(enlaceActivo);
+    actualizarMigaDeSeccion(seccionActiva);
   }
 
   // La barra lateral y la barra inferior no ocupan espacio vertical en la
@@ -13291,7 +13300,7 @@ function activarResaltadoDeNavegacion() {
               a.boundingClientRect.top <= b.boundingClientRect.top ? a : b
             );
 
-      marcarActivo(seccionPorEnlace.get(elegida.target));
+      marcarActivo(elegida.target);
     },
     {
       root: null,
