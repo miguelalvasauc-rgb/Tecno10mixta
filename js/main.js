@@ -5767,6 +5767,10 @@ async function renderizarTemario() {
     grupos.get(clave).push(item);
   });
 
+  // Un re-render (cambio de grupo o de sesión) conserva la pestaña elegida.
+  const tabActiva = contenedor.querySelector(':scope > [role="tablist"] [aria-selected="true"]');
+  const indiceConservado = tabActiva ? Number(tabActiva.dataset.indice) : undefined;
+
   contenedor.innerHTML = "";
   let indiceGlobal = 0;
   let indiceGrupo = 0;
@@ -5786,6 +5790,7 @@ async function renderizarTemario() {
 
     const conteoGrupo = document.createElement("p");
     conteoGrupo.className = "temario-grupo__conteo";
+    conteoGrupo.dataset.rol = "conteo-grupo"; // lo lee aplicarModoVistaSecuencia()
     conteoGrupo.textContent =
       itemsDelGrupo.length + " tema" + (itemsDelGrupo.length === 1 ? "" : "s");
 
@@ -5803,6 +5808,7 @@ async function renderizarTemario() {
     itemsDelGrupo.forEach((item) => {
       const tarjeta = document.createElement("article");
       tarjeta.className = "tarjeta-temario";
+      tarjeta.id = item.id; // ancla al tema (#tm2-1), ver activarPestanaTemarioDesdeHash()
 
       const imagen = document.createElement("div");
       imagen.className = "tarjeta-temario__imagen tarjeta-temario__imagen--" + ((indiceGlobal % 3) + 1);
@@ -5852,6 +5858,71 @@ async function renderizarTemario() {
     bloqueGrupo.appendChild(cuadriculaGrupo);
     contenedor.appendChild(bloqueGrupo);
   });
+
+  aplicarVistaTemario(contenedor, indiceConservado);
+  if (!temarioHashActivado) {
+    temarioHashActivado = true;
+    window.addEventListener("hashchange", activarPestanaTemarioDesdeHash);
+    activarPestanaTemarioDesdeHash();
+  }
+}
+
+// El Temario va SIEMPRE en pestañas (tablero "Final · Estudiar celular"),
+// independiente de la preferencia Acordeón/Pestañas de Trabajos
+// (CLAVE_VISTA_SECUENCIAS), que aquí no se lee ni se escribe.
+//
+// Nombre corto de cada secuencia para su pestaña ("S4 · Datos"). No se puede
+// derivar del texto de la unidad ("Seguridad Digital" no produce "Ciber"),
+// así que va por número de secuencia. Una secuencia que no esté aquí usa
+// "Secuencia N", y sin número en el título, el título completo.
+const NOMBRE_CORTO_SECUENCIA = {
+  1: "IA",
+  2: "RV",
+  3: "Robótica",
+  4: "Datos",
+  5: "Hojas",
+  6: "Ciber",
+  7: "Soluciones",
+  8: "Web",
+  9: "IoT",
+};
+
+function etiquetaPestanaTemario(tituloUnidad) {
+  const coincidencia = String(tituloUnidad).match(/Secuencia\s+(\d+)/);
+  if (!coincidencia) return tituloUnidad;
+  const numero = coincidencia[1];
+  const corto = NOMBRE_CORTO_SECUENCIA[numero];
+  return corto ? "S" + numero + " · " + corto : "Secuencia " + numero;
+}
+
+let temarioHashActivado = false;
+
+function aplicarVistaTemario(contenedor, indiceInicial) {
+  aplicarModoVistaSecuencia(contenedor.id, {
+    vista: "pestanas",
+    tabpanel: true,
+    etiqueta: "Secuencias del temario",
+    etiquetaTab: etiquetaPestanaTemario,
+    indiceInicial,
+  });
+}
+
+// Un ancla a un tema (#tm2-1) abre la pestaña de su secuencia y lleva
+// hasta él. Corre una vez al cargar (tras pintar el
+// temario) y en cada "hashchange". No toca activarPestanaDesdeHash() de
+// Trabajos.
+function activarPestanaTemarioDesdeHash() {
+  const contenedor = document.getElementById("contenedor-temario");
+  if (!contenedor) return;
+  const objetivo = obtenerDestinoDeAncla(window.location.hash);
+  const grupo = objetivo ? objetivo.closest(".temario-grupo") : null;
+  if (!grupo || grupo.parentElement !== contenedor) return;
+
+  const tablist = contenedor.querySelector(':scope > [role="tablist"]');
+  if (!tablist) return;
+  const grupos = Array.from(contenedor.children).filter((hijo) => hijo.tagName === "DETAILS");
+  seleccionarGrupoEnModoPestanas(contenedor, tablist, grupos.indexOf(grupo));
+  objetivo.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
 // Interior giratorio (technique grid-stack: frente/reverso comparten la
@@ -6443,7 +6514,19 @@ function seleccionarGrupoEnModoPestanas(contenedor, tablist, indiceSeleccionado)
 // que cambia la preferencia — siempre parte de limpiar cualquier
 // tablist anterior antes de reconstruir, así que es seguro llamarla
 // varias veces seguidas.
-function aplicarModoVistaSecuencia(idContenedor) {
+//
+// "opciones" (todas opcionales; Trabajos no pasa ninguna y se comporta igual
+// que antes). Las usa el Temario (renderizarTemario):
+//   vista        "acordeon" | "pestanas" en vez de vistaSecuenciasActual.
+//   tabpanel     true: cada grupo es un role="tabpanel" con aria-labelledby
+//                a su pestaña, y el tablist responde a Inicio/Fin.
+//   etiqueta     aria-label del tablist.
+//   indiceInicial  pestaña que arranca seleccionada.
+//   etiquetaTab  función (título del grupo) → texto corto de la pestaña; el
+//                título completo queda como tooltip (title). Con ella la
+//                pestaña no lleva el conteo.
+function aplicarModoVistaSecuencia(idContenedor, opciones = {}) {
+  const vista = opciones.vista || vistaSecuenciasActual;
   const contenedor = document.getElementById(idContenedor);
   if (!contenedor) return;
 
@@ -6455,11 +6538,18 @@ function aplicarModoVistaSecuencia(idContenedor) {
 
   // A2-2e: grupo inicial = el de la tarjeta del trabajo más próximo
   // (data-trabajo-proximo, ver abrirTrabajoProximo()); sin ella, el primero.
-  const indiceInicial = Math.max(0, grupos.findIndex((grupo) => grupo.querySelector("[data-trabajo-proximo]")));
+  const indiceInicial =
+    opciones.indiceInicial !== undefined
+      ? Math.min(Math.max(0, opciones.indiceInicial), grupos.length - 1)
+      : Math.max(0, grupos.findIndex((grupo) => grupo.querySelector("[data-trabajo-proximo]")));
 
-  if (vistaSecuenciasActual === "acordeon") {
+  if (vista === "acordeon") {
     grupos.forEach((grupo, indice) => {
       grupo.classList.remove("grupo--oculto-por-tab");
+      if (opciones.tabpanel) {
+        grupo.removeAttribute("role");
+        grupo.removeAttribute("aria-labelledby");
+      }
       const resumen = grupo.querySelector(":scope > summary");
       if (resumen) resumen.hidden = false;
       // Solo abierto el grupo inicial (el del trabajo más próximo o el
@@ -6477,6 +6567,7 @@ function aplicarModoVistaSecuencia(idContenedor) {
   const tablist = document.createElement("div");
   tablist.className = "tablist-secuencias";
   tablist.setAttribute("role", "tablist");
+  if (opciones.etiqueta) tablist.setAttribute("aria-label", opciones.etiqueta);
 
   grupos.forEach((grupo, indice) => {
     grupo.open = true;
@@ -6498,6 +6589,10 @@ function aplicarModoVistaSecuencia(idContenedor) {
     tab.id = idContenedor + "-tab-" + indice;
     tab.setAttribute("aria-controls", grupo.id);
     tab.dataset.indice = String(indice);
+    if (opciones.tabpanel) {
+      grupo.setAttribute("role", "tabpanel");
+      grupo.setAttribute("aria-labelledby", tab.id);
+    }
 
     const tituloTab = document.createElement("span");
     tituloTab.className = "tablist-secuencias__tab-titulo";
@@ -6507,7 +6602,13 @@ function aplicarModoVistaSecuencia(idContenedor) {
     conteoTab.className = "tablist-secuencias__tab-conteo";
     conteoTab.textContent = conteo ? conteo.textContent : "";
 
-    tab.append(tituloTab, conteoTab);
+    if (opciones.etiquetaTab) {
+      tab.title = tituloTab.textContent;
+      tituloTab.textContent = opciones.etiquetaTab(tituloTab.textContent);
+      tab.append(tituloTab);
+    } else {
+      tab.append(tituloTab, conteoTab);
+    }
     tab.addEventListener("click", () => {
       seleccionarGrupoEnModoPestanas(contenedor, tablist, Number(tab.dataset.indice));
     });
@@ -6520,16 +6621,21 @@ function aplicarModoVistaSecuencia(idContenedor) {
   // de arriba: solo la pestaña activa es alcanzable con Tab, así que
   // sin flechas el resto sería inalcanzable por teclado).
   tablist.addEventListener("keydown", (evento) => {
-    if (evento.key !== "ArrowLeft" && evento.key !== "ArrowRight") return;
+    const esInicioFin = opciones.tabpanel && (evento.key === "Home" || evento.key === "End");
+    if (evento.key !== "ArrowLeft" && evento.key !== "ArrowRight" && !esInicioFin) return;
     const tabs = Array.from(tablist.children);
     const indiceActual = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
     if (indiceActual === -1) return;
-    const delta = evento.key === "ArrowRight" ? 1 : -1;
-    // Salta las pestañas ocultas por el filtro de los contadores (A2-2d).
     let siguiente = indiceActual;
-    do {
-      siguiente = (siguiente + delta + tabs.length) % tabs.length;
-    } while (tabs[siguiente].hidden && siguiente !== indiceActual);
+    if (esInicioFin) {
+      siguiente = evento.key === "Home" ? 0 : tabs.length - 1;
+    } else {
+      const delta = evento.key === "ArrowRight" ? 1 : -1;
+      // Salta las pestañas ocultas por el filtro de los contadores (A2-2d).
+      do {
+        siguiente = (siguiente + delta + tabs.length) % tabs.length;
+      } while (tabs[siguiente].hidden && siguiente !== indiceActual);
+    }
     evento.preventDefault();
     seleccionarGrupoEnModoPestanas(contenedor, tablist, siguiente);
     tabs[siguiente].focus();

@@ -4679,6 +4679,23 @@ summary {
   color: var(--color-primario);
 }
 
+/* Pestañas del Temario (#contenedor-temario): el turquesa del título/línea
+   activos de arriba falla en los temas claros (1.1–4.1:1 sobre el fondo),
+   así que aquí el título conserva --color-texto y la pestaña activa se marca
+   con una línea de --color-borde-activo (par ya validado a 3:1 sobre fondo y
+   superficie en los 20 temas, ver validate_palette). Trabajos no cambia. */
+#contenedor-temario > .tablist-secuencias .tablist-secuencias__tab {
+  min-height: 44px;
+}
+
+#contenedor-temario > .tablist-secuencias .tablist-secuencias__tab--activo {
+  border-bottom-color: var(--color-borde-activo);
+}
+
+#contenedor-temario > .tablist-secuencias .tablist-secuencias__tab--activo .tablist-secuencias__tab-titulo {
+  color: var(--color-texto);
+}
+
 /* Grupo no seleccionado en modo "pestañas" — el <details> sigue
    open=true (contenido en el DOM, accesible/imprimible), solo se oculta
    visualmente. */
