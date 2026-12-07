@@ -5918,7 +5918,12 @@ async function renderizarTemario() {
     contenedor.appendChild(bloqueGrupo);
   });
 
-  aplicarVistaTemario(contenedor, indiceConservado);
+  // La secuencia activa de la página manda sobre la pestaña conservada.
+  const secuenciaActiva = asegurarSecuenciaEstudiar();
+  const indiceSecuencia = Array.from(grupos.keys()).findIndex(
+    (nombre) => numeroDeSecuencia(nombre) === secuenciaActiva
+  );
+  aplicarVistaTemario(contenedor, indiceSecuencia !== -1 ? indiceSecuencia : indiceConservado);
   if (!temarioHashActivado) {
     temarioHashActivado = true;
     window.addEventListener("hashchange", activarPestanaTemarioDesdeHash);
@@ -5966,13 +5971,228 @@ function aplicarVistaTemario(contenedor, indiceInicial) {
   });
 }
 
+/* ---------- Secuencia activa de Estudiar (trimestre-N.html) ----------
+   Una sola secuencia por página: las pestañas del Temario son el control y
+   Infografías, Presentaciones, Videos y "Para repasar" la siguen. El número de
+   cada ítem sale del texto: item.secuencia (infografías) o el prefijo
+   "Secuencia N:" del título (presentaciones y videos); sin número, se muestra
+   siempre. Todo sale de DATOS_* (estáticos), así que el cálculo es síncrono.
+   Orden del valor inicial: ancla de la URL > "Tema de esta semana" (cuando
+   resuelve, una sola vez y si el alumno no eligió antes) > preferencia
+   guardada > primera secuencia. */
+const CLAVE_SECUENCIA_ESTUDIAR = "secuenciaEstudiarT"; // + número de trimestre
+let secuenciaEstudiar = null; // número de secuencia (texto) que muestra la página
+let secuenciaEstudiarElegida = false; // el alumno ya eligió en esta carga
+let secuenciaTemaSemanaAplicada = false;
+
+function numeroDeSecuencia(texto) {
+  const coincidencia = String(texto ?? "").match(/Secuencia\s+(\d+)/);
+  return coincidencia ? coincidencia[1] : null;
+}
+
+function numerosSecuenciaEstudiar() {
+  const numeros = [];
+  (DATOS_TEMARIO[TRIMESTRE_ACTUAL] || []).forEach((tema) => {
+    const numero = numeroDeSecuencia(tema.unidad);
+    if (numero && !numeros.includes(numero)) numeros.push(numero);
+  });
+  return numeros;
+}
+
+function leerSecuenciaEstudiarGuardada() {
+  try {
+    return localStorage.getItem(CLAVE_SECUENCIA_ESTUDIAR + TRIMESTRE_ACTUAL);
+  } catch {
+    return null;
+  }
+}
+
+function guardarSecuenciaEstudiar(numero) {
+  try {
+    localStorage.setItem(CLAVE_SECUENCIA_ESTUDIAR + TRIMESTRE_ACTUAL, numero);
+  } catch {
+    // Sin almacenamiento: la secuencia solo vive en memoria.
+  }
+}
+
+// A qué secuencia pertenece el destino de un #ancla de Estudiar, aunque su
+// tarjeta no esté pintada ahora (otra secuencia). null si no es de Estudiar.
+function anclaDeEstudiar(hash) {
+  let id = String(hash ?? "").replace(/^#/, "");
+  if (!id) return null;
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // Hash mal codificado: se usa tal cual.
+  }
+  const t = TRIMESTRE_ACTUAL;
+  const busca = (lista, idDe, textoDe, seccion) => {
+    const item = (lista[t] || []).find((candidato) => idDe(candidato) === id);
+    return item ? { numero: numeroDeSecuencia(textoDe(item)), seccion } : null;
+  };
+  return (
+    busca(DATOS_TEMARIO, (i) => i.id, (i) => i.unidad, "temario") ||
+    busca(DATOS_INFOGRAFIAS, (i) => i.id, (i) => i.secuencia, "infografias") ||
+    busca(DATOS_PRESENTACIONES, (i) => "presentacion-" + i.id, (i) => i.titulo, "presentaciones") ||
+    busca(DATOS_VIDEOS, (i) => "video-" + i.id, (i) => i.titulo, "videos")
+  );
+}
+
+// Devuelve la secuencia activa; la primera vez la resuelve. null si el
+// trimestre no tiene secuencias (entonces nada se filtra).
+function asegurarSecuenciaEstudiar() {
+  if (secuenciaEstudiar) return secuenciaEstudiar;
+  const numeros = numerosSecuenciaEstudiar();
+  if (numeros.length === 0) return null;
+  const deAncla = anclaDeEstudiar(window.location.hash)?.numero;
+  const guardada = leerSecuenciaEstudiarGuardada();
+  if (deAncla && numeros.includes(deAncla)) {
+    secuenciaEstudiar = deAncla;
+    secuenciaEstudiarElegida = true; // el enlace manda sobre "Tema de esta semana"
+  } else if (guardada && numeros.includes(guardada)) secuenciaEstudiar = guardada;
+  else secuenciaEstudiar = numeros[0];
+  return secuenciaEstudiar;
+}
+
+// origen: "tab" (pestaña pulsada), "ancla" (enlace a un ítem de otra
+// secuencia) o "auto" (Tema de esta semana: no se guarda ni se anuncia).
+// Devuelve la promesa del repintado.
+function establecerSecuenciaEstudiar(numero, origen) {
+  numero = String(numero);
+  if (numero === secuenciaEstudiar) return Promise.resolve();
+  secuenciaEstudiar = numero;
+  if (origen !== "auto") {
+    secuenciaEstudiarElegida = true;
+    guardarSecuenciaEstudiar(numero);
+  }
+  // Ya con el estado puesto: la pestaña llama de vuelta pero ve el mismo número.
+  if (origen !== "tab") seleccionarPestanaSecuenciaEstudiar(numero);
+  if (origen !== "auto") anunciarSecuenciaEstudiar(numero);
+  return repintarSeccionesEstudiar();
+}
+
+function alSeleccionarPestanaTemario(tab) {
+  const numero = tab ? numeroDeSecuencia(tab.title) : null;
+  if (numero) establecerSecuenciaEstudiar(numero, "tab");
+}
+
+function seleccionarPestanaSecuenciaEstudiar(numero) {
+  const contenedor = document.getElementById("contenedor-temario");
+  const tablist = contenedor ? contenedor.querySelector(':scope > [role="tablist"]') : null;
+  if (!tablist) return;
+  const indice = Array.from(tablist.children).findIndex((tab) => numeroDeSecuencia(tab.title) === numero);
+  if (indice !== -1) seleccionarGrupoEnModoPestanas(contenedor, tablist, indice);
+}
+
+function repintarSeccionesEstudiar() {
+  return Promise.all([
+    renderizarInfografias(),
+    renderizarPresentaciones(),
+    renderizarVideos(),
+    renderizarParaRepasar(),
+  ]);
+}
+
+// "Tema de esta semana" solo propone la secuencia inicial: una vez, y solo si
+// el alumno todavía no eligió. Después manda lo que él elija.
+function aplicarSecuenciaTemaSemana(numero) {
+  if (secuenciaTemaSemanaAplicada || secuenciaEstudiarElegida) return;
+  secuenciaTemaSemanaAplicada = true;
+  if (numero && numerosSecuenciaEstudiar().includes(numero)) establecerSecuenciaEstudiar(numero, "auto");
+}
+
+// Deja en "items" solo los de la secuencia activa (los que no traen número se
+// conservan). campo: propiedad del ítem donde está "Secuencia N".
+function filtrarPorSecuenciaEstudiar(items, campo) {
+  const activa = asegurarSecuenciaEstudiar();
+  if (!activa) return items;
+  return items.filter((item) => {
+    const numero = numeroDeSecuencia(item[campo]);
+    return !numero || numero === activa;
+  });
+}
+
+// Línea "Secuencia N · nombre" + "Cambiar secuencia" encima del contenedor de
+// una sección filtrada. Se crea una vez y se actualiza en cada repintado.
+function actualizarLineaSecuenciaEstudiar(contenedor) {
+  const activa = asegurarSecuenciaEstudiar();
+  let linea = contenedor.previousElementSibling;
+  if (!linea || !linea.classList.contains("secuencia-activa")) {
+    if (!activa) return;
+    linea = document.createElement("div");
+    linea.className = "secuencia-activa";
+    const texto = document.createElement("p");
+    texto.className = "secuencia-activa__texto";
+    // Botón con aspecto de enlace: un href "#temario" activaría el manejador
+    // global de anclas, que mueve el foco a la sección.
+    const enlace = document.createElement("button");
+    enlace.type = "button";
+    enlace.className = "secuencia-activa__enlace";
+    enlace.textContent = "Cambiar secuencia";
+    enlace.addEventListener("click", (evento) => {
+      evento.preventDefault();
+      const contenedorTemario = document.getElementById("contenedor-temario");
+      const tablist = contenedorTemario ? contenedorTemario.querySelector(':scope > [role="tablist"]') : null;
+      if (!tablist) return;
+      tablist.scrollIntoView({ behavior: "instant", block: "start" });
+      const tabActiva = tablist.querySelector('[aria-selected="true"]');
+      if (tabActiva) tabActiva.focus({ preventScroll: true });
+    });
+    linea.append(texto, enlace);
+    contenedor.before(linea);
+  }
+  linea.hidden = !activa;
+  if (!activa) return;
+  const corto = NOMBRE_CORTO_SECUENCIA[activa];
+  linea.querySelector(".secuencia-activa__texto").textContent =
+    "Secuencia " + activa + (corto ? " · " + corto : "");
+}
+
+// Región aria-live propia (visualmente oculta, clase .sr-only existente).
+let temporizadorAvisoSecuencia;
+function anunciarSecuenciaEstudiar(numero) {
+  let aviso = document.getElementById("aviso-secuencia");
+  if (!aviso) {
+    aviso = document.createElement("p");
+    aviso.id = "aviso-secuencia";
+    aviso.className = "sr-only";
+    aviso.setAttribute("role", "status");
+    aviso.setAttribute("aria-live", "polite");
+    document.body.appendChild(aviso);
+  }
+  aviso.textContent = "Mostrando la secuencia " + numero;
+  clearTimeout(temporizadorAvisoSecuencia);
+  temporizadorAvisoSecuencia = setTimeout(() => {
+    aviso.textContent = "";
+  }, 5000);
+}
+
+// Un ancla a un ítem de OTRA secuencia (infografía, presentación o video) no
+// tiene tarjeta pintada todavía: se cambia la secuencia, se espera el
+// repintado y se lleva al alumno hasta ella.
+async function irAAnclaDeSeccionEstudiar(hash, numero, conMovimiento) {
+  await establecerSecuenciaEstudiar(numero, "ancla");
+  if (!conMovimiento) return; // en la carga inicial lo coloca sostenerAnclaEnCarga()
+  const destino = obtenerDestinoDeAncla(hash);
+  if (!destino) return;
+  quitarEntradaDeDestino(destino);
+  destino.scrollIntoView({ behavior: "instant", block: "start" });
+  enfocarTemporalmente(destino);
+}
+
 // Un ancla a un tema (#tm2-1) abre la pestaña de su secuencia y lleva
-// hasta él. Corre una vez al cargar (tras pintar el
+// hasta él; una a una infografía/presentación/video cambia la secuencia
+// activa (ver arriba). Corre una vez al cargar (tras pintar el
 // temario) y en cada "hashchange". No toca activarPestanaDesdeHash() de
 // Trabajos.
-function activarPestanaTemarioDesdeHash() {
+function activarPestanaTemarioDesdeHash(evento) {
   const contenedor = document.getElementById("contenedor-temario");
   if (!contenedor) return;
+  const ancla = anclaDeEstudiar(window.location.hash);
+  if (ancla && ancla.seccion !== "temario" && ancla.numero) {
+    irAAnclaDeSeccionEstudiar(window.location.hash, ancla.numero, evento instanceof Event);
+    return;
+  }
   const objetivo = obtenerDestinoDeAncla(window.location.hash);
   const grupo = objetivo ? objetivo.closest(".temario-grupo") : null;
   if (!grupo || grupo.parentElement !== contenedor) return;
@@ -6071,10 +6291,18 @@ async function renderizarInfografias() {
   const contenedor = document.getElementById("contenedor-infografias");
   if (!contenedor) return;
 
-  const datos = await obtenerInfografias(TRIMESTRE_ACTUAL);
+  const todas = await obtenerInfografias(TRIMESTRE_ACTUAL);
 
-  if (datos.length === 0) {
+  if (todas.length === 0) {
     mostrarSinResultados(contenedor, "Las infografías de este trimestre aún no están disponibles.", "🎨");
+    return;
+  }
+
+  // Solo las de la secuencia activa de la página (ver asegurarSecuenciaEstudiar).
+  const datos = filtrarPorSecuenciaEstudiar(todas, "secuencia");
+  actualizarLineaSecuenciaEstudiar(contenedor);
+  if (datos.length === 0) {
+    mostrarSinResultados(contenedor, "No hay infografías para esta secuencia.", "🎨");
     return;
   }
 
@@ -6125,6 +6353,7 @@ async function renderizarInfografias() {
 
       const tarjeta = document.createElement("article");
       tarjeta.className = "tarjeta-infografia";
+      tarjeta.id = item.id; // ancla a la infografía, ver activarPestanaTemarioDesdeHash()
 
       const boton = document.createElement("button");
       boton.type = "button";
@@ -6564,6 +6793,10 @@ function seleccionarGrupoEnModoPestanas(contenedor, tablist, indiceSeleccionado)
     tab.classList.toggle("tablist-secuencias__tab--activo", seleccionado);
     tab.tabIndex = seleccionado ? 0 : -1;
   });
+
+  // Solo el Temario de Estudiar: sus pestañas son el control de la secuencia
+  // activa de toda la página. Trabajos no pasa por aquí (otro id).
+  if (contenedor.id === "contenedor-temario") alSeleccionarPestanaTemario(tablist.children[indiceSeleccionado]);
 }
 
 // Aplica vistaSecuenciasActual al contenido YA renderizado de
@@ -6830,7 +7063,9 @@ function activarAperturaPlegablesPorAncla() {
   window.addEventListener("hashchange", () => {
     const destino = obtenerDestinoDeAncla(window.location.hash);
     if (!destino) {
-      if (window.location.hash.length > 1) avisarAnclaInexistente();
+      // Un ítem de otra secuencia de Estudiar existe, solo no está pintado:
+      // activarPestanaTemarioDesdeHash() cambia la secuencia y lo coloca.
+      if (window.location.hash.length > 1 && !anclaDeEstudiar(window.location.hash)) avisarAnclaInexistente();
       return;
     }
     // Primero el filtro de los contadores (A2-2f): con la tarjeta oculta el
@@ -6867,7 +7102,7 @@ function activarAperturaPlegablesPorAncla() {
       }
       if (normalizarRuta(url.pathname) !== normalizarRuta(window.location.pathname)) return;
       if (url.hash.length < 2) return;
-      if (!obtenerDestinoDeAncla(url.hash)) avisarAnclaInexistente();
+      if (!obtenerDestinoDeAncla(url.hash) && !anclaDeEstudiar(url.hash)) avisarAnclaInexistente();
       // Antes del salto nativo: así el desplazamiento (suave o no) ya se
       // calcula sin los 32 px de la animación de entrada y el hashchange de
       // después no tiene nada que corregir.
@@ -7012,7 +7247,7 @@ function sostenerAnclaEnCarga() {
   function terminarPorTiempo() {
     const yaTerminada = parada.signal.aborted;
     terminar();
-    if (!yaTerminada && !obtenerDestinoDeAncla(hash)) avisarAnclaInexistente();
+    if (!yaTerminada && !obtenerDestinoDeAncla(hash) && !anclaDeEstudiar(hash)) avisarAnclaInexistente();
   }
 
   function esperarQuietud() {
@@ -7861,10 +8096,17 @@ async function renderizarVideos() {
   const contenedor = document.getElementById("contenedor-videos");
   if (!contenedor) return;
 
-  const datos = (await obtenerVideos(TRIMESTRE_ACTUAL)).filter(elementoCoincideConGrupo);
+  const delGrupo = (await obtenerVideos(TRIMESTRE_ACTUAL)).filter(elementoCoincideConGrupo);
 
-  if (datos.length === 0) {
+  if (delGrupo.length === 0) {
     mostrarSinResultados(contenedor, mensajeSeccionVacia("No hay videos registrados para este grupo."), "🎬");
+    return;
+  }
+
+  const datos = filtrarPorSecuenciaEstudiar(delGrupo, "titulo");
+  actualizarLineaSecuenciaEstudiar(contenedor);
+  if (datos.length === 0) {
+    mostrarSinResultados(contenedor, "No hay videos para esta secuencia.", "🎬");
     return;
   }
 
@@ -7872,6 +8114,7 @@ async function renderizarVideos() {
   datos.forEach((item) => {
     const tarjeta = document.createElement("article");
     tarjeta.className = "tarjeta-video";
+    tarjeta.id = "video-" + item.id; // ancla al video, ver activarPestanaTemarioDesdeHash()
 
     const marco = document.createElement("div");
     marco.className = "tarjeta-video__marco";
@@ -7910,10 +8153,15 @@ async function renderizarParaRepasar() {
     obtenerPresentaciones(TRIMESTRE_ACTUAL),
     obtenerVideos(TRIMESTRE_ACTUAL),
   ]);
+  // Solo los de la secuencia activa, igual que las secciones de abajo.
   const conteos = {
-    infografias: [infografias.length, "infografía", "infografías"],
-    presentaciones: [presentaciones.length, "presentación", "presentaciones"],
-    videos: [videos.filter(elementoCoincideConGrupo).length, "video", "videos"],
+    infografias: [filtrarPorSecuenciaEstudiar(infografias, "secuencia").length, "infografía", "infografías"],
+    presentaciones: [filtrarPorSecuenciaEstudiar(presentaciones, "titulo").length, "presentación", "presentaciones"],
+    videos: [
+      filtrarPorSecuenciaEstudiar(videos.filter(elementoCoincideConGrupo), "titulo").length,
+      "video",
+      "videos",
+    ],
   };
 
   cuadros.forEach((el) => {
@@ -7992,6 +8240,8 @@ async function renderizarTemaSemana() {
   const temas = await obtenerTemario(TRIMESTRE_ACTUAL);
   const tema = item.temaId ? temas.find((t) => t.id === item.temaId) : null;
   const numeroSecuencia = (String(item.secuencia || "").match(/Secuencia\s+(\d+)/) || [])[1] || null;
+  // Solo se lee: propone la secuencia inicial de Estudiar (una vez).
+  aplicarSecuenciaTemaSemana((tema && numeroDeSecuencia(tema.unidad)) || numeroSecuencia);
 
   const nombreTema = document.createElement("h3");
   nombreTema.className = "tema-semana__tema";
@@ -8078,10 +8328,17 @@ async function renderizarPresentaciones() {
   const contenedor = document.getElementById("contenedor-presentaciones");
   if (!contenedor) return;
 
-  const datos = await obtenerPresentaciones(TRIMESTRE_ACTUAL);
+  const todas = await obtenerPresentaciones(TRIMESTRE_ACTUAL);
 
-  if (datos.length === 0) {
+  if (todas.length === 0) {
     mostrarSinResultados(contenedor, "No hay presentaciones registradas para este bloque.", "📽️");
+    return;
+  }
+
+  const datos = filtrarPorSecuenciaEstudiar(todas, "titulo");
+  actualizarLineaSecuenciaEstudiar(contenedor);
+  if (datos.length === 0) {
+    mostrarSinResultados(contenedor, "No hay presentaciones para esta secuencia.", "📽️");
     return;
   }
 
@@ -8089,6 +8346,7 @@ async function renderizarPresentaciones() {
   datos.forEach((item) => {
     const tarjeta = document.createElement("article");
     tarjeta.className = "tarjeta-presentacion";
+    tarjeta.id = "presentacion-" + item.id; // ancla a la presentación, ver activarPestanaTemarioDesdeHash()
 
     const marco = document.createElement("div");
     marco.className = "tarjeta-presentacion__marco";

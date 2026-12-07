@@ -3392,6 +3392,49 @@ summary {
   outline-offset: 2px;
 }
 
+/* ---------- Secuencia activa de Estudiar: línea "Secuencia N · nombre" +
+   "Cambiar secuencia" sobre Infografías, Presentaciones y Videos. Solo tokens
+   ya validados (texto / texto-suave sobre la superficie de la sección). ---------- */
+.secuencia-activa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  margin: 0 0 0.75rem;
+  font-size: var(--tamano-fuente-secundario);
+}
+
+.secuencia-activa[hidden] {
+  display: none;
+}
+
+.secuencia-activa__texto {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.secuencia-activa__enlace {
+  display: inline-flex;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  font-weight: 600;
+  color: var(--color-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.secuencia-activa__enlace:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
 /* ---------- Para repasar (trimestre-N.html): 3 atajos a Infografías,
    Presentaciones y Videos. Solo tokens ya validados: texto / texto-suave
    sobre --color-superficie y texto sobre --color-superficie-alterna (icono).
