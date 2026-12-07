@@ -100,8 +100,24 @@
            mientras carga la sesión, para que no salte el contenido. Los chips
            los pinta renderizarHeroInicio() (js/main.js). -->
       <div id="inicio-datos" class="inicio-datos"></div>
-      <div id="mi-semana" class="mi-semana" role="region" aria-labelledby="mi-semana-titulo" hidden></div>
     </section>
+
+    <!-- Mi semana: tarjeta aparte, solapada sobre el borde inferior del
+         encabezado (lo pinta renderizarMiSemana() en js/main.js; oculta sin
+         perfil de alumno). -->
+    <div id="mi-semana" class="mi-semana" role="region" aria-labelledby="mi-semana-titulo" hidden></div>
+
+    <!-- Accesos de Inicio: chips a las secciones de esta página. Se ocultan
+         con el índice lateral (≥1440px), igual que .atajos-trabajos. -->
+    <nav class="atajos-inicio" aria-label="Accesos de Inicio">
+      <a class="atajo-chip" href="#avisos">Avisos</a>
+      <a class="atajo-chip" href="#calendario">Calendario</a>
+      <a class="atajo-chip" href="#horario-clases">Horario</a>
+      <a class="atajo-chip" href="#criterios-evaluacion">Criterios</a>
+      <a class="atajo-chip" href="#reglamento-taller">Reglamento</a>
+      <a class="atajo-chip" href="#lista-materiales">Materiales</a>
+      <a class="atajo-chip" href="#contacto">Contacto</a>
+    </nav>
 
     <!-- ===================== TU PROGRESO ===================== -->
     <!-- Salió del bento (Fase 9): la celda era muy angosta para el

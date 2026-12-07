@@ -251,6 +251,24 @@ const PARES_CONTRASTE = [
     tamano: "normal",
     nota: "Riel plano: rótulos de sección (MI CURSO / AYUDA / CUENTA, 11px)",
   },
+  {
+    fg: "--color-texto",
+    bg: "--color-superficie",
+    tamano: "normal",
+    nota: "Inicio, tarjeta Mi semana: título, frase al pie y leyenda sobre la tarjeta",
+  },
+  {
+    fg: "--color-texto",
+    bg: "--color-superficie-baja",
+    tamano: "normal",
+    nota: "Inicio: mosaicos de día de Mi semana y chips de accesos (.atajo-chip)",
+  },
+  {
+    fg: "--color-primario-texto",
+    bg: "--color-primario",
+    tamano: "normal",
+    nota: "Inicio, Mi semana: mosaico de hoy relleno",
+  },
 ];
 
 // Orden del selector de 10 temas (TEMAS_DISPONIBLES en js/main.js).

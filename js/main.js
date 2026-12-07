@@ -9127,6 +9127,19 @@ function renderizarMiSemana(perfil, conFecha, grupo) {
     punto.textContent = icono;
     leyenda.append(punto, document.createTextNode("Por hacer"));
     cont.appendChild(leyenda);
+
+    // Frase al pie: "Esta semana entregas 1 trabajo, el jueves."
+    const diasConEntrega = semana.filter((iso) => conteo.get(iso));
+    const total = diasConEntrega.reduce((suma, iso) => suma + conteo.get(iso), 0);
+    const nombresDias = diasConEntrega.map((iso) => DIAS_SEMANA_ES[fechaLocalDesdeISO(iso).getDay()]);
+    const listaDias = nombresDias.length > 1
+      ? nombresDias.slice(0, -1).join(", ") + " y " + nombresDias[nombresDias.length - 1]
+      : nombresDias[0];
+    const resumen = document.createElement("p");
+    resumen.className = "mi-semana__resumen";
+    resumen.textContent = "Esta semana entregas " + total + (total === 1 ? " trabajo" : " trabajos") +
+      ", " + (nombresDias.length > 1 ? "" : "el ") + (nombresDias.length > 1 ? "los " : "") + listaDias + ".";
+    cont.appendChild(resumen);
   } else {
     const vacio = document.createElement("p");
     vacio.className = "mi-semana__vacio";
