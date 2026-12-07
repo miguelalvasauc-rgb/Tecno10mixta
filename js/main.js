@@ -13167,6 +13167,51 @@ function crearPopoverAjustes() {
   return popover;
 }
 
+// Barra inferior del celular (<1024px, la muestra/oculta el CSS). Misma
+// fuente de destinos que el riel: Estudiar/Trabajos llevan data-enlace y su
+// href lo pone actualizarEnlacesEstudiarTrabajos(); Perfil = cuenta.html y
+// conserva #boton-inferior-perfil (actualizarAvatarPerfil pinta el avatar).
+// Activo según body[data-pagina]: progreso y guía cuentan como Perfil,
+// glosario como Estudiar; faq, padres y mapa no marcan ninguno.
+const ITEMS_BARRA_INFERIOR = [
+  { clave: "index", icono: "🏠", nombre: "Inicio", href: "index.html" },
+  { clave: "estudiar", icono: "📘", nombre: "Estudiar", href: "trimestre-1.html", enlace: "estudiar" },
+  { clave: "trabajos", icono: "📝", nombre: "Trabajos", href: "trimestre-1-practica.html", enlace: "trabajos" },
+  { clave: "perfil", icono: "👤", nombre: "Perfil", href: "cuenta.html", id: "boton-inferior-perfil" },
+];
+const ITEM_BARRA_POR_PAGINA = { cuenta: "perfil", progreso: "perfil", guia: "perfil", glosario: "estudiar" };
+
+function crearBarraInferior(pagina) {
+  const activa = ITEM_BARRA_POR_PAGINA[pagina] || pagina;
+  const barra = document.createElement("nav");
+  barra.className = "barra-inferior";
+  barra.setAttribute("aria-label", "Navegación móvil");
+  ITEMS_BARRA_INFERIOR.forEach((item) => {
+    const enlace = document.createElement("a");
+    enlace.href = item.href;
+    enlace.className = "barra-inferior__item";
+    if (item.id) {
+      enlace.id = item.id;
+      enlace.setAttribute("aria-label", item.nombre);
+    }
+    if (item.enlace) enlace.dataset.enlace = item.enlace;
+    if (item.clave === activa) {
+      enlace.classList.add("barra-inferior__item--activo");
+      enlace.setAttribute("aria-current", "page");
+    }
+    const icono = document.createElement("span");
+    icono.className = "barra-inferior__icono";
+    icono.setAttribute("aria-hidden", "true");
+    icono.textContent = item.icono;
+    const texto = document.createElement("span");
+    texto.className = "barra-inferior__texto";
+    texto.textContent = item.nombre;
+    enlace.append(icono, texto);
+    barra.appendChild(enlace);
+  });
+  return barra;
+}
+
 function montarMenuAlumno() {
   const pagina = document.body.dataset.pagina;
   if (!pagina || pagina === "admin" || document.querySelector(".riel")) return;
@@ -13263,7 +13308,9 @@ function montarMenuAlumno() {
   // Antes del <h1 class="sr-only"> estático (o, si falta, tras el skip link).
   const referencia = document.querySelector("body > h1.sr-only") || document.body.children[1] || null;
   document.body.insertBefore(aside, referencia);
-  aside.after(crearPopoverAjustes());
+  const popover = crearPopoverAjustes();
+  aside.after(popover);
+  popover.after(crearBarraInferior(pagina));
 }
 
 // Trimestre al que apunta el menú de Trimestre (riel y barra inferior)
