@@ -1,0 +1,16 @@
+{
+  "name": "Tecno10mixta",
+  "short_name": "Tecno10mixta",
+  "description": "Educación Tecnológica 3°C y 3°E · Esc. Sec. No. 10 Mixta: trimestres, trabajos y progreso.",
+  "lang": "es-MX",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#1B3A6B",
+  "background_color": "#0D1B2A",
+  "icons": [
+    { "src": "assets/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/pwa/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
