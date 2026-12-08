@@ -27384,126 +27384,29 @@ async function inicializarModuloDashboard() {
    13. GUÍA DEL ALUMNO (guia.html)
    ========================================================= */
 
-// Guarda el paso actual del wizard ("1".."7" o "cierre"; bienvenida no se
-// guarda — sin valor en localStorage siempre se arranca ahí, mismo
-// criterio que CLAVE_ULTIMO_TRIMESTRE de la sección 3). Solo actúa en
-// guia.html: #guia-wizard no existe en el resto de páginas.
-const CLAVE_GUIA_PASO = "guiaAlumnoPasoActual";
-const GUIA_TOTAL_PASOS = 13;
-
+// guia.html: lista de temas desplegables (<details class="guia-tema" id="paso-N">).
+// Solo actúa en guia.html: #guia-temas no existe en el resto de páginas.
+// Abrir un tema por #paso-N (clic o URL con hash) ya lo resuelve
+// activarAperturaPlegablesPorAncla(); aquí solo queda imprimir: se abren
+// todos los temas y después se restaura el estado.
 function activarGuiaAlumno() {
-  const wizard = document.getElementById("guia-wizard");
-  if (!wizard) return;
+  const lista = document.getElementById("guia-temas");
+  if (!lista) return;
 
-  const pantallas = Array.from(wizard.querySelectorAll(".guia-pantalla"));
-  const indicador = document.getElementById("guia-wizard-indicador");
-  const barraRelleno = document.getElementById("guia-wizard-barra-relleno");
-  const progresoContenedor = document.getElementById("guia-wizard-progreso");
-  const controlesContenedor = document.getElementById("guia-wizard-controles");
-  const stepperBotones = Array.from(wizard.querySelectorAll("[data-ir-a-paso]"));
-  const botonAnterior = document.getElementById("guia-boton-anterior");
-  const botonSiguiente = document.getElementById("guia-boton-siguiente");
-  const botonComenzar = document.getElementById("guia-boton-comenzar");
-  const botonReiniciar = document.getElementById("guia-boton-reiniciar");
-  const botonVistaCompleta = document.getElementById("guia-boton-vista-completa");
-  const enlaceVistaCompletaCierre = document.getElementById("guia-enlace-ver-completa-cierre");
-  const botonDescargarPdf = document.getElementById("guia-boton-descargar-pdf");
+  // Clave del asistente anterior (ya no existe): se limpia una vez.
+  try { localStorage.removeItem("guiaAlumnoPasoActual"); } catch (e) { /* sin localStorage */ }
 
-  function idDePantalla(pantalla) {
-    if (pantalla === "bienvenida") return "guia-pantalla-bienvenida";
-    if (pantalla === "cierre") return "guia-pantalla-cierre";
-    return "guia-pantalla-paso-" + pantalla;
-  }
-
-  function pantallaGuardadaValida(valor) {
-    return valor === "cierre" || (Number(valor) >= 1 && Number(valor) <= GUIA_TOTAL_PASOS);
-  }
-
-  let pantallaActual = localStorage.getItem(CLAVE_GUIA_PASO);
-  if (!pantallaGuardadaValida(pantallaActual)) pantallaActual = "bienvenida";
-
-  // moverFoco es false solo en la carga inicial (retomar el paso guardado
-  // no debe robarle el foco a la página); en cualquier transición
-  // disparada por el alumno (Anterior/Siguiente/stepper/Comenzar/
-  // Reiniciar) sí se mueve, y #guia-wizard-indicador (aria-live="polite")
-  // ya hace de anuncio del cambio — no se duplica con una región aparte.
-  function mostrarPantalla(pantalla, { moverFoco = true } = {}) {
-    pantallaActual = pantalla;
-    if (pantalla === "bienvenida") localStorage.removeItem(CLAVE_GUIA_PASO);
-    else localStorage.setItem(CLAVE_GUIA_PASO, String(pantalla));
-
-    const idActivo = idDePantalla(pantalla);
-    pantallas.forEach((el) => {
-      el.classList.toggle("guia-pantalla--activa", el.id === idActivo);
-    });
-
-    const esPaso = pantalla !== "bienvenida" && pantalla !== "cierre";
-    progresoContenedor.hidden = !esPaso;
-    controlesContenedor.hidden = !esPaso;
-    botonReiniciar.hidden = pantalla === "bienvenida";
-
-    if (esPaso) {
-      const numero = Number(pantalla);
-      indicador.textContent = "Paso " + numero + " de " + GUIA_TOTAL_PASOS;
-      barraRelleno.style.width = (numero / GUIA_TOTAL_PASOS) * 100 + "%";
-      stepperBotones.forEach((boton) => {
-        const activo = Number(boton.dataset.irAPaso) === numero;
-        boton.classList.toggle("guia-wizard__stepper-numero--activo", activo);
-        boton.setAttribute("aria-selected", String(activo));
-      });
-      botonSiguiente.textContent = numero === GUIA_TOTAL_PASOS ? "Finalizar ✅" : "Siguiente →";
-    }
-
-    if (moverFoco) document.getElementById(idActivo)?.querySelector("h2")?.focus();
-  }
-
-  botonComenzar.addEventListener("click", () => mostrarPantalla(1));
-
-  botonAnterior.addEventListener("click", () => {
-    const numero = Number(pantallaActual);
-    mostrarPantalla(numero <= 1 ? "bienvenida" : numero - 1);
+  const temas = Array.from(lista.querySelectorAll("details.guia-tema"));
+  let abiertosAntes = null;
+  window.addEventListener("beforeprint", () => {
+    abiertosAntes = temas.map((detalle) => detalle.open);
+    temas.forEach((detalle) => { detalle.open = true; });
   });
-
-  botonSiguiente.addEventListener("click", () => {
-    const numero = Number(pantallaActual);
-    mostrarPantalla(numero >= GUIA_TOTAL_PASOS ? "cierre" : numero + 1);
+  window.addEventListener("afterprint", () => {
+    if (!abiertosAntes) return;
+    temas.forEach((detalle, indice) => { detalle.open = abiertosAntes[indice]; });
+    abiertosAntes = null;
   });
-
-  stepperBotones.forEach((boton) => {
-    boton.addEventListener("click", () => mostrarPantalla(Number(boton.dataset.irAPaso)));
-  });
-
-  botonReiniciar.addEventListener("click", () => mostrarPantalla("bienvenida"));
-
-  // Único de los dos enlaces de "ver guía completa" que alterna
-  // (el de la pantalla de Cierre solo activa la vista, sin volver): este
-  // vive fijo arriba del wizard en todo momento, así que necesita poder
-  // revertirse sin recargar la página.
-  botonVistaCompleta.addEventListener("click", () => {
-    const activar = !wizard.classList.contains("guia-wizard--vista-completa");
-    wizard.classList.toggle("guia-wizard--vista-completa", activar);
-    botonVistaCompleta.textContent = activar
-      ? "🧭 Volver a la vista de pasos"
-      : "📄 Ver guía completa en una sola página";
-  });
-
-  enlaceVistaCompletaCierre.addEventListener("click", (evento) => {
-    evento.preventDefault();
-    wizard.classList.add("guia-wizard--vista-completa");
-    botonVistaCompleta.textContent = "🧭 Volver a la vista de pasos";
-  });
-
-  // La vista expandida también se fuerza por CSS en @media print
-  // (ver css/style.css) sin importar esta clase — se agrega aquí además
-  // para que la vista en pantalla ya quede correcta si el alumno vuelve
-  // de la vista previa de impresión sin haber impreso.
-  botonDescargarPdf.addEventListener("click", () => {
-    wizard.classList.add("guia-wizard--vista-completa");
-    botonVistaCompleta.textContent = "🧭 Volver a la vista de pasos";
-    window.print();
-  });
-
-  mostrarPantalla(pantallaActual, { moverFoco: false });
 }
 
 /* =========================================================
@@ -27625,7 +27528,7 @@ function crearBurbujaEscribiendoChatbot() {
 
 // Único punto de entrada del widget — #chatbot-formulario solo existe en
 // trimestre-1-practica.html, así que en el resto de páginas esta función
-// no hace nada (mismo patrón que activarGuiaAlumno/#guia-wizard).
+// no hace nada (mismo patrón que activarGuiaAlumno/#guia-temas).
 function activarChatbotReglas() {
   const formulario = document.getElementById("chatbot-formulario");
   const contenedorMensajes = document.getElementById("chatbot-mensajes");

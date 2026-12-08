@@ -16680,167 +16680,28 @@ button.badge-estado {
 }
 
 /* =========================================================
-   GUÍA DEL ALUMNO (guia.html) — wizard de 9 pantallas
-   (bienvenida + 7 pasos + cierre)
+   GUÍA DEL ALUMNO (guia.html) — lista de temas desplegables
+   (<details class="guia-tema"> dentro de una sola tarjeta)
    ========================================================= */
 
-/* Columna de lectura más angosta que el resto de .seccion--alterna
-   (1180px normalmente): un wizard paso a paso se lee mejor corto.
-   Selector compuesto (3 clases) a propósito, para ganarle en
-   especificidad a ".seccion--alterna > *" sin tocar esa regla
-   compartida con el resto del sitio. */
-.guia-wizard.seccion--alterna > * {
-  max-width: 720px;
-}
-
-.guia-wizard__utilidades {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1.75rem;
-}
-
-.guia-wizard__reiniciar {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--color-texto-suave);
-  font-size: var(--tamano-fuente-secundario);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.guia-wizard__reiniciar:hover,
-.guia-wizard__reiniciar:focus-visible {
-  color: var(--color-turquesa);
-}
-
-:root[data-theme="claro"] .guia-wizard__reiniciar:hover,
-:root[data-theme="claro"] .guia-wizard__reiniciar:focus-visible {
-  color: var(--color-primario);
-}
-
-.guia-wizard__progreso {
-  margin-bottom: 2rem;
-}
-
-.guia-wizard__indicador {
-  margin: 0 0 0.4rem;
-  font-weight: 700;
-  font-size: var(--tamano-fuente-accion);
-  color: var(--color-texto-suave);
-}
-
-.guia-wizard__stepper {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.85rem;
-}
-
-.guia-wizard__stepper-numero {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--color-borde);
-  background-color: var(--color-superficie);
-  color: var(--color-texto-suave);
-  font-weight: 700;
-  font-size: var(--tamano-fuente-secundario);
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.guia-wizard__stepper-numero:hover,
-.guia-wizard__stepper-numero:focus-visible {
-  border-color: var(--color-turquesa);
-}
-
-.guia-wizard__stepper-numero--activo {
-  background-color: var(--color-turquesa);
-  border-color: var(--color-turquesa);
-  color: var(--color-acento-texto);
-}
-
-:root[data-theme="claro"] .guia-wizard__stepper-numero--activo {
-  background-color: var(--color-primario);
-  border-color: var(--color-primario);
-  color: var(--color-primario-texto);
-}
-
-/* Riel conector entre círculos: no hay una clase "completado" aparte —
-   se deriva con :has() qué círculos vienen antes del --activo (mismo
-   truco que ya usa .trimestre-opcion:has(input:checked) más abajo en
-   este archivo), así que basta con la clase --activo que ya alterna
-   activarGuiaAlumno() en js/main.js, sin JS nuevo. El segmento vive en el
-   ::after de cada círculo (menos el último) y ocupa exactamente el mismo
-   "gap" de .guia-wizard__stepper, así que nunca se monta encima de un
-   círculo ni le roba klicks (pointer-events: none). */
-.guia-wizard__stepper-numero:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  width: 0.4rem;
-  height: 3px;
-  background-color: var(--color-borde);
-  transform: translateY(-50%);
-  pointer-events: none;
-  transition: background-color 0.15s ease;
-}
-
-.guia-wizard__stepper-numero--activo::after,
-.guia-wizard__stepper-numero:has(~ .guia-wizard__stepper-numero--activo)::after {
-  background-color: var(--color-turquesa);
-}
-
-:root[data-theme="claro"] .guia-wizard__stepper-numero--activo::after,
-:root[data-theme="claro"] .guia-wizard__stepper-numero:has(~ .guia-wizard__stepper-numero--activo)::after {
-  background-color: var(--color-primario);
-}
-
-/* Cada una de las 9 pantallas (bienvenida, paso-1..paso-7, cierre): solo
-   la que trae ".guia-pantalla--activa" se muestra en el modo wizard
-   normal. En vista completa (".guia-wizard--vista-completa" en el
-   contenedor) esta regla se ignora por la de más abajo, que las fuerza
-   todas visibles apiladas. */
-.guia-pantalla {
-  display: none;
-}
-
-.guia-pantalla--activa {
-  display: block;
-}
-
-.guia-pantalla h2 {
-  margin-top: 0;
-}
-
-.guia-pantalla h2:focus-visible {
-  outline: 3px solid var(--color-focus-outline);
-  outline-offset: 4px;
-}
-
 .guia-paso__imagen-marco {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--radio-md);
-  overflow: hidden;
-  background-color: var(--color-superficie-baja);
-  border: 1px solid var(--color-borde);
-  margin-bottom: 1.25rem;
+  margin: 0 0 1.25rem;
 }
 
+/* Ilustración completa, sin recortar: ancho del contenedor, alto
+   automático (proporción propia de cada <img>: escritorio 1920x1520,
+   celular 780x1520), tope de 75vh y centrada. Con el tope, object-fit
+   contain deja franjas a los lados dentro del mismo borde y fondo. */
 .guia-paso__imagen {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-height: 75vh;
+  margin-inline: auto;
   object-fit: contain;
+  border-radius: var(--radio-md);
+  border: 1px solid var(--color-borde);
+  background-color: var(--color-superficie-baja);
 }
 
 .guia-paso__por-que {
@@ -16872,47 +16733,185 @@ button.badge-estado {
   margin: 0;
 }
 
-.guia-wizard__controles {
+/* Estructura de la página (encabezado-pagina + bloques de 720px). */
+.guia-contenido {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 0.5rem;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
 }
 
-.guia-bienvenida__acciones,
-.guia-cierre__acciones {
+.guia-bloque {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+}
+
+.guia-importante {
+  border-top: 3px solid var(--color-turquesa);
+  padding: 1rem 1.2rem 0.5rem;
+}
+
+.guia-bloque__titulo {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  color: var(--color-texto);
+}
+
+/* "Todos los temas": el título va fuera de la tarjeta, la tarjeta es la lista. */
+.guia-bloque:has(> .guia-temas) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.guia-bloque__titulo--externo {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.guia-importante__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.guia-enlace-fila {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 0.75rem;
-  margin-top: 1.5rem;
+  min-height: 56px;
+  color: var(--color-texto);
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.guia-cierre__enlace-completa {
-  margin-top: 1rem;
-  font-size: var(--tamano-fuente-accion);
+.guia-enlace-fila > span {
+  flex: 1;
+  min-width: 0;
 }
 
-/* ---------- Vista de una sola página (pantalla + impresión) ----------
-   Mismo botón/enlace activa esta clase en pantalla (ver
-   activarGuiaAlumno() en js/main.js) y @media print de abajo la fuerza
-   de todas formas, sin importar el estado del wizard — así imprimir con
-   Ctrl+P directo, sin haber tocado "Ver guía completa", también produce
-   las 9 pantallas completas en vez de solo el paso visible en ese
-   momento. */
-.guia-wizard--vista-completa .guia-wizard__progreso,
-.guia-wizard--vista-completa .guia-wizard__controles {
-  display: none !important;
+.guia-enlace-fila svg:first-child {
+  color: var(--color-texto-suave);
 }
 
-.guia-wizard--vista-completa .guia-pantalla {
-  display: block !important;
-  margin-bottom: 2.5rem;
-  padding-bottom: 2.5rem;
-  border-bottom: 1px solid var(--color-borde);
+.guia-importante__lista li + li {
+  border-top: 1px solid var(--color-borde);
 }
 
-.guia-wizard--vista-completa .guia-pantalla:last-child {
-  border-bottom: none;
+.guia-enlace-fila:hover > span,
+.guia-enlace-faq:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guia-enlace-fila:focus-visible,
+.guia-enlace-faq:focus-visible,
+.guia-tema__resumen:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: -4px;
+}
+
+.guia-temas {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+.guia-tema + .guia-tema {
+  border-top: 1px solid var(--color-borde);
+}
+
+/* scroll-margin: al llegar por #paso-N el tema no queda pegado al borde. */
+.guia-tema {
+  scroll-margin-top: 1rem;
+}
+
+.guia-tema__resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.75rem 1.2rem;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-encabezados);
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.guia-tema__resumen::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .guia-tema__resumen:hover {
+    background-color: var(--color-superficie-baja);
+  }
+}
+
+.guia-tema__chevron {
+  flex: none;
+  color: var(--color-texto-suave);
+  transition: transform 0.2s ease;
+}
+
+.guia-tema[open] > .guia-tema__resumen .guia-tema__chevron {
+  transform: rotate(180deg);
+}
+
+.guia-tema__cuerpo {
+  padding: 0.25rem 1.2rem 1.4rem;
+}
+
+.guia-estado {
+  display: inline-flex;
+  vertical-align: middle;
+  color: var(--color-texto-suave);
+}
+
+.guia-enlace-faq {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.75rem 1.2rem;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.guia-enlace-faq__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.guia-enlace-faq__texto > span {
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-fuente-secundario);
+}
+
+.guia-tema__cuerpo a {
+  color: var(--color-texto);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guia-tema__chevron {
+    transition: none;
+  }
 }
 
 @media print {
@@ -16924,30 +16923,43 @@ button.badge-estado {
   #contenedor-toast,
   #boton-imprimir-progreso,
   #progreso-detalle-trimestres,
-  .guia-wizard__utilidades,
-  .guia-wizard__progreso,
-  .guia-wizard__controles,
-  .guia-bienvenida__acciones,
-  .guia-cierre__acciones,
-  .guia-cierre__enlace-completa,
+  .guia-enlace-faq,
+  .guia-tema__chevron,
   footer.pie {
     display: none !important;
   }
 
-  body:has(#guia-wizard) {
+  body[data-pagina="guia"] {
     padding: 0 !important;
   }
 
-  .guia-wizard.seccion--alterna,
-  .guia-wizard.seccion--alterna > * {
-    max-width: none !important;
-    background: none !important;
+  /* Todos los temas se ven abiertos en papel. guia-temas abre los <details>
+     con beforeprint; este ::details-content cubre los navegadores que
+     ocultan el contenido de un <details> cerrado. */
+  .guia-tema::details-content {
+    content-visibility: visible;
+    display: block;
   }
 
-  .guia-pantalla {
-    display: block !important;
-    margin-bottom: 2rem;
+  .guia-tema,
+  .guia-temas {
+    break-inside: auto;
+    box-shadow: none;
+  }
+
+  /* Ilustraciones completas en papel: nunca más altas que ~15 cm y sin
+     partirse entre páginas. */
+  .guia-paso__imagen-marco {
     break-inside: avoid;
+  }
+
+  .guia-paso__imagen {
+    max-height: 15cm;
+    break-inside: avoid;
+  }
+
+  .guia-tema__resumen {
+    break-after: avoid;
   }
 
   /* ---------- Vista de impresión del progreso (progreso.html) ----------
