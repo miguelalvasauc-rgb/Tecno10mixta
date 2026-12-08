@@ -5740,8 +5740,16 @@ summary {
 }
 
 .insignia-racha__icono {
+  display: inline-flex;
+  flex: none;
   font-size: var(--tamano-icono-lg);
   line-height: 1;
+}
+
+/* Íconos SVG de trazo en línea con el texto (badges, leyenda, títulos). */
+.icono-svg {
+  flex: none;
+  vertical-align: -0.2em;
 }
 
 .insignia-racha__texto {
@@ -6331,11 +6339,11 @@ summary {
 
 .semaforo-progreso__punto {
   flex: 0 0 auto;
-  width: 12px;
-  height: 12px;
-  margin-top: 0.25rem;
-  border-radius: 50%;
-  background-color: var(--color-borde);
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  margin-top: 0.1rem;
+  color: var(--color-borde);
 }
 
 .semaforo-progreso__texto {
@@ -6349,7 +6357,7 @@ summary {
 }
 
 .semaforo-progreso[data-estado="verde"] .semaforo-progreso__punto {
-  background-color: var(--color-estado-completado);
+  color: var(--color-estado-completado);
 }
 
 .semaforo-progreso[data-estado="amarillo"] {
@@ -6357,7 +6365,7 @@ summary {
 }
 
 .semaforo-progreso[data-estado="amarillo"] .semaforo-progreso__punto {
-  background-color: var(--color-estado-pendiente);
+  color: var(--color-estado-pendiente);
 }
 
 .semaforo-progreso[data-estado="rojo"] {
@@ -6365,7 +6373,7 @@ summary {
 }
 
 .semaforo-progreso[data-estado="rojo"] .semaforo-progreso__punto {
-  background-color: var(--color-borde-vencido);
+  color: var(--color-borde-vencido);
 }
 
 .semaforo-progreso__proxima {
@@ -6587,6 +6595,7 @@ summary {
   position: absolute;
   top: 1.1rem;
   right: 1.2rem;
+  display: inline-flex;
   color: var(--color-turquesa);
   font-weight: 700;
   transition: transform 0.2s ease;
@@ -12700,6 +12709,11 @@ a.boton-secundario {
   animation: overlay-carga-trimestre-girar 0.8s linear infinite;
 }
 
+/* Con el anillo giratorio el ícono SVG sobra (solo se ve sin movimiento). */
+.estado-carga[data-estado="cargando"] .estado-carga__icono > svg {
+  display: none;
+}
+
 /* Sin movimiento: nada gira; se ve el ⏳ estático. */
 @media (prefers-reduced-motion: reduce) {
   .estado-carga[data-estado="cargando"] .estado-carga__icono {
@@ -12709,6 +12723,10 @@ a.boton-secundario {
     border: 0;
     border-radius: 0;
     animation: none;
+  }
+
+  .estado-carga[data-estado="cargando"] .estado-carga__icono > svg {
+    display: block;
   }
 }
 
@@ -12816,6 +12834,11 @@ html[data-estado-progreso] #progreso-trimestre .progreso-detalle {
 .estado-carga--compacto .estado-carga__texto {
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
+}
+
+.estado-carga--compacto .estado-carga__icono > svg {
+  width: 1.1rem;
+  height: 1.1rem;
 }
 
 .estado-carga--compacto[data-estado="cargando"] .estado-carga__icono {

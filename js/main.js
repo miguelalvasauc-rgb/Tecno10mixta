@@ -4584,6 +4584,38 @@ function evaluarRespuestaCargaProgreso(resPerfil, resProgreso) {
   return errorPerfil || errorProgreso ? "error" : "listo";
 }
 
+// Íconos de trazo (24x24, stroke currentColor, aria-hidden) para los estados
+// de progreso, rachas, semáforo y avisos de carga. Constantes propias del
+// sitio (nunca datos del usuario); crearIconoSvg() devuelve un <svg> nuevo.
+const ICONOS_SVG = {
+  llama: '<path d="M12 3c.5 3 4 5 4 9.5a4 4 0 0 1-8 0c0-1.8.9-3 1.8-4 .3 1.2.9 1.8 1.7 2C11 8.7 11 5.5 12 3z"/>',
+  diana: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  candado: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  portapapeles: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
+  alerta: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  "circulo-check": '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
+  "circulo-alerta": '<circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/>',
+  "circulo-x": '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+};
+
+function crearIconoSvg(nombre, tamano = 20) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", String(tamano));
+  svg.setAttribute("height", String(tamano));
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.75");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "icono-svg");
+  svg.innerHTML = ICONOS_SVG[nombre] || "";
+  return svg;
+}
+
 // Componente único .estado-carga. Siempre devuelve un nodo NUEVO (al cambiar
 // de estado no se muta el role de uno existente) y el listener de Reintentar
 // vive y muere con ese nodo. Todo el texto va por textContent.
@@ -4611,7 +4643,7 @@ function crearEstadoCarga(tipo, { onReintentar = null } = {}) {
   const icono = document.createElement("span");
   icono.className = "estado-carga__icono";
   icono.setAttribute("aria-hidden", "true");
-  icono.textContent = esError ? "⚠️" : "⏳";
+  icono.appendChild(crearIconoSvg(esError ? "alerta" : "reloj", 24));
 
   const texto = document.createElement("p");
   texto.className = "estado-carga__texto";
@@ -8636,7 +8668,7 @@ async function construirTarjetaRachaPuntualidad() {
   const icono = document.createElement("span");
   icono.className = "insignia-racha__icono";
   icono.setAttribute("aria-hidden", "true");
-  icono.textContent = resultado.desbloqueada ? "🔥" : "🔒";
+  icono.appendChild(crearIconoSvg(resultado.desbloqueada ? "llama" : "candado", 24));
 
   const texto = document.createElement("span");
   texto.className = "insignia-racha__texto";
@@ -8681,7 +8713,7 @@ async function construirResumenAsistenciaProgreso(trimestre) {
 
   const titulo = document.createElement("p");
   titulo.className = "resumen-asistencia__titulo";
-  titulo.textContent = "📋 Asistencia — Trimestre " + trimestre;
+  titulo.append(crearIconoSvg("portapapeles", 18), "Asistencia — Trimestre " + trimestre);
   tarjetaConteo.appendChild(titulo);
 
   const grid = document.createElement("div");
@@ -8725,7 +8757,7 @@ async function construirResumenAsistenciaProgreso(trimestre) {
   const icono = document.createElement("span");
   icono.className = "insignia-racha__icono";
   icono.setAttribute("aria-hidden", "true");
-  icono.textContent = desbloqueada ? "🎯" : "🔒";
+  icono.appendChild(crearIconoSvg(desbloqueada ? "diana" : "candado", 24));
 
   const texto = document.createElement("span");
   texto.className = "insignia-racha__texto";
@@ -9443,10 +9475,14 @@ async function calcularProgresoDetalladoPorTrimestre(perfil) {
 // usan tanto construirSemaforoPendientes() (progreso.html) como el panel
 // de Progreso de la portada (index.html).
 const TEXTO_SEMAFORO = {
-  verde: "🟢 Al día — sin pendientes vencidos ni por vencer en los próximos 3 días.",
-  amarillo: "🟡 Atento — tienes pendientes que vencen en los próximos 3 días.",
-  rojo: "🔴 Vencido — tienes pendientes sin entregar cuya fecha ya pasó.",
+  verde: "Al día — sin pendientes vencidos ni por vencer en los próximos 3 días.",
+  amarillo: "Atento — tienes pendientes que vencen en los próximos 3 días.",
+  rojo: "Vencido — tienes pendientes sin entregar cuya fecha ya pasó.",
 };
+
+// El estado se dice con la palabra inicial del texto; el ícono (forma
+// distinta por estado) y el color solo lo refuerzan.
+const ICONO_SEMAFORO = { verde: "circulo-check", amarillo: "circulo-alerta", rojo: "circulo-x" };
 
 // Solo el punto+texto del semáforo (sin "próxima entrega"): pieza mínima
 // reutilizada tal cual por construirSemaforoPendientes() (que le agrega
@@ -9463,6 +9499,7 @@ function construirFilaSemaforo(estado) {
   const punto = document.createElement("span");
   punto.className = "semaforo-progreso__punto";
   punto.setAttribute("aria-hidden", "true");
+  punto.appendChild(crearIconoSvg(ICONO_SEMAFORO[estado], 20));
   const texto = document.createElement("p");
   texto.className = "semaforo-progreso__texto";
   texto.textContent = TEXTO_SEMAFORO[estado];
@@ -9893,7 +9930,7 @@ async function renderizarProgresoDetallado() {
       const candadoBloqueado = document.createElement("span");
       candadoBloqueado.className = "panel-progreso__trimestre-candado";
       candadoBloqueado.setAttribute("aria-hidden", "true");
-      candadoBloqueado.textContent = "🔒";
+      candadoBloqueado.appendChild(crearIconoSvg("candado", 18));
       tituloBloqueado.appendChild(candadoBloqueado);
 
       const mensajeBloqueado = document.createElement("p");
@@ -9936,7 +9973,7 @@ async function renderizarProgresoDetallado() {
     const iconoTab = document.createElement("span");
     iconoTab.className = "panel-progreso__trimestre-icono";
     iconoTab.setAttribute("aria-hidden", "true");
-    iconoTab.textContent = "▾";
+    iconoTab.appendChild(crearIconoSvg("chevron", 20));
 
     resumenTab.append(tituloTab, conteoTab, barraTab, iconoTab);
     panel.appendChild(resumenTab);

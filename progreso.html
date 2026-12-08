@@ -80,7 +80,7 @@
         <h2 class="progreso-titulo-bloque">Por trimestre</h2>
         <div id="progreso-detalle-trimestres" class="panel-progreso__detalle" aria-live="polite"></div>
 
-        <button type="button" id="boton-imprimir-progreso" class="boton-secundario">🖨️ Imprimir mi resumen</button>
+        <button type="button" id="boton-imprimir-progreso" class="boton-secundario"><svg class="icono-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Imprimir mi resumen</button>
       </div>
 
       <details id="leyenda-estados" class="leyenda-estados progreso-leyenda">
@@ -90,10 +90,10 @@
         </summary>
         <div class="progreso-leyenda__cuerpo">
           <ul class="leyenda-estados__lista">
-                  <li><span class="badge-estado" data-estado="completada"><span aria-hidden="true">✅</span> Entregado</span><span class="leyenda-estados__texto">Tu entrega quedó registrada correctamente.</span></li>
+                  <li><span class="badge-estado" data-estado="completada"><svg class="icono-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg> Entregado</span><span class="leyenda-estados__texto">Tu entrega quedó registrada correctamente.</span></li>
                   <li><span class="badge-estado" data-estado="pendiente">Por hacer</span><span class="leyenda-estados__texto">Aún no has entregado esta actividad; todavía estás a tiempo.</span></li>
-                  <li><span class="badge-estado" data-estado="atrasada"><span aria-hidden="true">⚠️</span> Vencido</span><span class="leyenda-estados__texto">Pasó la fecha límite, pero aún puedes entregar tarde (tu calificación se reduce a la mitad).</span></li>
-                  <li><span class="indicador-progreso__aviso-sesion">🔑 Inicia sesión</span><span class="leyenda-estados__texto">Necesitas iniciar sesión con tu cuenta para ver tu progreso real.</span></li>
+                  <li><span class="badge-estado" data-estado="atrasada"><svg class="icono-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg> Vencido</span><span class="leyenda-estados__texto">Pasó la fecha límite, pero aún puedes entregar tarde (tu calificación se reduce a la mitad).</span></li>
+                  <li><span class="indicador-progreso__aviso-sesion"><svg class="icono-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg> Inicia sesión</span><span class="leyenda-estados__texto">Necesitas iniciar sesión con tu cuenta para ver tu progreso real.</span></li>
                 </ul>
         </div>
       </details>
