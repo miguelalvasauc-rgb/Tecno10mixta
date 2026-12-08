@@ -9958,8 +9958,7 @@ body[data-pagina="padres"] .criterios-nota {
 
 /* Título de tarjeta (Personalización, Ayuda) y del bloque Cambiar
    contraseña: ícono de trazo + texto, sin mayúsculas ni separador. */
-.cuenta-seccion > h2,
-.cuenta-subbloque > h3 {
+.cuenta-seccion h2 {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -9970,19 +9969,206 @@ body[data-pagina="padres"] .criterios-nota {
   color: var(--color-texto);
 }
 
-.cuenta-subbloque {
-  margin-top: 2rem;
-}
-
 .cuenta-icono {
   flex: none;
   vertical-align: -0.2em;
   margin-right: 0.4rem;
 }
 
-.cuenta-seccion > h2 .cuenta-icono,
-.cuenta-subbloque > h3 .cuenta-icono {
+.cuenta-seccion h2 .cuenta-icono {
   margin-right: 0;
+}
+
+/* Formularios de la tarjeta de pestañas / sesión: columna angosta centrada
+   (el resto de bloques sigue a 720px). Solo max-width y margen lateral:
+   el atributo [hidden] de los paneles no se toca. */
+.cuenta-tabs,
+.cuenta-panel {
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+/* Estados por sesión: #cuenta[data-sesion] lo pone activarPanelSesionCuenta.
+   Son clases propias, no tocan el atributo [hidden]. */
+#cuenta:not([data-sesion]) .cuenta-solo-sesion {
+  display: none;
+}
+
+#cuenta[data-sesion] .cuenta-solo-sinsesion {
+  display: none;
+}
+
+/* Sin sesión, Personalización y Tamaño de texto son bloques abiertos sin
+   fila: el contenido se ve igual aunque el summary no se muestre. */
+#cuenta:not([data-sesion]) .cuenta-plegable > summary {
+  display: none;
+}
+
+/* Tarjeta de perfil (con sesión) */
+.cuenta-perfil {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cuenta-perfil__avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--color-turquesa);
+  color: var(--color-acento-texto);
+  font-family: var(--font-encabezados);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+:root[data-theme="claro"] .cuenta-perfil__avatar {
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+}
+
+.cuenta-perfil__datos {
+  min-width: 0;
+}
+
+.cuenta-perfil__nombre {
+  margin: 0;
+  font-family: var(--font-encabezados);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.cuenta-perfil__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+}
+
+.cuenta-perfil__chip {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+  color: var(--color-texto);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+}
+
+.cuenta-perfil__chip[hidden] {
+  display: none;
+}
+
+/* Filas de 56px (Lo mío, Ayuda): ícono en cuadro de 40px, título +
+   subtítulo y chevron. Sirven de enlace (<a>) o de <summary>. */
+.cuenta-lista > h2 {
+  margin-bottom: 0.25rem;
+}
+
+.cuenta-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.5rem 0;
+  color: var(--color-texto);
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+}
+
+.cuenta-fila::-webkit-details-marker {
+  display: none;
+}
+
+.cuenta-lista > .cuenta-fila,
+.cuenta-plegable {
+  border-top: 1px solid var(--color-borde);
+}
+
+.cuenta-lista > h2 + .cuenta-fila,
+.cuenta-lista > h2 + .cuenta-plegable {
+  border-top: 0;
+}
+
+/* Sin sesión (sin h2 "Lo mío") el primer bloque no lleva línea arriba. */
+#cuenta:not([data-sesion]) .cuenta-lista > .cuenta-plegable:first-of-type {
+  border-top: 0;
+}
+
+.cuenta-fila__icono {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--color-superficie-alterna);
+  color: var(--color-texto);
+}
+
+.cuenta-fila__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.cuenta-fila__texto > strong {
+  font-weight: 700;
+}
+
+.cuenta-fila__texto > span {
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-fuente-secundario);
+}
+
+.cuenta-fila__chevron {
+  flex: none;
+  color: var(--color-texto-suave);
+  transition: transform 0.2s ease;
+}
+
+.cuenta-plegable[open] > summary .cuenta-fila__chevron--abajo {
+  transform: rotate(180deg);
+}
+
+.cuenta-plegable__cuerpo {
+  padding: 0.25rem 0 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cuenta-fila:hover .cuenta-fila__texto > strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.cuenta-fila:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cuenta-fila__chevron {
+    transition: none;
+  }
+}
+
+/* Cerrar sesión: botón secundario de ancho completo al final. */
+.cuenta-cerrar .boton-secundario {
+  width: 100%;
 }
 
 .cuenta-tabs {

@@ -15374,6 +15374,63 @@ function mostrarPanelRestablecer() {
   panelRestablecer.hidden = false;
 }
 
+// Tarjeta de perfil de cuenta.html (con sesión): iniciales, nombre, grupo y
+// nivel. Solo lee datos que el sitio ya tiene (perfil de la sesión y el
+// mismo cálculo de nivel del riel); no hay número de lista en "perfiles",
+// así que no se muestra. Los nodos #cuenta-perfil-* viven en
+// #panel-sesion-activa.
+async function llenarPerfilCuenta(perfil, usuarioId) {
+  const avatar = document.getElementById("cuenta-perfil-avatar");
+  const nombreEl = document.getElementById("cuenta-perfil-nombre");
+  const grupoEl = document.getElementById("cuenta-perfil-grupo");
+  const nivelEl = document.getElementById("cuenta-perfil-nivel");
+  if (!avatar || !nombreEl || !grupoEl || !nivelEl) return;
+
+  const nombre = (perfil?.nombre || "").trim();
+  // Iniciales: primera letra de las dos primeras palabras (o la inicial sola).
+  avatar.textContent = nombre
+    ? nombre.split(/\s+/).slice(0, 2).map((palabra) => palabra.charAt(0).toUpperCase()).join("")
+    : "";
+  nombreEl.textContent = nombre || "Tu cuenta";
+
+  // Un docente no tiene grupo ni nivel de alumno.
+  if (!perfil || perfil.rol === "docente") return;
+
+  if (perfil.grupo === "3C" || perfil.grupo === "3E") {
+    grupoEl.textContent = textoGrupo(perfil.grupo);
+    grupoEl.hidden = false;
+  }
+
+  // Nivel: primero el último calculado en esta sesión del navegador (misma
+  // clave que usa actualizarUISesion para el riel); si no hay, se calcula
+  // una vez y se guarda con el mismo formato.
+  const claveNivelRiel = "nivelAlumnoRiel";
+  let nivel = null;
+  try {
+    const guardado = JSON.parse(sessionStorage.getItem(claveNivelRiel) || "null");
+    if (guardado && guardado.usuario === usuarioId) {
+      nivel = { nivel: guardado.nivel, subtitulo: guardado.subtitulo };
+    }
+  } catch (e) { /* sessionStorage no disponible: se calcula abajo */ }
+
+  if (!nivel) {
+    try {
+      const avance = await calcularAvanceGeneralAlumno(perfil);
+      if (avance != null) {
+        nivel = calcularNivelAlumno(avance);
+        try {
+          sessionStorage.setItem(claveNivelRiel, JSON.stringify({ usuario: usuarioId, ...nivel }));
+        } catch (e) { /* solo no se guarda */ }
+      }
+    } catch (e) { /* sin nivel: la píldora queda oculta */ }
+  }
+
+  if (nivel) {
+    nivelEl.textContent = "Nivel " + nivel.nivel + " · " + nivel.subtitulo;
+    nivelEl.hidden = false;
+  }
+}
+
 // Solo existe #panel-sesion-activa en cuenta.html. Si ya hay sesión al
 // cargar esa página, oculta las pestañas de crear cuenta/iniciar sesión
 // y muestra este panel en su lugar; boton-cerrar-sesion-cuenta es el
@@ -15413,7 +15470,16 @@ async function activarPanelSesionCuenta() {
   if (panelLogin) panelLogin.hidden = true;
   panelSesion.hidden = false;
 
+  // Estado "con sesión" para el CSS (lista "Lo mío", filas solo-sesión) y
+  // los plegables de Personalización y Tamaño de texto cerrados por defecto
+  // (sin sesión se ven abiertos, como una tarjeta normal).
+  document.getElementById("cuenta")?.setAttribute("data-sesion", "activa");
+  ["cuenta-personalizacion", "cuenta-tamano-texto"].forEach((id) => {
+    document.getElementById(id)?.removeAttribute("open");
+  });
+
   const perfil = obtenerPerfilActivo();
+  llenarPerfilCuenta(perfil, session.user.id);
   const textoSesion = document.getElementById("cuenta-sesion-texto");
   if (textoSesion) {
     textoSesion.textContent = "Sesión iniciada como: " + (perfil?.nombre || "tu cuenta");
