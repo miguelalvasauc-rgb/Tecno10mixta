@@ -9937,14 +9937,52 @@ body[data-pagina="padres"] .criterios-nota {
 }
 
 /* ---------- Cuenta (login/registro con Supabase) ---------- */
-.cuenta-tarjeta {
-  max-width: 480px;
+/* Página de cuenta: tres tarjetas independientes (cuenta, Personalización,
+   Ayuda) en una columna de 720px, como el resto de páginas de ayuda. */
+.cuenta-bloques {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
   margin: 0 auto;
+  padding: 16px 16px 2rem;
+}
+
+.cuenta-tarjeta {
   background-color: var(--color-superficie);
   border: 1px solid var(--color-borde);
-  border-radius: 10px;
+  border-radius: var(--radio-lg);
   padding: 1.5rem;
   box-shadow: var(--sombra);
+}
+
+/* Título de tarjeta (Personalización, Ayuda) y del bloque Cambiar
+   contraseña: ícono de trazo + texto, sin mayúsculas ni separador. */
+.cuenta-seccion > h2,
+.cuenta-subbloque > h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-family: var(--font-encabezados);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--color-texto);
+}
+
+.cuenta-subbloque {
+  margin-top: 2rem;
+}
+
+.cuenta-icono {
+  flex: none;
+  vertical-align: -0.2em;
+  margin-right: 0.4rem;
+}
+
+.cuenta-seccion > h2 .cuenta-icono,
+.cuenta-subbloque > h3 .cuenta-icono {
+  margin-right: 0;
 }
 
 .cuenta-tabs {
@@ -9959,6 +9997,7 @@ body[data-pagina="padres"] .criterios-nota {
   background: none;
   border: none;
   padding: 0.75rem;
+  min-height: 48px;
   font-weight: 600;
   color: var(--color-texto-suave);
   cursor: pointer;
@@ -9966,8 +10005,8 @@ body[data-pagina="padres"] .criterios-nota {
 }
 
 .cuenta-tabs__boton--activo {
-  color: var(--color-turquesa);
-  border-bottom-color: var(--color-turquesa);
+  color: var(--color-texto);
+  border-bottom-color: var(--color-borde-activo);
 }
 
 /* Ya NO define su propio estilo de input (antes duplicaba
@@ -9988,10 +10027,26 @@ body[data-pagina="padres"] .criterios-nota {
   font-size: var(--tamano-fuente-accion);
   color: var(--color-texto-suave);
   background-color: var(--color-fondo);
-  border-left: 3px solid var(--color-turquesa);
+  border-left: 3px solid var(--color-borde-activo);
   padding: 0.75rem 1rem;
   border-radius: 0 6px 6px 0;
   margin-bottom: 1.25rem;
+}
+
+/* Errores con ícono + texto (no solo color). El ícono es un ::before
+   inline con máscara, para no tocar el display de los <p hidden> ni el
+   JS que les asigna el texto. */
+body[data-pagina="cuenta"] .cuenta-error::before,
+body[data-pagina="cuenta"] .campo-formulario__error::before {
+  content: "";
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.4em;
+  vertical-align: -0.2em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v4.5M12 16h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v4.5M12 16h.01'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .cuenta-error {
@@ -10017,13 +10072,9 @@ body[data-pagina="padres"] .criterios-nota {
   padding: 0;
   font: inherit;
   font-weight: 700;
-  color: var(--color-turquesa);
+  color: var(--color-texto);
   text-decoration: underline;
   cursor: pointer;
-}
-
-:root[data-theme="claro"] .cuenta-ayuda__enlace {
-  color: var(--color-primario);
 }
 
 /* ---------- Medidor de fuerza de contraseña (Fase 4) ----------
@@ -12167,22 +12218,9 @@ a.boton-secundario {
   gap: 0.6rem;
 }
 
-/* ---------- Personalización (cuenta.html, dentro de #panel-sesion-
-   activa) — mismo grid .tema-tarjeta__grid que #modal-tema (Fase 3),
+/* ---------- Personalización (cuenta.html, tarjeta propia) — mismo grid .tema-tarjeta__grid que #modal-tema (Fase 3),
    solo que insertado directo en la página en vez de dentro de un
    <dialog>. ---------- */
-.cuenta-personalizacion {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--color-borde);
-}
-
-.cuenta-personalizacion h3 {
-  margin: 0 0 0.35rem;
-  font-size: var(--tamano-fuente-cuerpo);
-  color: var(--color-texto);
-}
-
 .cuenta-personalizacion__ayuda {
   margin: 0 0 0.9rem;
   font-size: var(--tamano-fuente-secundario);
@@ -12193,7 +12231,7 @@ a.boton-secundario {
    no define display aquí (solo flex-direction/gap, pensados para el flyout),
    así que se declara el layout propio, con separación del grid de temas y
    botones de 44px de área táctil. */
-.cuenta-personalizacion .control-escala-texto {
+.cuenta-seccion .control-escala-texto {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
@@ -12201,7 +12239,7 @@ a.boton-secundario {
   margin: 1rem 0 0;
 }
 
-.cuenta-personalizacion .control-escala-texto__boton {
+.cuenta-seccion .control-escala-texto__boton {
   width: 44px;
   height: 44px;
 }

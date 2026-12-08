@@ -14834,6 +14834,13 @@ function calcularReglasContrasena(valor) {
 // (Crear cuenta) y #restablecer-contrasena (Restablecer contraseña) —
 // mismas 5 reglas de calcularReglasContrasena(), un solo lugar que las
 // pinta.
+// Íconos de trazo (estáticos, autor-controlado) para cada regla del medidor:
+// círculo vacío = falta, círculo con palomita = cumple.
+const ICONO_REGLA_CONTRASENA = {
+  falta: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>',
+  ok: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>',
+};
+
 function activarValidadorContrasena(input, medidor, boton) {
   if (!input || !medidor) return;
 
@@ -14863,12 +14870,16 @@ function activarValidadorContrasena(input, medidor, boton) {
     const icono = document.createElement("span");
     icono.className = "medidor-contrasena__icono";
     icono.setAttribute("aria-hidden", "true");
-    icono.textContent = "⬜";
+    icono.innerHTML = ICONO_REGLA_CONTRASENA.falta;
+    // Estado en texto para lectores de pantalla (el ícono es decorativo).
+    const estadoEl = document.createElement("span");
+    estadoEl.className = "sr-only";
+    estadoEl.textContent = "Falta: ";
     const textoEl = document.createElement("span");
     textoEl.textContent = texto;
-    item.append(icono, textoEl);
+    item.append(icono, estadoEl, textoEl);
     lista.appendChild(item);
-    filasEl[clave] = { item, icono };
+    filasEl[clave] = { item, icono, estadoEl };
   });
 
   medidor.append(barra, etiqueta, lista);
@@ -14886,9 +14897,10 @@ function activarValidadorContrasena(input, medidor, boton) {
     };
 
     Object.entries(filasCumplidas).forEach(([clave, ok]) => {
-      const { item, icono } = filasEl[clave];
+      const { item, icono, estadoEl } = filasEl[clave];
       item.classList.toggle("medidor-contrasena__item--ok", ok);
-      icono.textContent = ok ? "✅" : "⬜";
+      icono.innerHTML = ok ? ICONO_REGLA_CONTRASENA.ok : ICONO_REGLA_CONTRASENA.falta;
+      estadoEl.textContent = ok ? "Cumple: " : "Falta: ";
     });
 
     let nivel = "debil";
