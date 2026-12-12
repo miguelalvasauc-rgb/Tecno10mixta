@@ -14380,7 +14380,7 @@ function aplicarFiltroTrabajos() {
 
     grupos.forEach((grupo, indice) => {
       let visiblesGrupo = 0;
-      grupo.querySelectorAll(":scope > .cuadricula > .tarjeta").forEach((tarjeta) => {
+      grupo.querySelectorAll(":scope > .cuadricula .tarjeta").forEach((tarjeta) => {
         const visible = !filtro || tarjeta.dataset.estadoFiltro === filtro;
         tarjeta.hidden = !visible;
         if (visible) visiblesGrupo++;
@@ -14676,6 +14676,155 @@ function mostrarDestinoEnVistaTrabajos(hash, { anunciar = true } = {}) {
   return cambio;
 }
 
+/* ---------------------------------------------------------
+   Columnas "Por hacer" | "Entregado" dentro de cada grupo de la vista de
+   Trabajos (opción G, solo con #vista-trabajos y solo con el progreso listo de
+   un alumno 3°C/3°E: sin sesión, cargando o con error todo queda en una sola
+   columna, sin clasificar). Las vencidas van primero en "Por hacer". Las
+   tarjetas se MUEVEN (conservan nodo, id y botón Entregar) a dos contenedores
+   .columna-estado dentro de cada .cuadricula; los selectores de A2 y B4 usan
+   ".cuadricula .tarjeta" para no depender de ese nivel. Se reparte tras cada
+   renderizarTodo() (las tarjetas son nuevas) y es idempotente: si cada tarjeta
+   ya está en su sitio no se toca el DOM (así no se pierde el foco). Clases
+   propias, nunca [hidden].
+   --------------------------------------------------------- */
+const COLUMNAS_ESTADO_TRABAJOS = [
+  { clave: "por-hacer", titulo: "Por hacer", vacia: "Estás al día." },
+  { clave: "entregado", titulo: "Entregado", vacia: "Aún no hay entregas." },
+];
+
+function vistaConEstadosTrabajos() {
+  if (!document.getElementById("vista-trabajos") || estadoCargaProgreso !== "listo") return false;
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  return grupo === "3C" || grupo === "3E";
+}
+
+function crearColumnaEstadoTrabajos({ clave, titulo, vacia }) {
+  const columna = document.createElement("div");
+  columna.className = "columna-estado";
+  columna.dataset.columna = clave;
+  const encabezado = document.createElement("p");
+  encabezado.className = "columna-estado__titulo";
+  encabezado.dataset.titulo = titulo;
+  const nada = document.createElement("p");
+  nada.className = "columna-estado__nada";
+  nada.textContent = vacia;
+  columna.append(encabezado, nada);
+  return columna;
+}
+
+function colocarTarjetasEnColumna(columna, tarjetas) {
+  const actuales = Array.from(columna.querySelectorAll(":scope > .tarjeta"));
+  if (actuales.length === tarjetas.length && actuales.every((tarjeta, i) => tarjeta === tarjetas[i])) return;
+  columna.append(...tarjetas);
+}
+
+function repartirColumnasTrabajos() {
+  if (!document.getElementById("vista-trabajos")) return;
+  const conEstados = vistaConEstadosTrabajos();
+  LISTAS_TRABAJOS.forEach(({ contenedor }) => {
+    const lista = document.getElementById(contenedor);
+    if (!lista) return;
+    lista.querySelectorAll(".cuadricula").forEach((cuadricula) => {
+      const tarjetas = Array.from(cuadricula.querySelectorAll(".tarjeta"));
+      tarjetas.forEach((tarjeta, indice) => {
+        if (tarjeta.dataset.orden === undefined) tarjeta.dataset.orden = String(indice);
+      });
+      tarjetas.sort((a, b) => Number(a.dataset.orden) - Number(b.dataset.orden));
+
+      if (!conEstados) {
+        if (cuadricula.classList.contains("cuadricula--columnas")) {
+          cuadricula.replaceChildren(...tarjetas);
+          cuadricula.classList.remove("cuadricula--columnas");
+        }
+        return;
+      }
+
+      cuadricula.classList.add("cuadricula--columnas");
+      let columnas = Array.from(cuadricula.querySelectorAll(":scope > .columna-estado"));
+      if (columnas.length !== COLUMNAS_ESTADO_TRABAJOS.length) {
+        columnas = COLUMNAS_ESTADO_TRABAJOS.map(crearColumnaEstadoTrabajos);
+        cuadricula.replaceChildren(...columnas);
+      }
+      const entregadas = tarjetas.filter((tarjeta) => tarjeta.dataset.estadoFiltro === "entregado");
+      const pendientes = tarjetas.filter((tarjeta) => tarjeta.dataset.estadoFiltro !== "entregado");
+      const vencidas = pendientes.filter((tarjeta) => tarjeta.dataset.estadoFiltro === "vencido");
+      const resto = pendientes.filter((tarjeta) => tarjeta.dataset.estadoFiltro !== "vencido");
+      colocarTarjetasEnColumna(columnas[0], [...vencidas, ...resto]);
+      colocarTarjetasEnColumna(columnas[1], entregadas);
+    });
+  });
+  actualizarColumnasTrabajos();
+}
+
+// Títulos con conteo, columnas sin tarjetas o vacías por el filtro de A2 (clase
+// propia, sin mensaje extra) y la cabecera única de la pestaña activa. Se llama
+// tras repartir, tras cada filtro y tras cada cambio de pestaña o chip.
+function actualizarColumnasTrabajos() {
+  const vista = document.getElementById("vista-trabajos");
+  if (!vista) return;
+  const conEstados = vistaConEstadosTrabajos();
+  const filtro = filtroTrabajosActivo;
+
+  LISTAS_TRABAJOS.forEach(({ contenedor }) => {
+    const lista = document.getElementById(contenedor);
+    if (!lista) return;
+    lista.querySelectorAll(".columna-estado").forEach((columna) => {
+      const todas = columna.querySelectorAll(":scope > .tarjeta");
+      const visibles = columna.querySelectorAll(":scope > .tarjeta:not([hidden])");
+      columna.classList.toggle("columna-estado--sin-tarjetas", todas.length === 0);
+      columna.classList.toggle("columna-estado--vacia-por-filtro", Boolean(filtro) && visibles.length === 0);
+      const titulo = columna.querySelector(".columna-estado__titulo");
+      if (titulo) titulo.textContent = titulo.dataset.titulo + " · " + todas.length;
+    });
+  });
+
+  // Cabecera única por lista (escritorio), pegada encima de los grupos de esa
+  // lista: conteos de todos los grupos que deja ver el chip elegido.
+  LISTAS_TRABAJOS.forEach(({ contenedor: idContenedor }) => {
+    const contenedor = document.getElementById(idContenedor);
+    if (!contenedor) return;
+    let cabecera = contenedor.querySelector(":scope > .columnas-trabajos__cabecera");
+    if (!conEstados) {
+      if (cabecera) cabecera.remove();
+      return;
+    }
+    if (!cabecera) {
+      cabecera = document.createElement("div");
+      cabecera.className = "columnas-trabajos__cabecera";
+      COLUMNAS_ESTADO_TRABAJOS.forEach(({ clave }) => {
+        const celda = document.createElement("p");
+        celda.className = "columnas-trabajos__titulo";
+        celda.dataset.columna = clave;
+        cabecera.appendChild(celda);
+      });
+      contenedor.prepend(cabecera);
+    }
+    const grupos = Array.from(contenedor.querySelectorAll(":scope > details:not(.grupo--oculto-por-secuencia)"));
+    const contar = (columna, estado) =>
+      grupos.reduce(
+        (suma, grupo) =>
+          suma +
+          grupo.querySelectorAll(
+            '.columna-estado[data-columna="' + columna + '"] > .tarjeta' + (estado ? '[data-estado-filtro="' + estado + '"]' : "")
+          ).length,
+        0
+      );
+    const porHacer = contar("por-hacer");
+    const vencidas = contar("por-hacer", "vencido");
+    const celdaHacer = cabecera.querySelector('[data-columna="por-hacer"]');
+    const celdaEntregado = cabecera.querySelector('[data-columna="entregado"]');
+    celdaHacer.textContent =
+      "Por hacer · " + porHacer + (vencidas ? " (" + vencidas + (vencidas === 1 ? " vencida)" : " vencidas)") : "");
+    celdaEntregado.textContent = "Entregado · " + contar("entregado");
+    // El filtro de A2 oculta una columna entera: su título también.
+    celdaHacer.classList.toggle("columnas-trabajos__titulo--oculta", filtro === "entregado");
+    celdaEntregado.classList.toggle("columnas-trabajos__titulo--oculta", filtro === "por-hacer" || filtro === "vencido");
+    cabecera.classList.toggle("columnas-trabajos__cabecera--una", Boolean(filtro));
+  });
+}
+
 // Anuncio discreto (aria-live="polite", solo para lector de pantalla) al
 // cambiar de pestaña o de chip, p. ej. "Tareas, secuencia 5, 4 pendientes".
 // Solo se llama por acción del alumno o de un ancla, nunca en la carga inicial.
@@ -14708,6 +14857,7 @@ function anunciarVistaTrabajos() {
 function actualizarVacioVistaTrabajos() {
   const vista = document.getElementById("vista-trabajos");
   if (!vista) return;
+  actualizarColumnasTrabajos();
   let vacio = vista.querySelector(".tabs-trabajos__vacio");
   if (!vacio) {
     vacio = document.createElement("div");
@@ -14738,7 +14888,7 @@ function actualizarVacioVistaTrabajos() {
   const sinResultadosGlobal = document.getElementById("filtro-trabajos-vacio");
   let visibles = 0;
   if (contenedor) {
-    contenedor.querySelectorAll(":scope > details:not(.grupo--oculto-por-secuencia):not([hidden]) > .cuadricula > .tarjeta:not([hidden])").forEach(() => {
+    contenedor.querySelectorAll(":scope > details:not(.grupo--oculto-por-secuencia):not([hidden]) > .cuadricula .tarjeta:not([hidden])").forEach(() => {
       visibles++;
     });
   }
@@ -14948,6 +15098,7 @@ async function renderizarTodo() {
   ]);
   abrirTrabajoProximo();
   pintarContadoresTrabajos();
+  repartirColumnasTrabajos();
   pintarVistaTrabajos();
   // Secuenciadas a propósito (no dentro del Promise.all de arriba):
   // ambas piden el mismo detalle por trimestre vía

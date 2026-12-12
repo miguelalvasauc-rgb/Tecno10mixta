@@ -2329,6 +2329,111 @@ a {
   }
 }
 
+/* ---------- Columnas "Por hacer" | "Entregado" (cambio C, ver
+   repartirColumnasTrabajos en js/main.js). Solo con progreso listo de un
+   alumno: .cuadricula--columnas. Escritorio: dos columnas bajo una cabecera
+   única con conteos. Celular (provisional, sin pestañas de estado): apiladas,
+   cada una con su título. Sin color nuevo: texto y bordes ya validados. */
+.cuadricula.cuadricula--columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.columna-estado {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.columna-estado__titulo {
+  margin: 0;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-borde);
+  color: var(--color-texto);
+  font-weight: 700;
+}
+
+.columna-estado__nada {
+  display: none;
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.columna-estado--sin-tarjetas:not(.columna-estado--vacia-por-filtro) .columna-estado__nada {
+  display: block;
+}
+
+.columna-estado--vacia-por-filtro {
+  display: none;
+}
+
+.columnas-trabajos__cabecera {
+  display: none;
+}
+
+/* Dos columnas desde 900px, salvo entre 1100 y 1239px: ahí la barra lateral
+   (270px) deja ~320px por columna y las tarjetas se aprietan; en ese rango se
+   usa el modo de una columna (como en celular). */
+@media (min-width: 900px) and (max-width: 1099px), (min-width: 1240px) {
+  .cuadricula.cuadricula--columnas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .cuadricula.cuadricula--columnas:has(> .columna-estado--vacia-por-filtro) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .columna-estado__titulo {
+    display: none;
+  }
+
+  .columnas-trabajos__cabecera {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .columnas-trabajos__cabecera--una {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .columnas-trabajos__titulo {
+    margin: 0;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--color-borde);
+    color: var(--color-texto);
+    font-weight: 700;
+  }
+
+  .columnas-trabajos__titulo--oculta {
+    display: none;
+  }
+}
+
+@media print {
+  .columnas-trabajos__cabecera {
+    display: none;
+  }
+
+  .cuadricula.cuadricula--columnas {
+    display: block;
+  }
+
+  .columna-estado,
+  .columna-estado--vacia-por-filtro {
+    display: grid;
+    margin-bottom: 1rem;
+  }
+
+  .columna-estado__titulo {
+    display: block;
+  }
+}
+
 /* Solo una sección de Trabajos a la vez. Clase propia, no [hidden]: el filtro
    de estado (aplicarFiltroTrabajos) ya usa [hidden] en estas mismas secciones. */
 .seccion--oculta-por-tipo {
