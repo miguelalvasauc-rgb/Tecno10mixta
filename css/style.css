@@ -2242,6 +2242,66 @@ a {
   display: none;
 }
 
+/* Chips de secuencia (Todas, S4, S5, S6) bajo las pestañas de tipo. Botones con
+   aria-pressed, no pestañas. Texto --color-texto sobre el fondo (o sobre
+   --secuencia-fondo el elegido, con borde --color-borde-activo): pares ya
+   validados. */
+.tabs-trabajos__secuencias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.9rem;
+}
+
+.tabs-trabajos__chip {
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabs-trabajos__chip[aria-pressed="true"] {
+  border-color: var(--color-borde-activo);
+  background-color: var(--secuencia-fondo);
+}
+
+.tabs-trabajos__chip:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+/* Con la vista de Trabajos activa (main.vista-trabajos-activa, ver
+   aplicarSecuenciaVistaTrabajos) los chips reemplazan al acordeón por
+   secuencia: el <summary> de cada grupo se oculta (y con él su aria-expanded
+   implícito) y los grupos que no son de la secuencia elegida desaparecen. */
+.vista-trabajos-activa :is(.tareas-grupo, .actividades-grupo, .proyectos-grupo) > summary {
+  display: none;
+}
+
+.grupo--oculto-por-secuencia {
+  display: none;
+}
+
+@media print {
+  .tabs-trabajos__secuencias {
+    display: none;
+  }
+
+  .grupo--oculto-por-secuencia {
+    display: block;
+  }
+
+  .vista-trabajos-activa :is(.tareas-grupo, .actividades-grupo, .proyectos-grupo) > summary {
+    display: flex;
+  }
+}
+
 /* Solo una sección de Trabajos a la vez. Clase propia, no [hidden]: el filtro
    de estado (aplicarFiltroTrabajos) ya usa [hidden] en estas mismas secciones. */
 .seccion--oculta-por-tipo {

@@ -14517,6 +14517,105 @@ function seleccionarTipoVistaTrabajos(tipo, { enfocar = false } = {}) {
   });
 }
 
+// Chips de secuencia (Todas, S4, S5, S6) de la vista de Trabajos. Filtran los
+// <details> por secuencia que ya arman renderizarTareas/Actividades/Proyectos:
+// un chip deja visible solo ese grupo, "Todas" los deja todos. Se ocultan con
+// la clase .grupo--oculto-por-secuencia (no [hidden]: es del filtro de estado).
+// Sin persistencia. Valor inicial, decidido una sola vez: la secuencia del
+// trabajo próximo (elegirTrabajoProximo) si hay alumno con el progreso listo;
+// sin sesión o con docente en "Todos", "Todas". Lo que elija el alumno manda y
+// ya no se vuelve a decidir; al cerrar sesión se reinicia.
+let secuenciaVistaTrabajos = "todas"; // "todas" o el número de secuencia (texto)
+let secuenciaVistaDecidida = false;
+let vistaTrabajosConSesion = false;
+
+function decidirSecuenciaInicialVistaTrabajos() {
+  const conSesion = estadoCargaProgreso !== null;
+  if (vistaTrabajosConSesion && !conSesion) {
+    secuenciaVistaTrabajos = "todas";
+    secuenciaVistaDecidida = false;
+  }
+  vistaTrabajosConSesion = conSesion;
+  if (secuenciaVistaDecidida || estadoCargaProgreso !== "listo") return;
+
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  if (!perfil || (grupo !== "3C" && grupo !== "3E")) return; // docente en "Todos": Todas, sin fijar
+
+  const candidatos = LISTAS_TRABAJOS.flatMap(({ tipo }) => (trabajosPintados[tipo] || []).map((item) => ({ tipo, item })));
+  const proximo = elegirTrabajoProximo(TRIMESTRE_ACTUAL, grupo, candidatos);
+  const numero = proximo ? numeroDeSecuencia(proximo.item.secuencia) : null;
+  secuenciaVistaTrabajos = numero && numerosSecuenciaEstudiar().includes(numero) ? numero : "todas";
+  secuenciaVistaDecidida = true;
+}
+
+function seleccionarSecuenciaVistaTrabajos(numero) {
+  secuenciaVistaTrabajos = numero;
+  secuenciaVistaDecidida = true; // la elección del alumno manda
+  pintarChipsSecuenciaVistaTrabajos();
+  aplicarSecuenciaVistaTrabajos();
+}
+
+function pintarChipsSecuenciaVistaTrabajos() {
+  const vista = document.getElementById("vista-trabajos");
+  if (!vista) return;
+  let grupo = vista.querySelector(".tabs-trabajos__secuencias");
+  const numeros = numerosSecuenciaEstudiar();
+  if (!grupo) {
+    grupo = document.createElement("div");
+    grupo.className = "tabs-trabajos__secuencias";
+    grupo.setAttribute("role", "group");
+    grupo.setAttribute("aria-label", "Filtrar por secuencia");
+    [
+      { valor: "todas", texto: "Todas", nombre: "Todas las secuencias" },
+      ...numeros.map((numero) => ({
+        valor: numero,
+        texto: "S" + numero + " · " + (NOMBRE_CORTO_SECUENCIA[numero] || ""),
+        nombre: "Secuencia " + numero + (NOMBRE_COMPLETO_SECUENCIA[numero] ? ": " + NOMBRE_COMPLETO_SECUENCIA[numero] : ""),
+      })),
+    ].forEach(({ valor, texto, nombre }) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "tabs-trabajos__chip";
+      chip.dataset.secuencia = valor;
+      chip.setAttribute("aria-label", nombre);
+      chip.textContent = texto;
+      chip.addEventListener("click", () => seleccionarSecuenciaVistaTrabajos(valor));
+      grupo.appendChild(chip);
+    });
+    vista.appendChild(grupo);
+  }
+  grupo.querySelectorAll(".tabs-trabajos__chip").forEach((chip) => {
+    chip.setAttribute("aria-pressed", String(chip.dataset.secuencia === secuenciaVistaTrabajos));
+  });
+}
+
+// Deja todos los grupos abiertos con su <summary> oculto por CSS (el chip
+// reemplaza al acordeón; un <summary> oculto no se anuncia, así que no queda
+// nada "colapsado" ni aria-expanded suelto) y oculta los que no son de la
+// secuencia elegida. Cada grupo lleva aria-label con su nombre. Se llama tras
+// cada render, porque abrirTrabajoProximo() y el filtro pueden tocar .open.
+function aplicarSecuenciaVistaTrabajos() {
+  const main = document.getElementById("main-content");
+  if (main) main.classList.add("vista-trabajos-activa");
+  LISTAS_TRABAJOS.forEach(({ contenedor }) => {
+    const lista = document.getElementById(contenedor);
+    if (!lista) return;
+    Array.from(lista.children)
+      .filter((hijo) => hijo.tagName === "DETAILS")
+      .forEach((grupo) => {
+        grupo.open = true;
+        const titulo = grupo.querySelector('[class$="__titulo"]');
+        const numero = numeroDeSecuencia(titulo ? titulo.textContent : "");
+        if (titulo) grupo.setAttribute("aria-label", titulo.textContent.trim());
+        grupo.classList.toggle(
+          "grupo--oculto-por-secuencia",
+          secuenciaVistaTrabajos !== "todas" && Boolean(numero) && numero !== secuenciaVistaTrabajos
+        );
+      });
+  });
+}
+
 function pintarVistaTrabajos() {
   const vista = document.getElementById("vista-trabajos");
   if (!vista) return;
@@ -14580,6 +14679,9 @@ function pintarVistaTrabajos() {
   });
 
   seleccionarTipoVistaTrabajos(tipoVistaTrabajos);
+  decidirSecuenciaInicialVistaTrabajos();
+  pintarChipsSecuenciaVistaTrabajos();
+  aplicarSecuenciaVistaTrabajos();
 }
 
 // Botón "Entregar" en el cuerpo de una tarjeta de Trabajos (no en su
