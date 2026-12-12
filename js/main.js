@@ -4894,6 +4894,33 @@ function reintentarCargaProgreso() {
   return sincronizacionProgresoEnCurso;
 }
 
+// Recomprobación de una entrega (la usará el panel Entregar, "Ya lo envié").
+// NUNCA marca nada como entregado: solo vuelve a consultar "progreso" con
+// reintentarCargaProgreso() (comparte la carga en curso si ya hay una) y mira
+// si ya existe la fila de ese trabajo en progresoCache. Resuelve con:
+//   "confirmado"  la fila existe: el sitio ya ve el envío.
+//   "pendiente"   la consulta funcionó pero la fila todavía no aparece.
+//   "error"       la consulta falló, venció el tiempo o no hay sesión: no se
+//                 puede saber nada.
+// Nunca rechaza. Ojo: reintentarCargaProgreso() repinta la página
+// (renderizarTodo), así que las tarjetas se reconstruyen; quien llame no debe
+// guardar referencias a nodos de ellas.
+const TEXTOS_RECOMPROBACION = {
+  confirmado: "Confirmado: tu trabajo ya aparece como entregado.",
+  pendiente: "Lo estamos confirmando…",
+  error: "No se pudo comprobar",
+};
+
+async function recomprobarEntrega(tipo, id, trimestre) {
+  try {
+    await reintentarCargaProgreso();
+  } catch {
+    return "error";
+  }
+  if (estadoCargaProgreso !== "listo") return "error";
+  return itemEstaCompletado(tipo, id, trimestre) ? "confirmado" : "pendiente";
+}
+
 // ¿Hay una sesión de Supabase guardada en este navegador? Comprobación
 // SÍNCRONA (getSession() es asíncrona): sin ella, la portada pintaría la
 // invitación "Aún no te has identificado" un instante a alumnos que sí
@@ -9888,7 +9915,7 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
 
   const aviso = document.createElement("p");
   aviso.className = "tarjeta-ahora__aviso";
-  aviso.textContent = "Si ya enviaste, se actualiza en un momento.";
+  aviso.textContent = "Si ya enviaste, puede tardar en verse: recarga la página para comprobarlo.";
 
   if (grupo !== "3C" && grupo !== "3E") {
     // Docente con "Todos" (o sin grupo): no hay entregas de un grupo concreto.
@@ -14239,7 +14266,7 @@ function abrirTrabajoProximo() {
     if (estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo) === "vencido") {
       const nota = document.createElement("p");
       nota.className = "tarjeta__aviso-vencido";
-      nota.textContent = "Aunque haya vencido, todavía puedes entregarlo. Si ya enviaste, se actualiza en un momento.";
+      nota.textContent = "Aunque haya vencido, todavía puedes entregarlo. Si ya enviaste, puede tardar en verse: recarga la página para comprobarlo.";
       tarjeta.appendChild(nota);
     }
   }
