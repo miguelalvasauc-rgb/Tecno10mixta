@@ -16980,6 +16980,90 @@ button.badge-estado {
   margin: 0;
 }
 
+/* Selector "Ver los pasos en:" (guia.html). Segmentado de 2 opciones con
+   aria-pressed; mismos pares de color que .control-vista-secuencias
+   (turquesa + texto de acento; en modo claro, primario + su texto). */
+body[data-pagina="guia"] .guia-vista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+body[data-pagina="guia"] .guia-vista[hidden] {
+  display: none;
+}
+
+body[data-pagina="guia"] .guia-vista__etiqueta {
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+body[data-pagina="guia"] .guia-vista__control {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background-color: var(--color-superficie-baja);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+}
+
+body[data-pagina="guia"] .guia-vista__boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 1rem;
+  background: none;
+  border: none;
+  border-radius: var(--radio-full);
+  font-family: var(--font-cuerpo);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body[data-pagina="guia"] .guia-vista__boton:hover {
+    color: var(--color-texto);
+  }
+}
+
+body[data-pagina="guia"] .guia-vista__boton:focus-visible {
+  outline: 3px solid var(--color-focus-outline);
+  outline-offset: 2px;
+}
+
+body[data-pagina="guia"] .guia-vista__boton[aria-pressed="true"] {
+  background-color: var(--color-turquesa);
+  color: var(--color-acento-texto);
+}
+
+:root[data-theme="claro"] body[data-pagina="guia"] .guia-vista__boton[aria-pressed="true"] {
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+}
+
+/* Imagen de celular elegida en pantalla ancha: angosta y centrada. La de
+   escritorio en pantalla angosta ya se contiene con width:100% (sin scroll
+   horizontal). */
+body[data-pagina="guia"] .guia-paso__imagen {
+  max-width: 100%;
+}
+
+body[data-pagina="guia"][data-guia-vista="cel"] .guia-paso__imagen {
+  max-width: min(100%, 420px);
+}
+
+@media print {
+  body[data-pagina="guia"] .guia-vista {
+    display: none;
+  }
+}
+
 /* Estructura de la página (encabezado-pagina + bloques de 720px). */
 .guia-contenido {
   display: flex;

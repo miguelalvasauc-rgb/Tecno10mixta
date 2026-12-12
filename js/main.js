@@ -27499,6 +27499,46 @@ async function inicializarModuloDashboard() {
    13. GUÍA DEL ALUMNO (guia.html)
    ========================================================= */
 
+// guia.html: selector "Ver los pasos en: Celular / Computadora". Cambia el
+// atributo media del <source> de escritorio en cada <picture>: "all" fuerza
+// la imagen de escritorio y "not all" deja la <img> de respaldo (celular).
+// La elección se guarda en localStorage (guiaVistaImagenes). Sin JS el
+// selector queda oculto y las imágenes siguen el ancho de pantalla.
+function activarSelectorVistaGuia(lista) {
+  const grupo = document.getElementById("guia-vista");
+  if (!grupo) return;
+  const botones = Array.from(grupo.querySelectorAll("button[data-vista]"));
+  const fuentes = Array.from(lista.querySelectorAll("picture > source[media]"));
+  const CLAVE = "guiaVistaImagenes";
+
+  const aplicar = (vista) => {
+    fuentes.forEach((fuente) => {
+      fuente.setAttribute("media", vista === "esc" ? "all" : "not all");
+    });
+    botones.forEach((boton) => {
+      boton.setAttribute("aria-pressed", String(boton.dataset.vista === vista));
+    });
+    document.body.dataset.guiaVista = vista;
+  };
+
+  let vista = null;
+  try {
+    const guardada = localStorage.getItem(CLAVE);
+    if (guardada === "cel" || guardada === "esc") vista = guardada;
+  } catch (e) { /* sin localStorage */ }
+  if (!vista) vista = window.matchMedia("(min-width: 720px)").matches ? "esc" : "cel";
+
+  aplicar(vista);
+  grupo.hidden = false;
+
+  botones.forEach((boton) => {
+    boton.addEventListener("click", () => {
+      aplicar(boton.dataset.vista);
+      try { localStorage.setItem(CLAVE, boton.dataset.vista); } catch (e) { /* sin localStorage */ }
+    });
+  });
+}
+
 // guia.html: lista de temas desplegables (<details class="guia-tema" id="paso-N">).
 // Solo actúa en guia.html: #guia-temas no existe en el resto de páginas.
 // Abrir un tema por #paso-N (clic o URL con hash) ya lo resuelve
@@ -27507,6 +27547,8 @@ async function inicializarModuloDashboard() {
 function activarGuiaAlumno() {
   const lista = document.getElementById("guia-temas");
   if (!lista) return;
+
+  activarSelectorVistaGuia(lista);
 
   // Clave del asistente anterior (ya no existe): se limpia una vez.
   try { localStorage.removeItem("guiaAlumnoPasoActual"); } catch (e) { /* sin localStorage */ }
