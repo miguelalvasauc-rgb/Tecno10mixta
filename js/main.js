@@ -5707,7 +5707,7 @@ function abrirPanelEntrega(tipo, id, { selectorFoco = null } = {}) {
 }
 
 // Texto de estado bajo los botones. resultado: null (oculta), "comprobando"
-// o lo que devuelve recomprobarEntrega(). Siempre ícono + palabra.
+// o lo que devuelve recomprobarEntrega(). Siempre ícono SVG + palabra.
 function mostrarEstadoPanelEntrega(resultado) {
   const estado = document.querySelector("#panel-entrega .panel-entrega__estado");
   if (!estado) return;
@@ -5718,19 +5718,19 @@ function mostrarEstadoPanelEntrega(resultado) {
     return;
   }
   const contenido = {
-    comprobando: { icono: "⏳", texto: "Comprobando…", detalle: "" },
-    confirmado: { icono: "✅", texto: TEXTOS_RECOMPROBACION.confirmado, detalle: "" },
+    comprobando: { icono: "reloj", texto: "Comprobando…", detalle: "" },
+    confirmado: { icono: "check", texto: TEXTOS_RECOMPROBACION.confirmado, detalle: "" },
     pendiente: {
-      icono: "⏳",
+      icono: "reloj",
       texto: TEXTOS_RECOMPROBACION.pendiente,
       detalle: "Puede tardar en verse. Si ya enviaste, vuelve a tocar «Ya lo envié» en un rato.",
     },
-    error: { icono: "⚠️", texto: TEXTOS_RECOMPROBACION.error, detalle: TEXTO_AYUDA_ERROR_PROGRESO },
+    error: { icono: "alerta", texto: TEXTOS_RECOMPROBACION.error, detalle: TEXTO_AYUDA_ERROR_PROGRESO },
   }[resultado];
 
-  const icono = document.createElement("span");
-  icono.setAttribute("aria-hidden", "true");
-  icono.textContent = contenido.icono;
+  // Ícono SVG (currentColor, aria-hidden): el estado se distingue por ícono
+  // y palabra, no por color.
+  const icono = crearIconoSvg(contenido.icono, 18);
   const texto = document.createElement("strong");
   texto.textContent = contenido.texto;
   const nodos = [icono, " ", texto];
