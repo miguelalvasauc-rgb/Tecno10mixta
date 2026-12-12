@@ -4894,6 +4894,33 @@ function reintentarCargaProgreso() {
   return sincronizacionProgresoEnCurso;
 }
 
+// Recomprobación de una entrega (la usará el panel Entregar, "Ya lo envié").
+// NUNCA marca nada como entregado: solo vuelve a consultar "progreso" con
+// reintentarCargaProgreso() (comparte la carga en curso si ya hay una) y mira
+// si ya existe la fila de ese trabajo en progresoCache. Resuelve con:
+//   "confirmado"  la fila existe: el sitio ya ve el envío.
+//   "pendiente"   la consulta funcionó pero la fila todavía no aparece.
+//   "error"       la consulta falló, venció el tiempo o no hay sesión: no se
+//                 puede saber nada.
+// Nunca rechaza. Ojo: reintentarCargaProgreso() repinta la página
+// (renderizarTodo), así que las tarjetas se reconstruyen; quien llame no debe
+// guardar referencias a nodos de ellas.
+const TEXTOS_RECOMPROBACION = {
+  confirmado: "Confirmado: tu trabajo ya aparece como entregado.",
+  pendiente: "Lo estamos confirmando…",
+  error: "No se pudo comprobar",
+};
+
+async function recomprobarEntrega(tipo, id, trimestre) {
+  try {
+    await reintentarCargaProgreso();
+  } catch {
+    return "error";
+  }
+  if (estadoCargaProgreso !== "listo") return "error";
+  return itemEstaCompletado(tipo, id, trimestre) ? "confirmado" : "pendiente";
+}
+
 // ¿Hay una sesión de Supabase guardada en este navegador? Comprobación
 // SÍNCRONA (getSession() es asíncrona): sin ella, la portada pintaría la
 // invitación "Aún no te has identificado" un instante a alumnos que sí
@@ -5606,14 +5633,200 @@ function activarCierreModalDemo() {
 // hacia un Google Form externo — no hay <iframe> que interceptar, es un
 // <a target="_blank"> normal). Con demoModeActivo() en false no toca el
 // listener en nada: el enlace navega exactamente igual que hoy.
+// También cubre el enlace "Abrir formulario" del panel Entregar
+// (#panel-entrega), que conserva la misma clase.
 function activarInterceptorEntregaDemo() {
-  const enlace = document.querySelector("#entrega .enlace-instrucciones");
-  if (!enlace) return; // no es una página de trimestre
+  const enlaces = document.querySelectorAll("#entrega .enlace-instrucciones, #panel-entrega .enlace-instrucciones");
+  if (enlaces.length === 0) return; // no es una página de trimestre
 
-  enlace.addEventListener("click", (evento) => {
-    if (!demoModeActivo()) return;
-    evento.preventDefault();
+  enlaces.forEach((enlace) => {
+    enlace.addEventListener("click", (evento) => {
+      if (!demoModeActivo()) return;
+      evento.preventDefault();
+      abrirModalDemo();
+    });
+  });
+}
+
+/* ---------------------------------------------------------
+   Panel "Entregar" (#panel-entrega, trimestre-N-practica.html).
+   <dialog> estático: no vive en ninguna tarjeta, así que sobrevive a
+   renderizarTodo() (que reconstruye las tarjetas, incluso mientras
+   "Ya lo envié" vuelve a consultar el progreso). Ventana centrada en
+   escritorio y hoja inferior en celular (ver css/style.css). Todavía no
+   hay nada que lo abra: lo conectarán las tarjetas con
+   abrirPanelEntrega(tipo, id).
+   "Ya lo envié" NUNCA marca nada como entregado: solo llama a
+   recomprobarEntrega() y muestra lo que respondió.
+   --------------------------------------------------------- */
+let panelEntregaActual = null; // { tipo, id } del trabajo abierto
+let panelEntregaSelectorFoco = null; // dónde devolver el foco al cerrar
+let panelEntregaComprobando = false;
+
+// Selector con el que volver a encontrar el botón que abrió el panel: la
+// tarjeta pudo reconstruirse, así que no se guarda el nodo. Prioridad: el
+// que pase el llamador, el id del botón y data-panel-entrega.
+function selectorFocoPanelEntrega(selectorExplicito) {
+  if (selectorExplicito) return selectorExplicito;
+  const origen = document.activeElement;
+  if (!origen || origen === document.body) return null;
+  if (origen.id) return "#" + CSS.escape(origen.id);
+  const marca = origen.dataset ? origen.dataset.panelEntrega : null;
+  return marca ? '[data-panel-entrega="' + String(marca).replace(/"/g, '\\"') + '"]' : null;
+}
+
+// Abre el panel para el trabajo (tipo, id) ya pintado en esta página (ver
+// trabajosPintados). Devuelve false, sin abrir nada, si el panel, el
+// trabajo o el enlace del formulario (#entrega) no existen.
+// opciones.selectorFoco: selector del botón al que volver al cerrar.
+function abrirPanelEntrega(tipo, id, { selectorFoco = null } = {}) {
+  const panel = document.getElementById("panel-entrega");
+  const enlaceFormulario = document.querySelector("#entrega .enlace-instrucciones");
+  const item = (trabajosPintados[tipo] || []).find((candidato) => String(candidato.id) === String(id));
+  if (!panel || !enlaceFormulario || !item) return false;
+
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : undefined;
+  const valorFecha = tipo === "actividad" ? item.fecha : item.fechaEntrega;
+
+  panel.querySelector("#panel-entrega-titulo").textContent = item.titulo;
+  panel.querySelector(".panel-entrega__fecha").textContent = "Entrega: " + resolverFechaItem(valorFecha, grupo);
+  const contenedorEtiqueta = panel.querySelector(".panel-entrega__etiqueta");
+  const etiqueta = crearEtiquetaTema(numeroDeSecuencia(item.secuencia), item.temaId);
+  contenedorEtiqueta.replaceChildren(...(etiqueta ? [etiqueta] : []));
+  contenedorEtiqueta.hidden = !etiqueta;
+  panel.querySelector(".panel-entrega__abrir").href = enlaceFormulario.href;
+  mostrarEstadoPanelEntrega(null);
+
+  panelEntregaActual = { tipo, id: String(id) };
+  panelEntregaSelectorFoco = selectorFocoPanelEntrega(selectorFoco);
+  panelEntregaComprobando = false;
+  panel.querySelector(".panel-entrega__enviado").removeAttribute("aria-busy");
+  if (!panel.open) panel.showModal();
+  return true;
+}
+
+// Texto de estado bajo los botones. resultado: null (oculta), "comprobando"
+// o lo que devuelve recomprobarEntrega(). Siempre ícono SVG + palabra.
+function mostrarEstadoPanelEntrega(resultado) {
+  const estado = document.querySelector("#panel-entrega .panel-entrega__estado");
+  if (!estado) return;
+  if (!resultado) {
+    estado.hidden = true;
+    estado.textContent = "";
+    delete estado.dataset.estado;
+    return;
+  }
+  const contenido = {
+    comprobando: { icono: "reloj", texto: "Comprobando…", detalle: "" },
+    confirmado: { icono: "check", texto: TEXTOS_RECOMPROBACION.confirmado, detalle: "" },
+    pendiente: {
+      icono: "reloj",
+      texto: TEXTOS_RECOMPROBACION.pendiente,
+      detalle: "Puede tardar en verse. Si ya enviaste, vuelve a tocar «Ya lo envié» en un rato.",
+    },
+    error: { icono: "alerta", texto: TEXTOS_RECOMPROBACION.error, detalle: TEXTO_AYUDA_ERROR_PROGRESO },
+  }[resultado];
+
+  // Ícono SVG (currentColor, aria-hidden): el estado se distingue por ícono
+  // y palabra, no por color.
+  const icono = crearIconoSvg(contenido.icono, 18);
+  const texto = document.createElement("strong");
+  texto.textContent = contenido.texto;
+  const nodos = [icono, " ", texto];
+  if (contenido.detalle) {
+    const detalle = document.createElement("span");
+    detalle.className = "panel-entrega__estado-detalle";
+    detalle.textContent = contenido.detalle;
+    nodos.push(detalle);
+  }
+  estado.replaceChildren(...nodos);
+  estado.dataset.estado = resultado;
+  estado.hidden = false;
+}
+
+async function comprobarEnvioPanelEntrega() {
+  const panel = document.getElementById("panel-entrega");
+  if (!panel || !panelEntregaActual || panelEntregaComprobando) return;
+  // En Modo Demo no se consulta nada real: mismo aviso que el formulario.
+  if (demoModeActivo()) {
     abrirModalDemo();
+    return;
+  }
+
+  const { tipo, id } = panelEntregaActual;
+  const boton = panel.querySelector(".panel-entrega__enviado");
+  // Sin "disabled": un botón deshabilitado pierde el foco. Se ignoran los
+  // clics mientras comprueba (panelEntregaComprobando) y se avisa con aria-busy.
+  panelEntregaComprobando = true;
+  boton.setAttribute("aria-busy", "true");
+  mostrarEstadoPanelEntrega("comprobando");
+
+  const resultado = await recomprobarEntrega(tipo, id, TRIMESTRE_ACTUAL);
+
+  panelEntregaComprobando = false;
+  boton.removeAttribute("aria-busy");
+  // Si lo cerraron (o abrieron otro trabajo) mientras comprobaba, no se pinta.
+  if (!panel.open || !panelEntregaActual || panelEntregaActual.tipo !== tipo || panelEntregaActual.id !== id) return;
+  mostrarEstadoPanelEntrega(resultado);
+}
+
+// Al cerrarse por cualquier vía: el foco vuelve al botón de origen buscándolo
+// de nuevo (las tarjetas se reconstruyen en cada renderizarTodo()); si ya no
+// existe, a la tarjeta del trabajo; si tampoco, queda donde el navegador lo deje.
+function devolverFocoPanelEntrega() {
+  const actual = panelEntregaActual;
+  const selector = panelEntregaSelectorFoco;
+  panelEntregaActual = null;
+  panelEntregaSelectorFoco = null;
+  panelEntregaComprobando = false;
+
+  let destino = null;
+  try {
+    destino = selector ? document.querySelector(selector) : null;
+  } catch {
+    destino = null;
+  }
+  if (!destino && actual) {
+    destino = document.querySelector("#" + CSS.escape(actual.tipo + "-" + actual.id) + " > summary");
+  }
+  if (destino) destino.focus();
+}
+
+function activarPanelEntrega() {
+  const panel = document.getElementById("panel-entrega");
+  if (!panel || panel.dataset.activado) return;
+  panel.dataset.activado = "true";
+
+  panel.querySelector(".panel-entrega__cerrar").addEventListener("click", () => cerrarDialogoAnimado(panel));
+  panel.querySelector(".panel-entrega__enviado").addEventListener("click", comprobarEnvioPanelEntrega);
+  // Clic en el ::backdrop = clic sobre el propio <dialog>.
+  panel.addEventListener("click", (evento) => {
+    if (evento.target === panel) cerrarDialogoAnimado(panel);
+  });
+  // Escape: se cierra con la misma animación (el cierre nativo no anima).
+  panel.addEventListener("cancel", (evento) => {
+    evento.preventDefault();
+    cerrarDialogoAnimado(panel);
+  });
+  panel.addEventListener("close", devolverFocoPanelEntrega);
+
+  // Botones "Entregar" de las tarjetas (data-panel-entrega="tipo:id"). Un solo
+  // listener en el documento: las tarjetas se reconstruyen en cada
+  // renderizarTodo(). Solo se frena el enlace si el panel se abrió; si
+  // abrirPanelEntrega() devuelve false, el href="#entrega" sigue su curso.
+  document.addEventListener("click", (evento) => {
+    if (evento.defaultPrevented || evento.button !== 0) return;
+    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+    const boton = evento.target instanceof Element ? evento.target.closest("[data-panel-entrega]") : null;
+    if (!boton) return;
+    const valor = boton.dataset.panelEntrega;
+    const corte = valor.indexOf(":");
+    if (corte === -1) return;
+    const tipo = valor.slice(0, corte);
+    const id = valor.slice(corte + 1);
+    const selectorFoco = '[data-panel-entrega="' + valor.replace(/"/g, '\\"') + '"]';
+    if (abrirPanelEntrega(tipo, id, { selectorFoco })) evento.preventDefault();
   });
 }
 
@@ -9888,7 +10101,7 @@ function construirTarjetaAhora(conFecha, trimestre, grupo) {
 
   const aviso = document.createElement("p");
   aviso.className = "tarjeta-ahora__aviso";
-  aviso.textContent = "Si ya enviaste, se actualiza en un momento.";
+  aviso.textContent = "Si ya enviaste, puede tardar en verse: recarga la página para comprobarlo.";
 
   if (grupo !== "3C" && grupo !== "3E") {
     // Docente con "Todos" (o sin grupo): no hay entregas de un grupo concreto.
@@ -13990,12 +14203,18 @@ function pintarContadoresTrabajos() {
   const conteo = contarEstadosTrabajos(TRIMESTRE_ACTUAL, grupo, candidatos);
 
   // A2-2d: cada tarjeta lleva su estado con la misma regla que el conteo.
+  const conPanelEntrega = Boolean(document.getElementById("panel-entrega"));
   LISTAS_TRABAJOS.forEach(({ tipo, contenedor }) => {
     const lista = document.getElementById(contenedor);
     if (!lista) return;
     trabajosPintados[tipo].forEach((item) => {
       const tarjeta = lista.querySelector("#" + CSS.escape(tipo + "-" + item.id));
-      if (tarjeta) tarjeta.dataset.estadoFiltro = estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo);
+      if (!tarjeta) return;
+      const estado = estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo);
+      tarjeta.dataset.estadoFiltro = estado;
+      // Botón Entregar en toda tarjeta Por hacer o Vencida (no en Entregadas),
+      // solo en las páginas que traen el panel (hoy T2).
+      if (conPanelEntrega && estado !== "entregado") agregarBotonEntregar(tarjeta, tipo, item);
     });
   });
 
@@ -14195,6 +14414,24 @@ function liberarDestinoDelFiltro(destino) {
   return true;
 }
 
+// Botón "Entregar" en el cuerpo de una tarjeta de Trabajos (no en su
+// <summary>). Es un enlace a #entrega (respaldo: sin JS o sin panel baja al
+// formulario) que activarPanelEntrega() convierte en apertura del panel
+// (data-panel-entrega="tipo:id"). Idempotente: dos renderizarTodo()
+// solapados, o la tarjeta del trabajo más próximo (que ya lo trae), no
+// quedan con dos botones. Arriba de los botones que ya tiene la tarjeta
+// (instrucciones, material, hojas, Ver detalles); sin ninguno, al final.
+function agregarBotonEntregar(tarjeta, tipo, item) {
+  if (tarjeta.querySelector(":scope > .tarjeta__entregar")) return;
+  const entregar = document.createElement("a");
+  entregar.className = "boton-primario boton-primario--principal tarjeta__entregar";
+  entregar.href = "#entrega";
+  entregar.dataset.panelEntrega = tipo + ":" + item.id;
+  entregar.setAttribute("aria-haspopup", "dialog");
+  entregar.textContent = "Entregar";
+  tarjeta.insertBefore(entregar, tarjeta.querySelector(":scope > a, :scope > button"));
+}
+
 // A2-2e: en las prácticas solo se abre sola la tarjeta del trabajo más
 // próximo: elegirTrabajoProximo() con los mismos candidatos y grupo que los
 // contadores (la misma regla que "Lo que te toca ahora" de Inicio). Las
@@ -14228,18 +14465,12 @@ function abrirTrabajoProximo() {
   if (!tarjeta.dataset.trabajoProximo) {
     tarjeta.dataset.trabajoProximo = "true";
 
-    const entregar = document.createElement("a");
-    entregar.className = "boton-primario boton-primario--principal tarjeta__entregar";
-    entregar.href = "#entrega";
-    entregar.textContent = "Entregar";
-    // Arriba de los botones que ya tiene la tarjeta (instrucciones,
-    // material, hojas, Ver detalles); sin ninguno, al final.
-    tarjeta.insertBefore(entregar, tarjeta.querySelector(":scope > a, :scope > button"));
+    agregarBotonEntregar(tarjeta, tipo, item);
 
     if (estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo) === "vencido") {
       const nota = document.createElement("p");
       nota.className = "tarjeta__aviso-vencido";
-      nota.textContent = "Aunque haya vencido, todavía puedes entregarlo. Si ya enviaste, se actualiza en un momento.";
+      nota.textContent = "Aunque haya vencido, todavía puedes entregarlo. Si ya enviaste, puede tardar en verse: recarga la página para comprobarlo.";
       tarjeta.appendChild(nota);
     }
   }
@@ -28647,6 +28878,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   activarCierreModalDetalle();
   activarCierreModalDemo();
   activarInterceptorEntregaDemo();
+  activarPanelEntrega();
   await inicializarPopupBienvenidaIndex();
 
   // El formulario de contacto solo existe en la portada (index.html).
