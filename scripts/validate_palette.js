@@ -38,6 +38,12 @@ const PARES_CONTRASTE = [
     nota: "Franja de la secuencia activa: borde izquierdo de 6px (no texto, 3:1) contra el tinte del tema",
   },
   {
+    fg: "--color-texto",
+    bg: "--color-fondo",
+    tamano: "normal",
+    nota: "Pestañas de secuencia (.tablist-secuencias__tab--secuencia) no elegidas: 'Secuencia N', nombre y estado sobre el fondo; la elegida usa --secuencia-fondo (par de arriba)",
+  },
+  {
     fg: "--color-primario-texto",
     bg: "--color-primario",
     tamano: "grande",

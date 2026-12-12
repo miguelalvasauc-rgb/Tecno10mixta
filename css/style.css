@@ -5071,6 +5071,45 @@ summary {
   color: var(--color-texto);
 }
 
+/* Pestañas de secuencia de 3 filas (Estudiar y Trabajos, ver
+   construirPestanaSecuencia): ícono + "Secuencia N", nombre corto en negrita y
+   estado (ícono + palabra). Todo en --color-texto; la elegida lleva el tinte
+   --secuencia-fondo y la línea de --color-borde-activo (pares ya validados).
+   La lista hace scroll interno, nunca la página. */
+.tablist-secuencias__tab--secuencia {
+  min-width: 6.5rem;
+  min-height: 44px;
+  gap: 0.1rem;
+  border-radius: var(--radio-md) var(--radio-md) 0 0;
+}
+
+.tablist-secuencias__tab-secuencia,
+.tablist-secuencias__tab-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--tamano-fuente-encabezado-tabla);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.tablist-secuencias__tab-estado[hidden] {
+  display: none;
+}
+
+.tablist-secuencias__tab--secuencia .tablist-secuencias__tab-conteo {
+  color: var(--color-texto);
+}
+
+.tablist-secuencias__tab--secuencia.tablist-secuencias__tab--activo {
+  background-color: var(--secuencia-fondo);
+  border-bottom-color: var(--color-borde-activo);
+}
+
+:root .tablist-secuencias__tab--secuencia.tablist-secuencias__tab--activo .tablist-secuencias__tab-titulo {
+  color: var(--color-texto);
+}
+
 /* Grupo no seleccionado en modo "pestañas" — el <details> sigue
    open=true (contenido en el DOM, accesible/imprimible), solo se oculta
    visualmente. */

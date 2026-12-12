@@ -6306,6 +6306,7 @@ function rellenarFranjaSecuencia(linea, activa) {
 // El estado llega después (renderizarTemaSemana es asíncrona): repinta las
 // franjas que ya existan sin volver a renderizar las secciones.
 function refrescarFranjasSecuenciaEstudiar() {
+  refrescarPestanasSecuencia();
   const lineas = document.querySelectorAll(".secuencia-activa");
   if (lineas.length === 0) return; // aún no se pintan: nacerán con el estado ya puesto
   const activa = asegurarSecuenciaEstudiar();
@@ -6941,6 +6942,72 @@ function actualizarControlesVistaSecuencias() {
   });
 }
 
+// Pestañas de secuencia de 3 filas (Estudiar y Trabajos): ícono + "Secuencia N",
+// nombre corto en negrita y estado con ícono + palabra (Terminada / Actual /
+// Próxima; sin estadoSecuencias no hay tercera fila). Rellena "tab" y devuelve
+// true; con un título sin "Secuencia N" devuelve false y no toca nada.
+// "conTitulo": el llamador pone el título completo en tab.title (Temario),
+// que numeroDeSecuencia(tab.title) necesita; aquí no se modifica.
+// En Trabajos se conserva el conteo ("2 de 3 completadas") como última fila.
+function construirPestanaSecuencia(tab, tituloGrupo, conteoGrupo, conTitulo) {
+  const numero = numeroDeSecuencia(tituloGrupo);
+  if (!numero) return false;
+  tab.classList.add("tablist-secuencias__tab--secuencia");
+  tab.dataset.secuencia = numero;
+
+  const fila = document.createElement("span");
+  fila.className = "tablist-secuencias__tab-secuencia";
+  if (ICONOS_SVG["seq-" + numero]) fila.appendChild(crearIconoSvg("seq-" + numero, 16));
+  fila.append("Secuencia " + numero);
+
+  const nombre = document.createElement("span");
+  nombre.className = "tablist-secuencias__tab-titulo";
+  nombre.textContent = NOMBRE_CORTO_SECUENCIA[numero] || NOMBRE_COMPLETO_SECUENCIA[numero] || "";
+
+  const estado = document.createElement("span");
+  estado.className = "tablist-secuencias__tab-estado";
+  estado.hidden = true;
+
+  tab.append(fila, nombre, estado);
+  if (!conTitulo && conteoGrupo) {
+    const conteo = document.createElement("span");
+    conteo.className = "tablist-secuencias__tab-conteo";
+    conteo.textContent = conteoGrupo;
+    tab.appendChild(conteo);
+  }
+  rellenarEstadoPestana(tab);
+  return true;
+}
+
+// Tercera fila de la pestaña según estadoSecuencias; nunca solo color: ícono
+// + palabra. Se llama al crear la pestaña y cuando llega el estado.
+function rellenarEstadoPestana(tab) {
+  const estado = tab.querySelector(".tablist-secuencias__tab-estado");
+  if (!estado) return;
+  const datos = estadoSecuencias ? ESTADO_FRANJA_SECUENCIA[estadoSecuencias[tab.dataset.secuencia]] : null;
+  estado.hidden = !datos;
+  if (datos) estado.replaceChildren(crearIconoSvg(datos.icono, 14), datos.palabra);
+  else estado.replaceChildren();
+}
+
+function refrescarPestanasSecuencia() {
+  document.querySelectorAll(".tablist-secuencias__tab--secuencia").forEach(rellenarEstadoPestana);
+}
+
+// Con 9 pestañas la lista hace scroll interno (nunca la página): la elegida
+// se centra dentro de la lista. Solo mueve scrollLeft de la lista, así que no
+// desplaza la página (scrollIntoView sí lo haría).
+function mostrarPestanaElegida(tablist, tab) {
+  if (!tab || tablist.scrollWidth <= tablist.clientWidth) return;
+  const caja = tab.getBoundingClientRect();
+  const lista = tablist.getBoundingClientRect();
+  if (!caja.width) return; // oculta (display none): no hay medidas
+  tablist.scrollTo({
+    left: tablist.scrollLeft + (caja.left - lista.left) - (lista.width - caja.width) / 2,
+    behavior: "instant",
+  });
+}
+
 // Muestra el grupo "indiceSeleccionado" y oculta el resto (clase
 // "grupo--oculto-por-tab"); actualiza aria-selected + tabIndex (roving
 // tabindex: solo la pestaña activa es alcanzable con Tab, el resto se
@@ -6958,6 +7025,7 @@ function seleccionarGrupoEnModoPestanas(contenedor, tablist, indiceSeleccionado)
     tab.classList.toggle("tablist-secuencias__tab--activo", seleccionado);
     tab.tabIndex = seleccionado ? 0 : -1;
   });
+  mostrarPestanaElegida(tablist, tablist.children[indiceSeleccionado]);
 
   // Solo el Temario de Estudiar: sus pestañas son el control de la secuencia
   // activa de toda la página. Trabajos no pasa por aquí (otro id).
@@ -7051,20 +7119,30 @@ function aplicarModoVistaSecuencia(idContenedor, opciones = {}) {
       grupo.setAttribute("aria-labelledby", tab.id);
     }
 
-    const tituloTab = document.createElement("span");
-    tituloTab.className = "tablist-secuencias__tab-titulo";
-    tituloTab.textContent = titulo ? titulo.textContent : "";
-
-    const conteoTab = document.createElement("span");
-    conteoTab.className = "tablist-secuencias__tab-conteo";
-    conteoTab.textContent = conteo ? conteo.textContent : "";
-
-    if (opciones.etiquetaTab) {
-      tab.title = tituloTab.textContent;
-      tituloTab.textContent = opciones.etiquetaTab(tituloTab.textContent);
-      tab.append(tituloTab);
+    const textoTitulo = titulo ? titulo.textContent : "";
+    const textoConteo = conteo ? conteo.textContent : "";
+    // Pestaña de 3 filas (ícono + "Secuencia N", nombre, estado). Devuelve
+    // false cuando el grupo no es una secuencia ("Otras tareas"): entonces
+    // se arma la pestaña de texto de siempre.
+    const construirTab = opciones.construirTab || construirPestanaSecuencia;
+    if (construirTab(tab, textoTitulo, textoConteo, Boolean(opciones.etiquetaTab))) {
+      if (opciones.etiquetaTab) tab.title = textoTitulo;
     } else {
-      tab.append(tituloTab, conteoTab);
+      const tituloTab = document.createElement("span");
+      tituloTab.className = "tablist-secuencias__tab-titulo";
+      tituloTab.textContent = textoTitulo;
+
+      const conteoTab = document.createElement("span");
+      conteoTab.className = "tablist-secuencias__tab-conteo";
+      conteoTab.textContent = textoConteo;
+
+      if (opciones.etiquetaTab) {
+        tab.title = tituloTab.textContent;
+        tituloTab.textContent = opciones.etiquetaTab(tituloTab.textContent);
+        tab.append(tituloTab);
+      } else {
+        tab.append(tituloTab, conteoTab);
+      }
     }
     tab.addEventListener("click", () => {
       seleccionarGrupoEnModoPestanas(contenedor, tablist, Number(tab.dataset.indice));
@@ -8338,6 +8416,19 @@ async function renderizarParaRepasar() {
     const [n, singular, plural] = dato;
     el.textContent = n === 1 ? "1 " + singular : n + " " + plural;
   });
+}
+
+// Trabajos (trimestre-N-practica.html): mismo estado de secuencias que Estudiar,
+// con la misma regla, para las pestañas. En Estudiar lo fija
+// renderizarTemaSemana(); aquí no hay "Tema de esta semana", así que se calcula
+// con el mismo helper y se repintan las pestañas ya creadas.
+async function actualizarEstadoSecuenciasTrabajos() {
+  if (!document.getElementById("contadores-trabajos")) return;
+  const contexto = await obtenerCandidatosTrimestreActual();
+  estadoSecuencias = contexto
+    ? estadoDeSecuencias(TRIMESTRE_ACTUAL, contexto.grupo, contexto.candidatos, numerosSecuenciaEstudiar())
+    : null;
+  refrescarFranjasSecuenciaEstudiar();
 }
 
 // Contexto de progreso del trimestre de la página para decidir "qué toca
@@ -14180,6 +14271,7 @@ async function renderizarTodo() {
   // Después de las dos de arriba: reutiliza calcularProgresoDetalladoPorTrimestre()
   // ya cacheada en vez de repetir las consultas.
   await renderizarTemaSemana();
+  await actualizarEstadoSecuenciasTrabajos();
   activarBotonEncuadreAnual();
   activarExpansionReglamento();
 }
