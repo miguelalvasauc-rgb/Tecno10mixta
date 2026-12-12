@@ -4598,6 +4598,17 @@ const ICONOS_SVG = {
   "circulo-check": '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
   "circulo-alerta": '<circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/>',
   "circulo-x": '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  // Un ícono por secuencia ("seq-N"), ver ICONOS_SVG["seq-" + número].
+  "seq-1": '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+  "seq-2": '<path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-3.5L15 14.5h-6L8.5 17H5a2 2 0 0 1-2-2z"/>',
+  "seq-3": '<path d="M5 20h8M9 20v-5"/><circle cx="9" cy="13" r="2"/><path d="M10.5 11.5L15 7"/><circle cx="16" cy="6" r="2"/><path d="M17.5 7.5L20 10M17.5 4.5L20 3"/>',
+  "seq-4": '<path d="M4 20h16M7 20v-7M12 20V6M17 20v-10"/>',
+  "seq-5": '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 14.5h16M10 10v9"/>',
+  "seq-6": '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
+  "seq-7": '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  "seq-8": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M10 12.5l-2 2 2 2M14 12.5l2 2-2 2"/>',
+  "seq-9": '<circle cx="12" cy="14" r="2"/><path d="M8 10a5.7 5.7 0 0 0 0 8M16 10a5.7 5.7 0 0 1 0 8M5 7.5a9.5 9.5 0 0 0 0 13M19 7.5a9.5 9.5 0 0 1 0 13"/>',
 };
 
 function crearIconoSvg(nombre, tamano = 20) {
@@ -5187,6 +5198,34 @@ function obtenerPendientesOrdenados(pendientes, grupo) {
 function elegirTrabajoProximo(trimestre, grupo, candidatos) {
   const pendientes = candidatos.filter(({ tipo, item }) => !itemEstaCompletado(tipo, item.id, trimestre));
   return obtenerPendientesOrdenados(pendientes, grupo)[0] || null;
+}
+
+// Estado de cada secuencia ("terminada" | "actual" | "proxima") a partir de la
+// MISMA regla que "Lo que te toca ahora" de Inicio: la secuencia del trabajo
+// que devuelve elegirTrabajoProximo() es la actual (el vencido más antiguo
+// cuenta); las de número menor están terminadas y las de número mayor son
+// próximas. Sin pendientes ("Estás al día") todas están terminadas.
+// numeros: números de secuencia del trimestre (texto, ver numerosSecuenciaEstudiar).
+// Devuelve { [número]: estado } o null si no hay base para decirlo: sin
+// secuencias, pendientes sin fecha o trabajo próximo sin número de secuencia.
+// Sin DOM; el llamador decide cuándo aplica (sesión, grupo 3C/3E, trimestre
+// desbloqueado).
+function estadoDeSecuencias(trimestre, grupo, candidatos, numeros) {
+  if (!numeros || numeros.length === 0) return null;
+  const proximo = elegirTrabajoProximo(trimestre, grupo, candidatos);
+  const hayPendientes = candidatos.some(({ tipo, item }) => !itemEstaCompletado(tipo, item.id, trimestre));
+  let actual = null;
+  if (proximo) {
+    actual = Number(numeroDeSecuencia(proximo.item.secuencia));
+    if (!actual) return null;
+  } else if (hayPendientes) {
+    return null; // pendientes sin fecha: nada que decir
+  }
+  const estados = {};
+  numeros.forEach((numero) => {
+    estados[numero] = actual === null || Number(numero) < actual ? "terminada" : Number(numero) === actual ? "actual" : "proxima";
+  });
+  return estados;
 }
 
 // A2-2d: estado de un trabajo para los contadores de Trabajos y su filtro
@@ -5910,6 +5949,8 @@ async function renderizarTemario() {
       titulo.textContent = item.titulo;
       const descripcion = document.createElement("p");
       descripcion.textContent = item.descripcion;
+      const etiquetaTema = crearEtiquetaTema(numeroDeSecuencia(item.unidad), item.id);
+      if (etiquetaTema) info.appendChild(etiquetaTema);
       info.append(titulo, descripcion);
 
       // Piloto SOLO trimestre-1.html: flip 3D en vez del botón "Ver
@@ -5965,6 +6006,59 @@ const NOMBRE_CORTO_SECUENCIA = {
   9: "IoT",
 };
 
+// Nombre completo (sin emoji) para la franja de la secuencia activa. Mismo
+// criterio que NOMBRE_CORTO_SECUENCIA: va por número, no se deriva del texto.
+const NOMBRE_COMPLETO_SECUENCIA = {
+  1: "Inteligencia Artificial",
+  2: "Realidad Virtual",
+  3: "Robótica",
+  4: "Ciencia de Datos",
+  5: "Hojas de Cálculo",
+  6: "Seguridad Digital",
+  7: "Soluciones Digitales",
+  8: "Diseño Web",
+  9: "Prototipos Tecnológicos e IoT",
+};
+
+// Posición (1, 2, 3…) de un tema dentro de SU secuencia: los ids "tmT-N" van
+// numerados en todo el trimestre (tm2-4 es el primer tema de la Secuencia 5),
+// así que el "Tema N" visible se cuenta aparte. null si el id no se encuentra.
+function numeroTemaEnSecuencia(temaId) {
+  const trimestre = (String(temaId).match(/^tm(\d+)-/) || [])[1];
+  const temas = DATOS_TEMARIO[trimestre] || [];
+  const tema = temas.find((t) => t.id === temaId);
+  if (!tema) return null;
+  const numero = numeroDeSecuencia(tema.unidad);
+  return temas.filter((t) => numeroDeSecuencia(t.unidad) === numero).findIndex((t) => t.id === temaId) + 1;
+}
+
+// Etiqueta "S5 · Tema 2" con el ícono pequeño de la secuencia. Reutiliza la
+// insignia neutra .badge-formato (contorno, texto suave) para no competir con
+// la de grupo ni con los colores de estado. Sin temaId (o sin tema en el
+// temario) queda solo "S5"; sin número de secuencia no hay etiqueta (null).
+function crearEtiquetaTema(numeroSecuencia, temaId) {
+  if (!numeroSecuencia) return null;
+  const posicion = temaId ? numeroTemaEnSecuencia(temaId) : null;
+  const etiqueta = document.createElement("span");
+  etiqueta.className = "badge-formato badge-tema";
+  etiqueta.setAttribute(
+    "aria-label",
+    "Secuencia " + numeroSecuencia + (posicion ? ", tema " + posicion : "")
+  );
+  const texto = document.createElement("span");
+  texto.setAttribute("aria-hidden", "true");
+  texto.textContent = "S" + numeroSecuencia + (posicion ? " · Tema " + posicion : "");
+  etiqueta.append(crearIconoSvg("seq-" + numeroSecuencia, 14), texto);
+  return etiqueta;
+}
+
+// Añade la etiqueta a la cabecera de una tarjeta de Trabajos si el ítem
+// pertenece a una secuencia (item.secuencia = "… Secuencia N — …").
+function agregarEtiquetaTema(cabecera, item) {
+  const etiqueta = crearEtiquetaTema(numeroDeSecuencia(item.secuencia), item.temaId);
+  if (etiqueta) cabecera.appendChild(etiqueta);
+}
+
 function etiquetaPestanaTemario(tituloUnidad) {
   const coincidencia = String(tituloUnidad).match(/Secuencia\s+(\d+)/);
   if (!coincidencia) return tituloUnidad;
@@ -5998,6 +6092,9 @@ const CLAVE_SECUENCIA_ESTUDIAR = "secuenciaEstudiarT"; // + número de trimestre
 let secuenciaEstudiar = null; // número de secuencia (texto) que muestra la página
 let secuenciaEstudiarElegida = false; // el alumno ya eligió en esta carga
 let secuenciaTemaSemanaAplicada = false;
+// { [número de secuencia]: "terminada" | "actual" | "proxima" } o null (sin
+// estado). Lo fija renderizarTemaSemana(); ver estadoDeSecuencias().
+let estadoSecuencias = null;
 
 function numeroDeSecuencia(texto) {
   const coincidencia = String(texto ?? "").match(/Secuencia\s+(\d+)/);
@@ -7420,6 +7517,7 @@ async function renderizarTareas() {
       cabecera.appendChild(titulo);
       cabecera.appendChild(crearBadgeGrupo(item.grupo));
       cabecera.appendChild(crearBadgeFormato(item.formatoEntrega));
+      agregarEtiquetaTema(cabecera, item);
 
       const fecha = document.createElement("p");
       fecha.className = "tarjeta__fecha";
@@ -7800,6 +7898,7 @@ async function renderizarActividades() {
       cabecera.appendChild(titulo);
       cabecera.appendChild(crearBadgeGrupo(item.grupo));
       cabecera.appendChild(crearBadgeFormato(item.formatoEntrega));
+      agregarEtiquetaTema(cabecera, item);
 
       const fecha = document.createElement("p");
       fecha.className = "tarjeta__fecha";
@@ -7960,6 +8059,7 @@ async function renderizarProyectos() {
       cabecera.appendChild(insignia);
       cabecera.appendChild(crearBadgeGrupo(item.grupo));
       cabecera.appendChild(crearBadgeFormato(item.formatoEntrega));
+      agregarEtiquetaTema(cabecera, item);
 
       const fecha = document.createElement("p");
       fecha.className = "tarjeta__fecha";
@@ -8207,6 +8307,7 @@ async function renderizarTemaSemana() {
   if (!seccion) return;
   // Se oculta solo al salir sin tarjeta; al repintar con tarjeta no parpadea.
   const ocultar = () => {
+    estadoSecuencias = null;
     seccion.hidden = true;
   };
 
@@ -8230,6 +8331,7 @@ async function renderizarTemaSemana() {
   const proximo = elegirTrabajoProximo(TRIMESTRE_ACTUAL, grupo, candidatos);
   const hayPendientes = candidatos.some(({ tipo, item }) => !itemEstaCompletado(tipo, item.id, TRIMESTRE_ACTUAL));
   if (!proximo && hayPendientes) return ocultar(); // pendientes sin fecha: nada que destacar
+  estadoSecuencias = estadoDeSecuencias(TRIMESTRE_ACTUAL, grupo, candidatos, numerosSecuenciaEstudiar());
 
   const titulo = document.getElementById("tema-semana-titulo");
   const tarjeta = document.createElement("div");

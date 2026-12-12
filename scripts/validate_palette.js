@@ -20,6 +20,12 @@ const RUTA_CSS = path.join(__dirname, "..", "css", "style.css");
 // ---------------------------------------------------------------------
 const PARES_CONTRASTE = [
   {
+    fg: "--color-texto-suave",
+    bg: "--color-superficie",
+    tamano: "normal",
+    nota: "Etiqueta 'S5 · Tema N' (.badge-tema, 12px bold) sobre las tarjetas del Temario (.tarjeta-temario) y de Trabajos (.tarjeta)",
+  },
+  {
     fg: "--color-primario-texto",
     bg: "--color-primario",
     tamano: "grande",

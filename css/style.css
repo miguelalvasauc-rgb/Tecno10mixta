@@ -5562,6 +5562,18 @@ summary {
   color: var(--color-texto-suave);
 }
 
+/* Etiqueta "S5 · Tema N": misma insignia neutra, con el ícono de la secuencia
+   a la izquierda. El ícono hereda el color del texto (currentColor). */
+.badge-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.badge-tema .icono-svg {
+  flex-shrink: 0;
+}
+
 .badge-estado {
   display: inline-block;
   font-size: var(--tamano-fuente-encabezado-tabla);
