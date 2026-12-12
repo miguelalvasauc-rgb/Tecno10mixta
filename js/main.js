@@ -4883,7 +4883,7 @@ function reintentarCargaProgreso() {
     // nodo nuevo. En ambos casos se limpia el contenedor recordado.
     if (estadoCargaProgreso === "listo" && contenedorFocoReintento && focoLibreEn(contenedorFocoReintento)) {
       const titulo = contenedorFocoReintento.id === "aviso-progreso-trabajos"
-        ? document.querySelector("#proximas-fechas-trimestre h2")
+        ? document.querySelector("#proximas-fechas-trimestre h2") || document.getElementById("lateral-fechas-titulo")
         : (contenedorFocoReintento.closest("section") || document).querySelector("h2") ||
           document.querySelector("main h2");
       enfocarTemporalmente(titulo);

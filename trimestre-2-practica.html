@@ -121,15 +121,6 @@
     <p id="filtro-trabajos-vacio" class="sin-resultados filtro-trabajos-vacio" hidden></p>
     <p id="aviso-filtro-trabajos" class="sr-only" aria-live="polite"></p>
 
-    <!-- ===================== PRÓXIMAS FECHAS ===================== -->
-    <section id="proximas-fechas-trimestre" class="seccion" data-indice="Próximas fechas">
-      <div class="seccion__encabezado">
-        <h2>📅 Próximas fechas</h2>
-        <p>Todas tus tareas, actividades y proyectos de este trimestre, ordenados por fecha de entrega.</p>
-      </div>
-      <div id="contenedor-proximas-fechas-trimestre" aria-live="polite"></div>
-    </section>
-
     <!-- Vista de Trabajos (opción G): pestañas Tareas | Actividades | Proyectos.
          Contenedor estático, vacío sin JS (entonces las 3 secciones se ven apiladas
          como siempre); lo llena pintarVistaTrabajos() en js/main.js y solo muestra
@@ -189,6 +180,31 @@
       <div id="contenedor-tareas" class="cuadricula" aria-live="polite"></div>
     </section>
 
+    <!-- ===================== ACTIVIDADES ===================== -->
+    <section id="actividades" class="seccion" data-indice="Actividades">
+      <div class="seccion__encabezado">
+        <h2>Actividades de clase</h2>
+        <p>Ejercicios y dinámicas que se realizan durante la sesión.</p>
+      </div>
+      <!-- Progreso personal: mismo patrón que en Tareas (ver claveProgreso
+           en js/main.js). -->
+      <div id="resumen-progreso-actividades" class="resumen-progreso" aria-live="polite"></div>
+      <div id="contenedor-actividades" class="cuadricula" aria-live="polite"></div>
+    </section>
+
+    <!-- ===================== PROYECTOS ===================== -->
+    <section id="proyectos" class="seccion seccion--alterna" data-indice="Proyectos">
+      <div class="seccion__encabezado">
+        <h2>Proyectos</h2>
+        <p>Proyectos en curso durante el trimestre.</p>
+      </div>
+      <!-- Progreso personal: mismo patrón que en Tareas/Actividades (ver
+           claveProgreso en js/main.js). Es independiente del "avance"
+           estático de cada proyecto, que sigue viniendo de DATOS_PROYECTOS. -->
+      <div id="resumen-progreso-proyectos" class="resumen-progreso" aria-live="polite"></div>
+      <div id="contenedor-proyectos" class="cuadricula" aria-live="polite"></div>
+    </section>
+
     <!-- ===================== ENTREGA DE TRABAJOS ===================== -->
     <section id="entrega" class="seccion" data-indice="Entrega">
       <div class="seccion__encabezado">
@@ -240,31 +256,6 @@
         <p>✍️💻 Cada trabajo se entrega en papel o en archivo digital: fíjate en su etiqueta ✍️ Físico o 💻 Digital.</p>
       </div>
       <div id="contenedor-rubricas" class="cuadricula" aria-live="polite"></div>
-    </section>
-
-    <!-- ===================== ACTIVIDADES ===================== -->
-    <section id="actividades" class="seccion" data-indice="Actividades">
-      <div class="seccion__encabezado">
-        <h2>Actividades de clase</h2>
-        <p>Ejercicios y dinámicas que se realizan durante la sesión.</p>
-      </div>
-      <!-- Progreso personal: mismo patrón que en Tareas (ver claveProgreso
-           en js/main.js). -->
-      <div id="resumen-progreso-actividades" class="resumen-progreso" aria-live="polite"></div>
-      <div id="contenedor-actividades" class="cuadricula" aria-live="polite"></div>
-    </section>
-
-    <!-- ===================== PROYECTOS ===================== -->
-    <section id="proyectos" class="seccion seccion--alterna" data-indice="Proyectos">
-      <div class="seccion__encabezado">
-        <h2>Proyectos</h2>
-        <p>Proyectos en curso durante el trimestre.</p>
-      </div>
-      <!-- Progreso personal: mismo patrón que en Tareas/Actividades (ver
-           claveProgreso en js/main.js). Es independiente del "avance"
-           estático de cada proyecto, que sigue viniendo de DATOS_PROYECTOS. -->
-      <div id="resumen-progreso-proyectos" class="resumen-progreso" aria-live="polite"></div>
-      <div id="contenedor-proyectos" class="cuadricula" aria-live="polite"></div>
     </section>
 
     <!-- ===================== FILTRO BURBUJA (práctica, Secuencia 4) =====================
