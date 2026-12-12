@@ -7535,6 +7535,9 @@ function activarAperturaPlegablesPorAncla() {
   // sola vez. "instant" (como sostenerAnclaEnCarga) para no heredar el
   // scroll-behavior: smooth del CSS ni animar con movimiento reducido.
   window.addEventListener("hashchange", () => {
+    // Primero la vista de Trabajos (pestaña y chip del destino): el salto
+    // nativo ya pasó con el destino oculto, así que luego se recoloca.
+    const reveladoEnVista = mostrarDestinoEnVistaTrabajos(window.location.hash);
     const destino = obtenerDestinoDeAncla(window.location.hash);
     if (!destino) {
       // Un ítem de otra secuencia de Estudiar existe, solo no está pintado:
@@ -7548,7 +7551,7 @@ function activarAperturaPlegablesPorAncla() {
     const estabaCerrado = Boolean(plegableCerradoDeDestino(destino));
     if (estabaCerrado) abrirPlegableDeAncla(window.location.hash);
     const teniaEntrada = quitarEntradaDeDestino(destino);
-    if (liberado || estabaCerrado || teniaEntrada) {
+    if (reveladoEnVista || liberado || estabaCerrado || teniaEntrada) {
       destino.scrollIntoView({ behavior: "instant", block: "start" });
     }
     // El salto nativo mueve la vista pero no el foco: se lleva al destino
@@ -7580,6 +7583,7 @@ function activarAperturaPlegablesPorAncla() {
       // Antes del salto nativo: así el desplazamiento (suave o no) ya se
       // calcula sin los 32 px de la animación de entrada y el hashchange de
       // después no tiene nada que corregir.
+      mostrarDestinoEnVistaTrabajos(url.hash);
       liberarDestinoDelFiltro(obtenerDestinoDeAncla(url.hash));
       const destinoClic = abrirPlegableDeAncla(url.hash);
       if (destinoClic) quitarEntradaDeDestino(destinoClic);
@@ -7598,15 +7602,19 @@ function activarAperturaPlegablesPorAncla() {
   // (c) Carga con #ancla (navigate, reload o back_forward): se abre ya, sin
   // desplazar. En "navigate" sostenerAnclaEnCarga() coloca el destino; en
   // reload/back_forward el navegador restaura la posición guardada.
-  if (window.location.hash.length > 1) abrirPlegableDeAncla(window.location.hash);
+  if (window.location.hash.length > 1) {
+    mostrarDestinoEnVistaTrabajos(window.location.hash);
+    abrirPlegableDeAncla(window.location.hash);
+  }
 
   // (d) "Atrás" desde otra página con la página restaurada de la bfcache: el
   // filtro de los contadores sigue como se dejó y no hay hashchange. Si
   // oculta la tarjeta del #ancla, se quita (A2-2f) y se lleva a ella.
   window.addEventListener("pageshow", (evento) => {
     if (!evento.persisted) return;
+    const reveladoEnVista = mostrarDestinoEnVistaTrabajos(window.location.hash);
     const destino = obtenerDestinoDeAncla(window.location.hash);
-    if (destino && liberarDestinoDelFiltro(destino)) {
+    if (destino && (liberarDestinoDelFiltro(destino) || reveladoEnVista)) {
       abrirPlegableDeAncla(window.location.hash);
       destino.scrollIntoView({ behavior: "instant", block: "start" });
     }
@@ -14359,6 +14367,7 @@ function aplicarFiltroTrabajos() {
   if (filtro || filtroTrabajosAplicado) silenciarListasTrabajos();
 
   let visiblesTotal = 0;
+  const visiblesPorSeccion = {};
   LISTAS_TRABAJOS.forEach(({ contenedor: idContenedor, seccion: idSeccion }) => {
     const contenedor = document.getElementById(idContenedor);
     const seccion = document.getElementById(idSeccion);
@@ -14399,7 +14408,9 @@ function aplicarFiltroTrabajos() {
         enlace.hidden = seccionVacia;
       });
     visiblesTotal += visiblesLista;
+    visiblesPorSeccion[idSeccion] = visiblesLista;
   });
+  saltarPestanaVaciaPorFiltro(visiblesPorSeccion);
 
   const vacio = document.getElementById("filtro-trabajos-vacio");
   if (vacio) {
@@ -14480,6 +14491,8 @@ const TIPOS_VISTA_TRABAJOS = [
   { tipo: "proyecto", etiqueta: "Proyectos" },
 ];
 let tipoVistaTrabajos = "tarea";
+let tipoElegidoAManoConFiltro = null;
+let anclaInicialVistaAplicada = false;
 
 // Número de la pestaña y su palabra, o null si todavía no se puede decir (el
 // progreso carga o falló: nunca un "0" falso). Pendientes = por hacer + vencidos
@@ -14499,10 +14512,12 @@ function conteoPestanaTrabajos(tipo) {
   return { numero: items.length, palabra: "en total" };
 }
 
-function seleccionarTipoVistaTrabajos(tipo, { enfocar = false } = {}) {
+function seleccionarTipoVistaTrabajos(tipo, { enfocar = false, manual = false } = {}) {
   const vista = document.getElementById("vista-trabajos");
   if (!vista || !TIPOS_VISTA_TRABAJOS.some((entrada) => entrada.tipo === tipo)) return;
   tipoVistaTrabajos = tipo;
+  // Elegida a mano con un filtro de estado activo: no se le quita (ver saltarPestanaVaciaPorFiltro).
+  if (manual) tipoElegidoAManoConFiltro = filtroTrabajosActivo;
 
   vista.querySelectorAll('[role="tab"]').forEach((tab) => {
     const activa = tab.dataset.tipo === tipo;
@@ -14616,6 +14631,63 @@ function aplicarSecuenciaVistaTrabajos() {
   });
 }
 
+// Revela, en la vista de Trabajos con pestañas, el destino de un #ancla: activa
+// la pestaña de tipo (#tareas, #actividades, #proyectos o cualquier id dentro
+// de esas secciones) y, para #tarea-ID / #actividad-ID / #proyecto-ID, el chip
+// de la secuencia del propio ítem (trabajosPintados). Para #tareas,
+// #actividades y #proyectos solo cambia la pestaña, sin tocar el chip. Corre
+// ANTES de los manejadores que abren plegables y desplazan, para revelar
+// primero y que ellos desplacen después. Devuelve si cambió algo (así quien
+// llama sabe que debe recolocar el scroll). Sin #vista-trabajos no hace nada.
+function mostrarDestinoEnVistaTrabajos(hash) {
+  if (!document.getElementById("vista-trabajos")) return false;
+  const destino = obtenerDestinoDeAncla(hash);
+  const seccion = destino && destino.closest("#tareas, #actividades, #proyectos");
+  if (!seccion) return false;
+  const entrada = LISTAS_TRABAJOS.find((lista) => lista.seccion === seccion.id);
+  if (!entrada) return false;
+
+  let cambio = false;
+  if (tipoVistaTrabajos !== entrada.tipo) {
+    seleccionarTipoVistaTrabajos(entrada.tipo);
+    cambio = true;
+  }
+  if (destino.id !== seccion.id) {
+    // Ir a un ítem concreto cuenta como elección: la decisión inicial del chip
+    // ya no debe esconder ese ítem cuando llegue el progreso.
+    secuenciaVistaDecidida = true;
+  }
+  if (destino.id !== seccion.id && secuenciaVistaTrabajos !== "todas") {
+    const item = (trabajosPintados[entrada.tipo] || []).find((candidato) => entrada.tipo + "-" + candidato.id === destino.id);
+    const numero = item ? numeroDeSecuencia(item.secuencia) : null;
+    if (numero && numero !== secuenciaVistaTrabajos) {
+      seleccionarSecuenciaVistaTrabajos(numero);
+      cambio = true;
+    }
+  }
+  return cambio;
+}
+
+// Si el filtro de estado (A2) deja vacía la pestaña activa, pasa a la primera
+// pestaña con resultados. Solo se evalúa al aplicar el filtro, nunca al pulsar
+// una pestaña, y no actúa si el alumno eligió a mano esa pestaña con este mismo
+// filtro: así no hay bucle ni sacudidas. Quitar o cambiar el filtro lo rearma.
+function saltarPestanaVaciaPorFiltro(visiblesPorSeccion) {
+  if (!document.getElementById("vista-trabajos")) return;
+  if (!filtroTrabajosActivo) {
+    tipoElegidoAManoConFiltro = null;
+    return;
+  }
+  if (tipoElegidoAManoConFiltro === filtroTrabajosActivo) return;
+  const actual = LISTAS_TRABAJOS.find((lista) => lista.tipo === tipoVistaTrabajos);
+  if (!actual || visiblesPorSeccion[actual.seccion] > 0) return;
+  const destino = TIPOS_VISTA_TRABAJOS.find(({ tipo }) => {
+    const lista = LISTAS_TRABAJOS.find((entrada) => entrada.tipo === tipo);
+    return lista && visiblesPorSeccion[lista.seccion] > 0;
+  });
+  if (destino) seleccionarTipoVistaTrabajos(destino.tipo);
+}
+
 function pintarVistaTrabajos() {
   const vista = document.getElementById("vista-trabajos");
   if (!vista) return;
@@ -14646,7 +14718,7 @@ function pintarVistaTrabajos() {
       conteo.hidden = true;
       tab.append(nombre, conteo);
 
-      tab.addEventListener("click", () => seleccionarTipoVistaTrabajos(tipo));
+      tab.addEventListener("click", () => seleccionarTipoVistaTrabajos(tipo, { manual: true }));
       tablist.appendChild(tab);
     });
 
@@ -14662,7 +14734,7 @@ function pintarVistaTrabajos() {
         : evento.key === "End" ? ultimo
         : evento.key === "ArrowRight" ? (indice + 1) % (ultimo + 1)
         : (indice + ultimo) % (ultimo + 1);
-      seleccionarTipoVistaTrabajos(TIPOS_VISTA_TRABAJOS[siguiente].tipo, { enfocar: true });
+      seleccionarTipoVistaTrabajos(TIPOS_VISTA_TRABAJOS[siguiente].tipo, { enfocar: true, manual: true });
     });
     vista.appendChild(tablist);
   }
@@ -14679,6 +14751,12 @@ function pintarVistaTrabajos() {
   });
 
   seleccionarTipoVistaTrabajos(tipoVistaTrabajos);
+  // Carga directa con #hash: las tarjetas existen desde este primer render, no
+  // antes. Una sola vez; después manda lo que elija el alumno.
+  if (!anclaInicialVistaAplicada && window.location.hash.length > 1) {
+    anclaInicialVistaAplicada = true;
+    mostrarDestinoEnVistaTrabajos(window.location.hash);
+  }
   decidirSecuenciaInicialVistaTrabajos();
   pintarChipsSecuenciaVistaTrabajos();
   aplicarSecuenciaVistaTrabajos();
