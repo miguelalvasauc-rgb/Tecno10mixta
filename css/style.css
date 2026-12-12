@@ -2177,6 +2177,93 @@ a {
   }
 }
 
+/* ---------- Pestañas de tipo de Trabajos (#vista-trabajos) ----------
+   Tareas | Actividades | Proyectos (ver pintarVistaTrabajos() en js/main.js).
+   Solo en páginas que traen el contenedor (T2). Mismo criterio que las pestañas
+   del Temario: todo el texto en --color-texto; la elegida lleva el tinte
+   --secuencia-fondo y la línea de --color-borde-activo (pares ya validados:
+   texto sobre fondo y sobre --secuencia-fondo). Sin color nuevo. */
+.tabs-trabajos:empty {
+  display: none;
+}
+
+.tabs-trabajos {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 0;
+}
+
+.tabs-trabajos__lista {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.tabs-trabajos__tab {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: max-content;
+  min-height: 48px;
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabs-trabajos__tab:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: -3px;
+}
+
+.tabs-trabajos__tab--activo {
+  border-bottom-color: var(--color-borde-activo);
+  background-color: var(--secuencia-fondo);
+}
+
+.tabs-trabajos__conteo {
+  min-width: 1.5rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 700;
+  text-align: center;
+}
+
+.tabs-trabajos__conteo[hidden] {
+  display: none;
+}
+
+/* Solo una sección de Trabajos a la vez. Clase propia, no [hidden]: el filtro
+   de estado (aplicarFiltroTrabajos) ya usa [hidden] en estas mismas secciones. */
+.seccion--oculta-por-tipo {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .tabs-trabajos {
+    padding: 1rem 1rem 0;
+  }
+}
+
+@media print {
+  .tabs-trabajos {
+    display: none;
+  }
+
+  .seccion--oculta-por-tipo {
+    display: block;
+  }
+}
+
 /* A2-2: contadores de Trabajos (#contadores-trabajos, trimestre-N-practica.html),
    dentro de <main> antes de Próximas fechas. Mismo ancho y márgenes que
    .aviso-progreso-trabajos. Ocultos con [data-oculto] (no con [hidden]: la

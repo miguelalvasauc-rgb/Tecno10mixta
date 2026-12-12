@@ -14463,6 +14463,125 @@ function liberarDestinoDelFiltro(destino) {
   return true;
 }
 
+/* ---------------------------------------------------------
+   Vista de Trabajos con pestañas (opción G, solo páginas con #vista-trabajos:
+   hoy trimestre-2-practica.html). Pestañas Tareas | Actividades | Proyectos con
+   conteo; solo se muestra una de las 3 secciones a la vez (clase
+   .seccion--oculta-por-tipo en #tareas/#actividades/#proyectos, que siguen
+   siendo secciones directas de <main>). No usa [hidden]: aplicarFiltroTrabajos()
+   lo usa para el filtro de estado. Sin persistencia: siempre abre en Tareas;
+   solo las anclas deciden otra cosa. Las tarjetas se reconstruyen en cada
+   renderizarTodo(), así que pintarVistaTrabajos() se vuelve a llamar tras cada
+   una y reaplica la selección.
+   --------------------------------------------------------- */
+const TIPOS_VISTA_TRABAJOS = [
+  { tipo: "tarea", etiqueta: "Tareas" },
+  { tipo: "actividad", etiqueta: "Actividades" },
+  { tipo: "proyecto", etiqueta: "Proyectos" },
+];
+let tipoVistaTrabajos = "tarea";
+
+// Número de la pestaña y su palabra, o null si todavía no se puede decir (el
+// progreso carga o falló: nunca un "0" falso). Pendientes = por hacer + vencidos
+// (la regla de los contadores de A2) con sesión de alumno y progreso listo; sin
+// sesión, o sin un grupo concreto (docente con "Todos"), el total.
+function conteoPestanaTrabajos(tipo) {
+  if (estadoCargaProgreso === "cargando" || estadoCargaProgreso === "error") return null;
+  const items = trabajosPintados[tipo] || [];
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  if (estadoCargaProgreso === "listo" && perfil && (grupo === "3C" || grupo === "3E")) {
+    const pendientes = items.filter(
+      (item) => estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo) !== "entregado"
+    ).length;
+    return { numero: pendientes, palabra: pendientes === 1 ? "pendiente" : "pendientes" };
+  }
+  return { numero: items.length, palabra: "en total" };
+}
+
+function seleccionarTipoVistaTrabajos(tipo, { enfocar = false } = {}) {
+  const vista = document.getElementById("vista-trabajos");
+  if (!vista || !TIPOS_VISTA_TRABAJOS.some((entrada) => entrada.tipo === tipo)) return;
+  tipoVistaTrabajos = tipo;
+
+  vista.querySelectorAll('[role="tab"]').forEach((tab) => {
+    const activa = tab.dataset.tipo === tipo;
+    tab.setAttribute("aria-selected", String(activa));
+    tab.classList.toggle("tabs-trabajos__tab--activo", activa);
+    tab.tabIndex = activa ? 0 : -1;
+    if (activa && enfocar) tab.focus();
+  });
+  LISTAS_TRABAJOS.forEach(({ tipo: tipoLista, seccion }) => {
+    const nodo = document.getElementById(seccion);
+    if (nodo) nodo.classList.toggle("seccion--oculta-por-tipo", tipoLista !== tipo);
+  });
+}
+
+function pintarVistaTrabajos() {
+  const vista = document.getElementById("vista-trabajos");
+  if (!vista) return;
+
+  let tablist = vista.querySelector('[role="tablist"]');
+  if (!tablist) {
+    tablist = document.createElement("div");
+    tablist.className = "tabs-trabajos__lista";
+    tablist.setAttribute("role", "tablist");
+    tablist.setAttribute("aria-label", "Tipo de trabajo");
+
+    TIPOS_VISTA_TRABAJOS.forEach(({ tipo, etiqueta }) => {
+      const lista = LISTAS_TRABAJOS.find((entrada) => entrada.tipo === tipo);
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "tabs-trabajos__tab";
+      tab.id = "vista-trabajos-tab-" + tipo;
+      tab.dataset.tipo = tipo;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", lista.seccion);
+
+      const nombre = document.createElement("span");
+      nombre.className = "tabs-trabajos__nombre";
+      nombre.textContent = etiqueta;
+      const conteo = document.createElement("span");
+      conteo.className = "tabs-trabajos__conteo";
+      conteo.setAttribute("aria-hidden", "true");
+      conteo.hidden = true;
+      tab.append(nombre, conteo);
+
+      tab.addEventListener("click", () => seleccionarTipoVistaTrabajos(tipo));
+      tablist.appendChild(tab);
+    });
+
+    // Flechas y Inicio/Fin entre pestañas (patrón ARIA, tabindex rotativo).
+    tablist.addEventListener("keydown", (evento) => {
+      const teclas = ["ArrowLeft", "ArrowRight", "Home", "End"];
+      if (!teclas.includes(evento.key)) return;
+      evento.preventDefault();
+      const indice = TIPOS_VISTA_TRABAJOS.findIndex((entrada) => entrada.tipo === tipoVistaTrabajos);
+      const ultimo = TIPOS_VISTA_TRABAJOS.length - 1;
+      const siguiente =
+        evento.key === "Home" ? 0
+        : evento.key === "End" ? ultimo
+        : evento.key === "ArrowRight" ? (indice + 1) % (ultimo + 1)
+        : (indice + ultimo) % (ultimo + 1);
+      seleccionarTipoVistaTrabajos(TIPOS_VISTA_TRABAJOS[siguiente].tipo, { enfocar: true });
+    });
+    vista.appendChild(tablist);
+  }
+
+  // Conteos y nombre accesible ("Tareas, 9 pendientes"); sin cifra mientras carga.
+  TIPOS_VISTA_TRABAJOS.forEach(({ tipo, etiqueta }) => {
+    const tab = tablist.querySelector('[data-tipo="' + tipo + '"]');
+    const conteo = tab.querySelector(".tabs-trabajos__conteo");
+    const datos = conteoPestanaTrabajos(tipo);
+    conteo.hidden = !datos;
+    conteo.textContent = datos ? String(datos.numero) : "";
+    if (datos) tab.setAttribute("aria-label", etiqueta + ", " + datos.numero + " " + datos.palabra);
+    else tab.removeAttribute("aria-label");
+  });
+
+  seleccionarTipoVistaTrabajos(tipoVistaTrabajos);
+}
+
 // Botón "Entregar" en el cuerpo de una tarjeta de Trabajos (no en su
 // <summary>). Es un enlace a #entrega (respaldo: sin JS o sin panel baja al
 // formulario) que activarPanelEntrega() convierte en apertura del panel
@@ -14558,6 +14677,7 @@ async function renderizarTodo() {
   ]);
   abrirTrabajoProximo();
   pintarContadoresTrabajos();
+  pintarVistaTrabajos();
   // Secuenciadas a propósito (no dentro del Promise.all de arriba):
   // ambas piden el mismo detalle por trimestre vía
   // calcularProgresoDetalladoPorTrimestre() (ver cacheProgresoDetallado) —

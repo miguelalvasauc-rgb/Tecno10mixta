@@ -130,6 +130,13 @@
       <div id="contenedor-proximas-fechas-trimestre" aria-live="polite"></div>
     </section>
 
+    <!-- Vista de Trabajos (opción G): pestañas Tareas | Actividades | Proyectos.
+         Contenedor estático, vacío sin JS (entonces las 3 secciones se ven apiladas
+         como siempre); lo llena pintarVistaTrabajos() en js/main.js y solo muestra
+         una sección a la vez (clase .seccion--oculta-por-tipo, no [hidden]: ese
+         lo usa el filtro de estado de A2). -->
+    <div id="vista-trabajos" class="tabs-trabajos"></div>
+
     <!-- ===================== TAREAS ===================== -->
     <section id="tareas" class="seccion seccion--alterna" data-indice="Tareas">
       <!-- Guía de bolsillo de S5: apartado ÚNICO (ya no va como botón en cada
