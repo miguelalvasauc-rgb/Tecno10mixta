@@ -20,6 +20,30 @@ const RUTA_CSS = path.join(__dirname, "..", "css", "style.css");
 // ---------------------------------------------------------------------
 const PARES_CONTRASTE = [
   {
+    fg: "--color-texto-suave",
+    bg: "--color-superficie",
+    tamano: "normal",
+    nota: "Etiqueta 'S5 · Tema N' (.badge-tema, 12px bold) sobre las tarjetas del Temario (.tarjeta-temario) y de Trabajos (.tarjeta)",
+  },
+  {
+    fg: "--color-texto",
+    bg: "--secuencia-fondo",
+    tamano: "normal",
+    nota: "Franja de la secuencia activa (.secuencia-activa): título, línea '3 temas · estás aquí', ícono y estado (Terminada/Actual/Próxima) sobre el tinte del tema",
+  },
+  {
+    fg: "--color-borde-activo",
+    bg: "--secuencia-fondo",
+    tamano: "grande",
+    nota: "Franja de la secuencia activa: borde izquierdo de 6px (no texto, 3:1) contra el tinte del tema",
+  },
+  {
+    fg: "--color-texto",
+    bg: "--color-fondo",
+    tamano: "normal",
+    nota: "Pestañas de secuencia (.tablist-secuencias__tab--secuencia) no elegidas: 'Secuencia N', nombre y estado sobre el fondo; la elegida usa --secuencia-fondo (par de arriba)",
+  },
+  {
     fg: "--color-primario-texto",
     bg: "--color-primario",
     tamano: "grande",

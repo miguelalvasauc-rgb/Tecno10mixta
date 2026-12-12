@@ -3615,12 +3615,24 @@ summary {
 /* ---------- Secuencia activa de Estudiar: línea "Secuencia N · nombre" +
    "Cambiar secuencia" sobre Infografías, Presentaciones y Videos. Solo tokens
    ya validados (texto / texto-suave sobre la superficie de la sección). ---------- */
+/* Franja de la secuencia activa (Estudiar): ícono, "Secuencia N: nombre",
+   "N temas · estás aquí" y el estado con ícono + palabra (nunca solo color).
+   Borde izquierdo de 6px en --color-borde-activo (3:1 validado) y tinte del
+   tema: --secuencia-fondo mezcla ese mismo token con la superficie. */
+:root {
+  --secuencia-fondo: color-mix(in srgb, var(--color-borde-activo) 12%, var(--color-superficie));
+}
+
 .secuencia-activa {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 0.75rem;
+  gap: 0.25rem 0.75rem;
   margin: 0 0 0.75rem;
+  padding: 0.5rem 0.9rem;
+  border-left: 6px solid var(--color-borde-activo);
+  border-radius: 0 var(--radio-md) var(--radio-md) 0;
+  background-color: var(--secuencia-fondo);
   font-size: var(--tamano-fuente-secundario);
 }
 
@@ -3628,10 +3640,38 @@ summary {
   display: none;
 }
 
+.secuencia-activa__icono {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--color-texto);
+}
+
+.secuencia-activa__cuerpo {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
 .secuencia-activa__texto {
   margin: 0;
   font-weight: 700;
   color: var(--color-texto);
+}
+
+.secuencia-activa__detalle {
+  margin: 0;
+  color: var(--color-texto);
+}
+
+.secuencia-activa__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.secuencia-activa__estado[hidden] {
+  display: none;
 }
 
 .secuencia-activa__enlace {
@@ -5031,6 +5071,45 @@ summary {
   color: var(--color-texto);
 }
 
+/* Pestañas de secuencia de 3 filas (Estudiar y Trabajos, ver
+   construirPestanaSecuencia): ícono + "Secuencia N", nombre corto en negrita y
+   estado (ícono + palabra). Todo en --color-texto; la elegida lleva el tinte
+   --secuencia-fondo y la línea de --color-borde-activo (pares ya validados).
+   La lista hace scroll interno, nunca la página. */
+.tablist-secuencias__tab--secuencia {
+  min-width: 6.5rem;
+  min-height: 44px;
+  gap: 0.1rem;
+  border-radius: var(--radio-md) var(--radio-md) 0 0;
+}
+
+.tablist-secuencias__tab-secuencia,
+.tablist-secuencias__tab-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--tamano-fuente-encabezado-tabla);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.tablist-secuencias__tab-estado[hidden] {
+  display: none;
+}
+
+.tablist-secuencias__tab--secuencia .tablist-secuencias__tab-conteo {
+  color: var(--color-texto);
+}
+
+.tablist-secuencias__tab--secuencia.tablist-secuencias__tab--activo {
+  background-color: var(--secuencia-fondo);
+  border-bottom-color: var(--color-borde-activo);
+}
+
+:root .tablist-secuencias__tab--secuencia.tablist-secuencias__tab--activo .tablist-secuencias__tab-titulo {
+  color: var(--color-texto);
+}
+
 /* Grupo no seleccionado en modo "pestañas" — el <details> sigue
    open=true (contenido en el DOM, accesible/imprimible), solo se oculta
    visualmente. */
@@ -5560,6 +5639,18 @@ summary {
   border: 1px solid var(--color-borde);
   background-color: transparent;
   color: var(--color-texto-suave);
+}
+
+/* Etiqueta "S5 · Tema N": misma insignia neutra, con el ícono de la secuencia
+   a la izquierda. El ícono hereda el color del texto (currentColor). */
+.badge-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.badge-tema .icono-svg {
+  flex-shrink: 0;
 }
 
 .badge-estado {
