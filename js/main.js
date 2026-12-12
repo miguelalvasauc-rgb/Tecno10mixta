@@ -4046,24 +4046,6 @@ let escalaTextoActual =
 const CLAVE_VISTA_SECUENCIAS = "vistaSecuenciasTrimestre1";
 let vistaSecuenciasActual = localStorage.getItem(CLAVE_VISTA_SECUENCIAS) || "acordeon";
 
-// ---- Barra lateral legada de una sola columna (código muerto: las 10
-// páginas del sitio ya usan el riel de 2 columnas — ver activarFlyoutsRiel
-// en la sección 8) ----
-const CLAVE_SIDEBAR_COLAPSADA = "sidebarColapsada";
-const CLAVE_SUBMENU_INICIO = "submenuInicioExpandido";
-const CLAVE_SUBMENU_TRIMESTRE = "submenuTrimestreExpandido";
-
-// Preferencia de sidebar colapsada/expandida (desktop ≥1024px). Se lee
-// y se aplica aquí mismo, en código de nivel superior que corre antes
-// de DOMContentLoaded: el <aside> y el botón ya existen en el DOM en
-// este punto porque el <script> va al final del <body>, así que no hay
-// que esperar al evento para evitar un "flash" de sidebar expandida
-// que luego se colapsa. aplicarEstadoSidebarColapsada está definida más
-// abajo (sección 8) pero se puede llamar aquí por hoisting; es un no-op
-// seguro en las 10 páginas del sitio — ya ninguna tiene .barra-lateral
-// (sitemap.html y admin.html fueron las últimas en migrar al riel).
-let sidebarColapsada = localStorage.getItem(CLAVE_SIDEBAR_COLAPSADA) === "true";
-aplicarEstadoSidebarColapsada(sidebarColapsada);
 
 // Cliente de Supabase. Se define aquí (antes que nada que lo use) porque
 // el guard de trimestre de abajo necesita consultarlo de inmediato, en
@@ -4602,6 +4584,38 @@ function evaluarRespuestaCargaProgreso(resPerfil, resProgreso) {
   return errorPerfil || errorProgreso ? "error" : "listo";
 }
 
+// Íconos de trazo (24x24, stroke currentColor, aria-hidden) para los estados
+// de progreso, rachas, semáforo y avisos de carga. Constantes propias del
+// sitio (nunca datos del usuario); crearIconoSvg() devuelve un <svg> nuevo.
+const ICONOS_SVG = {
+  llama: '<path d="M12 3c.5 3 4 5 4 9.5a4 4 0 0 1-8 0c0-1.8.9-3 1.8-4 .3 1.2.9 1.8 1.7 2C11 8.7 11 5.5 12 3z"/>',
+  diana: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  candado: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  portapapeles: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
+  alerta: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  "circulo-check": '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
+  "circulo-alerta": '<circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/>',
+  "circulo-x": '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+};
+
+function crearIconoSvg(nombre, tamano = 20) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", String(tamano));
+  svg.setAttribute("height", String(tamano));
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.75");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "icono-svg");
+  svg.innerHTML = ICONOS_SVG[nombre] || "";
+  return svg;
+}
+
 // Componente único .estado-carga. Siempre devuelve un nodo NUEVO (al cambiar
 // de estado no se muta el role de uno existente) y el listener de Reintentar
 // vive y muere con ese nodo. Todo el texto va por textContent.
@@ -4629,7 +4643,7 @@ function crearEstadoCarga(tipo, { onReintentar = null } = {}) {
   const icono = document.createElement("span");
   icono.className = "estado-carga__icono";
   icono.setAttribute("aria-hidden", "true");
-  icono.textContent = esError ? "⚠️" : "⏳";
+  icono.appendChild(crearIconoSvg(esError ? "alerta" : "reloj", 24));
 
   const texto = document.createElement("p");
   texto.className = "estado-carga__texto";
@@ -8654,7 +8668,7 @@ async function construirTarjetaRachaPuntualidad() {
   const icono = document.createElement("span");
   icono.className = "insignia-racha__icono";
   icono.setAttribute("aria-hidden", "true");
-  icono.textContent = resultado.desbloqueada ? "🔥" : "🔒";
+  icono.appendChild(crearIconoSvg(resultado.desbloqueada ? "llama" : "candado", 24));
 
   const texto = document.createElement("span");
   texto.className = "insignia-racha__texto";
@@ -8699,7 +8713,7 @@ async function construirResumenAsistenciaProgreso(trimestre) {
 
   const titulo = document.createElement("p");
   titulo.className = "resumen-asistencia__titulo";
-  titulo.textContent = "📋 Asistencia — Trimestre " + trimestre;
+  titulo.append(crearIconoSvg("portapapeles", 18), "Asistencia — Trimestre " + trimestre);
   tarjetaConteo.appendChild(titulo);
 
   const grid = document.createElement("div");
@@ -8743,7 +8757,7 @@ async function construirResumenAsistenciaProgreso(trimestre) {
   const icono = document.createElement("span");
   icono.className = "insignia-racha__icono";
   icono.setAttribute("aria-hidden", "true");
-  icono.textContent = desbloqueada ? "🎯" : "🔒";
+  icono.appendChild(crearIconoSvg(desbloqueada ? "diana" : "candado", 24));
 
   const texto = document.createElement("span");
   texto.className = "insignia-racha__texto";
@@ -9145,6 +9159,19 @@ function renderizarMiSemana(perfil, conFecha, grupo) {
     punto.textContent = icono;
     leyenda.append(punto, document.createTextNode("Por hacer"));
     cont.appendChild(leyenda);
+
+    // Frase al pie: "Esta semana entregas 1 trabajo, el jueves."
+    const diasConEntrega = semana.filter((iso) => conteo.get(iso));
+    const total = diasConEntrega.reduce((suma, iso) => suma + conteo.get(iso), 0);
+    const nombresDias = diasConEntrega.map((iso) => DIAS_SEMANA_ES[fechaLocalDesdeISO(iso).getDay()]);
+    const listaDias = nombresDias.length > 1
+      ? nombresDias.slice(0, -1).join(", ") + " y " + nombresDias[nombresDias.length - 1]
+      : nombresDias[0];
+    const resumen = document.createElement("p");
+    resumen.className = "mi-semana__resumen";
+    resumen.textContent = "Esta semana entregas " + total + (total === 1 ? " trabajo" : " trabajos") +
+      ", " + (nombresDias.length > 1 ? "" : "el ") + (nombresDias.length > 1 ? "los " : "") + listaDias + ".";
+    cont.appendChild(resumen);
   } else {
     const vacio = document.createElement("p");
     vacio.className = "mi-semana__vacio";
@@ -9448,10 +9475,14 @@ async function calcularProgresoDetalladoPorTrimestre(perfil) {
 // usan tanto construirSemaforoPendientes() (progreso.html) como el panel
 // de Progreso de la portada (index.html).
 const TEXTO_SEMAFORO = {
-  verde: "🟢 Al día — sin pendientes vencidos ni por vencer en los próximos 3 días.",
-  amarillo: "🟡 Atento — tienes pendientes que vencen en los próximos 3 días.",
-  rojo: "🔴 Vencido — tienes pendientes sin entregar cuya fecha ya pasó.",
+  verde: "Al día — sin pendientes vencidos ni por vencer en los próximos 3 días.",
+  amarillo: "Atento — tienes pendientes que vencen en los próximos 3 días.",
+  rojo: "Vencido — tienes pendientes sin entregar cuya fecha ya pasó.",
 };
+
+// El estado se dice con la palabra inicial del texto; el ícono (forma
+// distinta por estado) y el color solo lo refuerzan.
+const ICONO_SEMAFORO = { verde: "circulo-check", amarillo: "circulo-alerta", rojo: "circulo-x" };
 
 // Solo el punto+texto del semáforo (sin "próxima entrega"): pieza mínima
 // reutilizada tal cual por construirSemaforoPendientes() (que le agrega
@@ -9468,6 +9499,7 @@ function construirFilaSemaforo(estado) {
   const punto = document.createElement("span");
   punto.className = "semaforo-progreso__punto";
   punto.setAttribute("aria-hidden", "true");
+  punto.appendChild(crearIconoSvg(ICONO_SEMAFORO[estado], 20));
   const texto = document.createElement("p");
   texto.className = "semaforo-progreso__texto";
   texto.textContent = TEXTO_SEMAFORO[estado];
@@ -9898,7 +9930,7 @@ async function renderizarProgresoDetallado() {
       const candadoBloqueado = document.createElement("span");
       candadoBloqueado.className = "panel-progreso__trimestre-candado";
       candadoBloqueado.setAttribute("aria-hidden", "true");
-      candadoBloqueado.textContent = "🔒";
+      candadoBloqueado.appendChild(crearIconoSvg("candado", 18));
       tituloBloqueado.appendChild(candadoBloqueado);
 
       const mensajeBloqueado = document.createElement("p");
@@ -9941,7 +9973,7 @@ async function renderizarProgresoDetallado() {
     const iconoTab = document.createElement("span");
     iconoTab.className = "panel-progreso__trimestre-icono";
     iconoTab.setAttribute("aria-hidden", "true");
-    iconoTab.textContent = "▾";
+    iconoTab.appendChild(crearIconoSvg("chevron", 20));
 
     resumenTab.append(tituloTab, conteoTab, barraTab, iconoTab);
     panel.appendChild(resumenTab);
@@ -11161,6 +11193,9 @@ function aplicarTema(tema) {
     boton.setAttribute("aria-label", "Elegir tema (actual: " + nombreSinEmoji + ")");
     const icono = boton.querySelector(".boton-tema__icono");
     if (icono) icono.textContent = emoji;
+    // Fila "Tema" del menú de Ajustes del riel: nombre del tema actual.
+    const actual = boton.querySelector(".boton-tema__actual");
+    if (actual) actual.textContent = nombreSinEmoji;
   });
 }
 
@@ -12618,61 +12653,6 @@ function crearCapaIconosFlotantesFinDeCurso() {
    8. BARRA LATERAL / BARRA INFERIOR Y FILTRO DE GRUPO
    ========================================================= */
 
-// ---- Barra lateral legada de una sola columna (código muerto) ----
-// Colapsa/expande la barra lateral a un riel de solo íconos (ver
-// .barra-lateral--colapsada en css/style.css). Quedó sin ningún <aside
-// class="barra-lateral"> que la use tras migrar sitemap.html y
-// admin.html (las dos últimas) al riel de navegación — se deja tal cual
-// (no-op seguro en toda página) en vez de borrarla en ese mismo cambio;
-// candidata a limpieza en un pase aparte.
-function aplicarEstadoSidebarColapsada(colapsada) {
-  document.body.classList.toggle("body--sidebar-colapsada", colapsada);
-
-  const barraLateral = document.querySelector(".barra-lateral");
-  if (barraLateral) barraLateral.classList.toggle("barra-lateral--colapsada", colapsada);
-
-  const boton = document.getElementById("boton-colapsar-sidebar");
-  if (boton) {
-    boton.setAttribute("aria-expanded", String(!colapsada));
-    boton.setAttribute("aria-label", colapsada ? "Expandir menú lateral" : "Colapsar menú lateral");
-    const icono = boton.querySelector("span");
-    if (icono) icono.textContent = colapsada ? "▶" : "◀";
-  }
-}
-
-function alternarSidebarColapsada() {
-  // Se guarda en localStorage para que el estado no se reinicie al
-  // navegar entre la portada y las páginas de trimestre.
-  sidebarColapsada = !sidebarColapsada;
-  localStorage.setItem(CLAVE_SIDEBAR_COLAPSADA, String(sidebarColapsada));
-  aplicarEstadoSidebarColapsada(sidebarColapsada);
-}
-
-function aplicarEstadoSubmenu(grupo, expandido) {
-  const boton = document.querySelector('.barra-lateral__nav-toggle[data-grupo="' + grupo + '"]');
-  const submenu = document.getElementById("submenu-" + grupo);
-  if (!boton || !submenu) return;
-  boton.setAttribute("aria-expanded", String(expandido));
-  submenu.hidden = !expandido;
-}
-
-// Código muerto (ver nota de aplicarEstadoSidebarColapsada arriba): ese
-// selector .barra-lateral__nav-toggle ya no existe en ninguna página.
-function activarSubmenusSidebar() {
-  ["inicio", "trimestre"].forEach((grupo) => {
-    const clave = grupo === "inicio" ? CLAVE_SUBMENU_INICIO : CLAVE_SUBMENU_TRIMESTRE;
-    aplicarEstadoSubmenu(grupo, localStorage.getItem(clave) === "true");
-
-    const boton = document.querySelector('.barra-lateral__nav-toggle[data-grupo="' + grupo + '"]');
-    if (!boton) return;
-    boton.addEventListener("click", () => {
-      const nuevoEstado = boton.getAttribute("aria-expanded") !== "true";
-      localStorage.setItem(clave, String(nuevoEstado));
-      aplicarEstadoSubmenu(grupo, nuevoEstado);
-    });
-  });
-}
-
 // ---- Motor genérico de paneles con disparador (hoy lo usan los flyouts
 // del riel de escritorio) ----
 // Cada botón con aria-haspopup="true" dentro de selectorDisparadores abre
@@ -12932,7 +12912,29 @@ function activarTooltipsInfo() {
 
 // Riel de navegación (Discord/Notion-style, desktop ≥1024px).
 function activarFlyoutsRiel() {
-  activarPanelesConDisparador('.riel [aria-haspopup="true"]', "riel-flyout--visible");
+  // Riel plano: Ajustes es un menú emergente anclado encima de su botón,
+  // dentro del ancho del riel expandido (248px, con 12px de margen).
+  const controlador = activarPanelesConDisparador('.riel--plano [aria-haspopup="true"]', "riel-popover--visible", {
+    alAbrir: (panel) => {
+      const boton = document.getElementById("riel-boton-ajustes");
+      if (boton) panel.style.bottom = Math.max(8, window.innerHeight - boton.getBoundingClientRect().top + 4) + "px";
+    },
+  });
+  // Al abrir el <dialog> de temas, el menú se cierra; al cerrarse el diálogo,
+  // el foco vuelve al botón Ajustes (el botón Tema ya no está visible).
+  let temaDesdeAjustes = false;
+  document.getElementById("boton-tema")?.addEventListener("click", () => {
+    temaDesdeAjustes = true;
+    controlador?.cerrarPanel();
+  });
+  document.getElementById("modal-tema")?.addEventListener("close", () => {
+    if (!temaDesdeAjustes) return;
+    temaDesdeAjustes = false;
+    document.getElementById("riel-boton-ajustes")?.focus();
+  });
+
+  // Riel viejo (admin.html): flyouts laterales.
+  activarPanelesConDisparador('.riel:not(.riel--plano) [aria-haspopup="true"]', "riel-flyout--visible");
 }
 
 // Los enlaces de la barra lateral que apuntan a secciones dentro de una
@@ -12941,6 +12943,18 @@ function activarFlyoutsRiel() {
 // Práctica: trimestre-N-practica.html — ver división de Fase 7). En una
 // página de trimestre ya son anclas locales ("#temario") y no se tocan;
 // en el resto de páginas públicas se reescriben usando ultimoTrimestreVisto.
+// Secciones de Inicio que el resaltado por scroll y la miga de sección
+// observan (las mismas que lista el flyout de Inicio del riel).
+const ANCLAS_INICIO = [
+  "avisos",
+  "calendario",
+  "perfil-docente",
+  "horario-clases",
+  "criterios-evaluacion",
+  "reglamento-taller",
+  "lista-materiales",
+  "contacto",
+];
 const ANCLAS_TEORIA = ["temario", "infografias", "presentaciones", "videos"];
 const ANCLAS_PRACTICA = [
   "proximas-fechas-trimestre",
@@ -12950,6 +12964,391 @@ const ANCLAS_PRACTICA = [
   "actividades",
   "proyectos",
 ];
+
+/* ---------------------------------------------------------
+   Riel plano de escritorio (≥1024px). montarMenuAlumno() lo genera e
+   inserta en <body> en las páginas del alumno (admin.html conserva su
+   propio riel). Lista plana: cada destino es un enlace con ícono SVG de
+   trazo + nombre (el nombre siempre está en el DOM; el CSS lo revela al
+   expandir el riel con hover o foco). El ítem activo sale de
+   body[data-pagina]. Ajustes sigue abriendo #flyout-ajustes (HTML
+   estático de cada página) vía activarFlyoutsRiel().
+   --------------------------------------------------------- */
+const ICONOS_RIEL = {
+  inicio: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  estudiar: '<path d="M12 6c-1.5-1.5-4-2-8-2v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2V4c-4 0-6.5.5-8 2z"/><path d="M12 6v14"/>',
+  trabajos: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 14l2 2 4-4"/>',
+  progreso: '<path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-3"/>',
+  glosario: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>',
+  faq: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1-1.5 2"/><path d="M12 17h.01"/>',
+  padres: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 2.2 5 5"/>',
+  guia: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  ajustes: '<path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h10"/><path d="M18 18h2"/><circle cx="16" cy="18" r="2"/>',
+  perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+};
+
+// pagina = valor de body[data-pagina] que marca el ítem como activo.
+// enlace = data-enlace que reescribe actualizarEnlacesEstudiarTrabajos().
+// Secciones del riel: cada una es un grupo con rótulo (aria-labelledby).
+// "Cuenta" (Ajustes + Mi perfil) se arma aparte, abajo del riel.
+const GRUPOS_RIEL = [
+  {
+    id: "curso",
+    rotulo: "Mi curso",
+    items: [
+      { pagina: "index", icono: "inicio", nombre: "Inicio", href: "index.html" },
+      { pagina: "estudiar", icono: "estudiar", nombre: "Estudiar", href: "trimestre-1.html", enlace: "estudiar", badge: true },
+      { pagina: "trabajos", icono: "trabajos", nombre: "Trabajos", href: "trimestre-1-practica.html", enlace: "trabajos", badge: true },
+      { pagina: "progreso", icono: "progreso", nombre: "Mi progreso", href: "progreso.html" },
+    ],
+  },
+  {
+    id: "ayuda",
+    rotulo: "Ayuda",
+    items: [
+      { pagina: "guia", icono: "guia", nombre: "Guía del alumno", href: "guia.html" },
+      { pagina: "faq", icono: "faq", nombre: "Preguntas frecuentes", href: "faq.html" },
+      { pagina: "glosario", icono: "glosario", nombre: "Glosario", href: "glosario.html" },
+      { pagina: "padres", icono: "padres", nombre: "Para padres", href: "padres.html" },
+    ],
+  },
+];
+
+function crearIconoRiel(clave) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "24");
+  svg.setAttribute("height", "24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.75");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  // innerHTML solo con las constantes de ICONOS_RIEL (estático, autor-controlado).
+  svg.innerHTML = ICONOS_RIEL[clave];
+  return svg;
+}
+
+// Ícono + nombre dentro de un ítem del riel; badge opcional (número del trimestre).
+function llenarItemRiel(elemento, claveIcono, nombre, conBadge) {
+  const icono = document.createElement("span");
+  icono.className = "riel__icono";
+  icono.appendChild(crearIconoRiel(claveIcono));
+  if (conBadge) {
+    const badge = document.createElement("span");
+    badge.className = "riel__badge trimestre-badge";
+    badge.setAttribute("aria-hidden", "true");
+    badge.textContent = "1";
+    icono.appendChild(badge);
+  }
+  const texto = document.createElement("span");
+  texto.className = "riel__nombre";
+  texto.textContent = nombre;
+  elemento.append(icono, texto);
+}
+
+/* ---------------------------------------------------------
+   Pestañas 1°/2°/3° dentro de .banner-trimestre (páginas de trimestre).
+   montarPestanasTrimestre() las genera una vez; actualizarPestanasTrimestre()
+   pone los candados cuando ya se conoce trimestreDesbloqueado (el control
+   real de acceso sigue siendo guardTrimestreDesbloqueado; esto es solo la
+   interfaz). Se conserva el modo: desde Estudiar va a trimestre-M.html y
+   desde Trabajos a trimestre-M-practica.html.
+   --------------------------------------------------------- */
+function montarPestanasTrimestre() {
+  if (!TRIMESTRE_ACTUAL) return;
+  const banner = document.querySelector(".banner-trimestre");
+  if (!banner || banner.querySelector(".pestanas-trimestre")) return;
+
+  const practica = document.body.dataset.pagina === "trabajos";
+  const nav = document.createElement("nav");
+  nav.className = "pestanas-trimestre";
+  nav.setAttribute("aria-label", "Elegir trimestre");
+
+  [1, 2, 3].forEach((numero) => {
+    const pestana = document.createElement("a");
+    pestana.className = "pestanas-trimestre__tab";
+    pestana.dataset.trimestre = String(numero);
+    pestana.href = "trimestre-" + numero + (practica ? "-practica" : "") + ".html";
+    pestana.textContent = numero + "°";
+    if (String(numero) === TRIMESTRE_ACTUAL) pestana.setAttribute("aria-current", "page");
+    nav.appendChild(pestana);
+  });
+
+  // Un trimestre bloqueado no navega: aviso en vez de ir.
+  const avisarBloqueado = () => mostrarToast("Disponible pronto", { icono: "🔒" });
+  nav.addEventListener("click", (evento) => {
+    const pestana = evento.target.closest(".pestanas-trimestre__tab");
+    if (!pestana || pestana.getAttribute("aria-disabled") !== "true") return;
+    evento.preventDefault();
+    avisarBloqueado();
+  });
+  nav.addEventListener("keydown", (evento) => {
+    const pestanas = Array.from(nav.querySelectorAll(".pestanas-trimestre__tab"));
+    const indice = pestanas.indexOf(document.activeElement);
+    if (indice === -1) return;
+    if (evento.key === "ArrowRight" || evento.key === "ArrowLeft") {
+      evento.preventDefault();
+      const paso = evento.key === "ArrowRight" ? 1 : -1;
+      pestanas[(indice + paso + pestanas.length) % pestanas.length].focus();
+    } else if ((evento.key === "Enter" || evento.key === " ") && pestanas[indice].getAttribute("aria-disabled") === "true") {
+      // Sin href no hay clic nativo con el teclado.
+      evento.preventDefault();
+      avisarBloqueado();
+    }
+  });
+
+  banner.appendChild(nav);
+}
+
+function actualizarPestanasTrimestre() {
+  document.querySelectorAll(".pestanas-trimestre__tab").forEach((pestana) => {
+    const numero = Number(pestana.dataset.trimestre);
+    const bloqueada = calcularEstadoTrimestre(numero) === "proximamente";
+    const practica = document.body.dataset.pagina === "trabajos";
+
+    pestana.replaceChildren(document.createTextNode(numero + "°"));
+    if (bloqueada) {
+      const oculto = document.createElement("span");
+      oculto.className = "sr-only";
+      oculto.textContent = " Bloqueado, disponible pronto";
+      pestana.append(crearIconoCandado(), oculto);
+      // Sin href: no navega. role="link" + tabindex mantienen la pestaña
+      // enfocable y anunciada como enlace deshabilitado.
+      pestana.removeAttribute("href");
+      pestana.setAttribute("role", "link");
+      pestana.setAttribute("tabindex", "0");
+      pestana.setAttribute("aria-disabled", "true");
+      pestana.title = "Disponible pronto";
+    } else {
+      pestana.href = "trimestre-" + numero + (practica ? "-practica" : "") + ".html";
+      pestana.removeAttribute("role");
+      pestana.removeAttribute("tabindex");
+      pestana.removeAttribute("aria-disabled");
+      pestana.removeAttribute("title");
+    }
+  });
+}
+
+// Contenedor de sección del riel: rótulo + ítems, anunciado como grupo.
+// Plegado, el rótulo se ve como una línea fina; expandido, como texto
+// (el texto siempre está en el DOM).
+function crearGrupoRiel(id, rotulo) {
+  const grupo = document.createElement("div");
+  grupo.className = "riel__grupo";
+  grupo.setAttribute("role", "group");
+  grupo.setAttribute("aria-labelledby", "riel-rotulo-" + id);
+  const titulo = document.createElement("p");
+  titulo.className = "riel__rotulo";
+  titulo.id = "riel-rotulo-" + id;
+  const texto = document.createElement("span");
+  texto.className = "riel__rotulo-texto";
+  texto.textContent = rotulo;
+  titulo.appendChild(texto);
+  grupo.appendChild(titulo);
+  return grupo;
+}
+
+// Menú emergente de Ajustes (reemplaza al panel lateral #flyout-ajustes).
+// Conserva #boton-tema, #selector-grupo y los slots que usa el resto del JS.
+// "Tamaño de texto" lo inserta activarControlEscalaTexto() justo después del
+// botón de tema (por la clase .riel-flyout__tema).
+function crearPopoverAjustes() {
+  const popover = document.createElement("div");
+  popover.id = "flyout-ajustes";
+  popover.className = "riel-popover";
+  popover.setAttribute("role", "group");
+  popover.setAttribute("aria-label", "Ajustes");
+  popover.hidden = true;
+
+  const tema = document.createElement("button");
+  tema.type = "button";
+  tema.id = "boton-tema";
+  tema.className = "boton-tema riel-flyout__tema riel-popover__fila";
+  tema.setAttribute("aria-haspopup", "dialog");
+  tema.setAttribute("aria-label", "Elegir tema");
+  const iconoTema = document.createElement("span");
+  iconoTema.className = "boton-tema__icono";
+  iconoTema.setAttribute("aria-hidden", "true");
+  iconoTema.textContent = "🌙";
+  const textoTema = document.createElement("span");
+  textoTema.className = "boton-tema__texto";
+  textoTema.textContent = "Tema";
+  const actualTema = document.createElement("span");
+  actualTema.className = "boton-tema__actual";
+  tema.append(iconoTema, textoTema, actualTema);
+
+  // "Ver como": solo sin sesión o con cuenta docente (actualizarFlyoutAjustesGrupo
+  // oculta este campo con alumno o grupo sin identificar).
+  const campo = document.createElement("div");
+  campo.id = "campo-grupo-selector";
+  campo.className = "campo-grupo riel-popover__fila campo-grupo-selector-slot";
+  const etiqueta = document.createElement("label");
+  etiqueta.htmlFor = "selector-grupo";
+  etiqueta.textContent = "Ver como";
+  const selector = document.createElement("select");
+  selector.id = "selector-grupo";
+  selector.className = "selector-grupo-control";
+  selector.setAttribute("aria-label", "Filtrar contenido por grupo");
+  [["todos", "Todos los grupos"], ["3C", "3°C"], ["3E", "3°E"]].forEach(([valor, texto]) => {
+    const opcion = document.createElement("option");
+    opcion.value = valor;
+    opcion.textContent = texto;
+    selector.appendChild(opcion);
+  });
+  campo.append(etiqueta, selector);
+
+  popover.append(tema, campo);
+  return popover;
+}
+
+// Barra inferior del celular (<1024px, la muestra/oculta el CSS). Misma
+// fuente de destinos que el riel: Estudiar/Trabajos llevan data-enlace y su
+// href lo pone actualizarEnlacesEstudiarTrabajos(); Perfil = cuenta.html y
+// conserva #boton-inferior-perfil (actualizarAvatarPerfil pinta el avatar).
+// Activo según body[data-pagina]: progreso y guía cuentan como Perfil,
+// glosario como Estudiar; faq, padres y mapa no marcan ninguno.
+const ITEMS_BARRA_INFERIOR = [
+  { clave: "index", icono: "🏠", nombre: "Inicio", href: "index.html" },
+  { clave: "estudiar", icono: "📘", nombre: "Estudiar", href: "trimestre-1.html", enlace: "estudiar" },
+  { clave: "trabajos", icono: "📝", nombre: "Trabajos", href: "trimestre-1-practica.html", enlace: "trabajos" },
+  { clave: "perfil", icono: "👤", nombre: "Perfil", href: "cuenta.html", id: "boton-inferior-perfil" },
+];
+const ITEM_BARRA_POR_PAGINA = { cuenta: "perfil", progreso: "perfil", guia: "perfil", glosario: "estudiar" };
+
+function crearBarraInferior(pagina) {
+  const activa = ITEM_BARRA_POR_PAGINA[pagina] || pagina;
+  const barra = document.createElement("nav");
+  barra.className = "barra-inferior";
+  barra.setAttribute("aria-label", "Navegación móvil");
+  ITEMS_BARRA_INFERIOR.forEach((item) => {
+    const enlace = document.createElement("a");
+    enlace.href = item.href;
+    enlace.className = "barra-inferior__item";
+    if (item.id) {
+      enlace.id = item.id;
+      enlace.setAttribute("aria-label", item.nombre);
+    }
+    if (item.enlace) enlace.dataset.enlace = item.enlace;
+    if (item.clave === activa) {
+      enlace.classList.add("barra-inferior__item--activo");
+      enlace.setAttribute("aria-current", "page");
+    }
+    const icono = document.createElement("span");
+    icono.className = "barra-inferior__icono";
+    icono.setAttribute("aria-hidden", "true");
+    icono.textContent = item.icono;
+    const texto = document.createElement("span");
+    texto.className = "barra-inferior__texto";
+    texto.textContent = item.nombre;
+    enlace.append(icono, texto);
+    barra.appendChild(enlace);
+  });
+  return barra;
+}
+
+function montarMenuAlumno() {
+  const pagina = document.body.dataset.pagina;
+  if (!pagina || pagina === "admin" || document.querySelector(".riel")) return;
+
+  const aside = document.createElement("aside");
+  aside.className = "riel riel--plano";
+  aside.setAttribute("aria-label", "Navegación principal");
+
+  const logo = document.createElement("a");
+  logo.className = "riel__logo";
+  logo.href = pagina === "index" ? "#inicio" : "index.html";
+  logo.setAttribute("aria-label", pagina === "index" ? "Ir al inicio" : "Ir a la portada");
+  const imagen = document.createElement("img");
+  imagen.className = "riel__logo-img";
+  imagen.src = "assets/logo-10mixta.jpg";
+  imagen.alt = "Logo institucional de la Escuela Secundaria No. 10 Mixta Fernando Hernández Alcalá";
+  logo.appendChild(imagen);
+
+  const nav = document.createElement("nav");
+  nav.className = "riel__nav";
+  nav.setAttribute("aria-label", "Secciones");
+  GRUPOS_RIEL.forEach((definicion) => {
+    const grupo = crearGrupoRiel(definicion.id, definicion.rotulo);
+    definicion.items.forEach((item) => {
+      const enlace = document.createElement("a");
+      enlace.className = "riel__boton";
+      enlace.href = item.href;
+      if (item.enlace) enlace.dataset.enlace = item.enlace;
+      if (item.pagina === pagina) enlace.setAttribute("aria-current", "page");
+      llenarItemRiel(enlace, item.icono, item.nombre, item.badge);
+      grupo.appendChild(enlace);
+    });
+    nav.appendChild(grupo);
+  });
+
+  const pie = crearGrupoRiel("cuenta", "Cuenta");
+  pie.classList.add("riel__pie");
+
+  const ajustes = document.createElement("button");
+  ajustes.type = "button";
+  ajustes.id = "riel-boton-ajustes";
+  ajustes.className = "riel__boton";
+  ajustes.setAttribute("aria-haspopup", "true");
+  ajustes.setAttribute("aria-expanded", "false");
+  ajustes.setAttribute("aria-controls", "flyout-ajustes");
+  llenarItemRiel(ajustes, "ajustes", "Ajustes", false);
+
+  const perfil = document.createElement("a");
+  perfil.id = "riel-boton-perfil";
+  perfil.className = "riel__boton riel__boton--perfil";
+  perfil.href = "cuenta.html";
+  if (pagina === "cuenta") perfil.setAttribute("aria-current", "page");
+  llenarItemRiel(perfil, "perfil", "Mi perfil", false);
+  // Nombre corto + grupo (alumno) y nivel junto al avatar (se rellenan en
+  // actualizarUISesion y actualizarFlyoutAjustesGrupo). El span de nivel
+  // lleva .perfil-nivel-pill: es la clase que ya puebla actualizarUISesion
+  // con "Nivel N · subtítulo" (sin duplicar el cálculo).
+  const nombrePerfil = perfil.querySelector(".riel__nombre");
+  nombrePerfil.classList.add("riel__nombre--perfil");
+  const filaPerfil = document.createElement("span");
+  filaPerfil.className = "riel__perfil-fila";
+  const textoPerfil = document.createElement("span");
+  textoPerfil.className = "riel__perfil-nombre";
+  textoPerfil.textContent = "Mi perfil";
+  const grupoPerfil = document.createElement("span");
+  grupoPerfil.className = "riel__perfil-grupo";
+  grupoPerfil.hidden = true;
+  filaPerfil.append(textoPerfil, grupoPerfil);
+  const nivelPerfil = document.createElement("span");
+  nivelPerfil.className = "riel__perfil-nivel perfil-nivel-pill";
+  nivelPerfil.hidden = true;
+  nombrePerfil.replaceChildren(filaPerfil, nivelPerfil);
+
+  pie.append(ajustes, perfil);
+
+  // Fuente de datos para el resaltado por scroll y los filtros por grupo
+  // (7580/7644/13467 buscan '.nav-anclas a[href="#id"]'): un único <nav>
+  // oculto con las anclas de la página. No es navegación visible.
+  const anclas = document.createElement("nav");
+  anclas.className = "nav-anclas";
+  anclas.hidden = true;
+  anclas.setAttribute("aria-label", "Secciones de esta página");
+  [...ANCLAS_INICIO, ...ANCLAS_TEORIA, ...ANCLAS_PRACTICA, "recuperacion-3c", "proyectos-3e"].forEach((id) => {
+    const seccion = document.getElementById(id);
+    if (!seccion) return;
+    const enlace = document.createElement("a");
+    enlace.href = "#" + id;
+    enlace.textContent = etiquetaDeSeccion(seccion);
+    anclas.appendChild(enlace);
+  });
+
+  aside.append(logo, nav, pie, anclas);
+
+  // Antes del <h1 class="sr-only"> estático (o, si falta, tras el skip link).
+  const referencia = document.querySelector("body > h1.sr-only") || document.body.children[1] || null;
+  document.body.insertBefore(aside, referencia);
+  const popover = crearPopoverAjustes();
+  aside.after(popover);
+  popover.after(crearBarraInferior(pagina));
+}
 
 // Trimestre al que apunta el menú de Trimestre (riel y barra inferior)
 // fuera de las páginas de trimestre:
@@ -12979,11 +13378,9 @@ function trimestreDestinoMenu() {
 function reescribirEnlacesTrimestreMenu() {
   const destino = trimestreDestinoMenu();
 
-  // En las páginas de trimestre destino === TRIMESTRE_ACTUAL (ver la
-  // sincronización de ultimoTrimestreVisto en la sección 2).
-  document.querySelectorAll(".trimestre-badge").forEach((badge) => {
-    badge.textContent = destino;
-  });
+  // El badge del riel (.trimestre-badge) ya no se pone aquí: lo pinta
+  // actualizarEnlacesEstudiarTrabajos(), con el mismo número que los
+  // destinos de Estudiar/Trabajos y el chip de trimestre de Inicio.
 
   // En una página de trimestre las anclas ya son locales ("#temario").
   if (TRIMESTRE_ACTUAL) return;
@@ -12998,16 +13395,6 @@ function reescribirEnlacesTrimestreMenu() {
     document.querySelectorAll('[data-enlace="' + id + '"]').forEach((enlace) => {
       enlace.href = "trimestre-" + destino + "-practica.html#" + id;
     });
-  });
-
-  document.querySelectorAll("[data-texto-trimestre]").forEach((texto) => {
-    texto.textContent = "Trimestre " + destino;
-  });
-
-  document.querySelectorAll(".riel-flyout__trimestre-tab[data-trimestre-tab]").forEach((tab) => {
-    const activo = tab.dataset.trimestreTab === destino;
-    tab.classList.toggle("riel-flyout__trimestre-tab--activo", activo);
-    tab.setAttribute("aria-selected", String(activo));
   });
 }
 
@@ -13033,101 +13420,24 @@ function actualizarEnlacesEstudiarTrabajos() {
   document.querySelectorAll('[data-enlace="trabajos"]').forEach((enlace) => {
     enlace.href = "trimestre-" + numero + "-practica.html";
   });
+  document.querySelectorAll(".trimestre-badge").forEach((badge) => {
+    badge.textContent = String(numero);
+  });
 }
 
-// Puebla el flyout de Trimestre del riel (escritorio): mismo dato (badge, píldora
-// "Activo", candados, anclas, tab activa), dos contenedores según
-// breakpoint — por eso todas las consultas de abajo son de página
-// completa (querySelectorAll/[data-*]), no escopeadas a un único flyout.
-// Necesita trimestreDesbloqueado ya resuelto (píldora y candados); el
-// destino de las anclas ya lo puso reescribirEnlacesTrimestreMenu() al
-// inicio de la carga.
+// Sin historial, el destino del menú puede haber cambiado ahora que se
+// conoce el trimestre desbloqueado (antes era el de caché o el respaldo
+// "1"). Con historial el resultado sería idéntico, así que no se repite.
+// Necesita trimestreDesbloqueado ya resuelto.
 function actualizarEnlacesTrimestreEnSidebar() {
-  // Sin historial, el destino puede haber cambiado ahora que se conoce
-  // el trimestre desbloqueado (antes era el de caché o el respaldo "1").
-  // Con historial el resultado sería idéntico, así que no se repite.
   if (!tieneHistorialTrimestre) reescribirEnlacesTrimestreMenu();
-
-  // Píldora "Activo" junto al título del flyout: solo si el
-  // trimestre que se está mostrando ahí (TRIMESTRE_ACTUAL en páginas de
-  // trimestre, el destino del menú en el resto) es el mismo que
-  // trimestreDesbloqueado — no simplemente "el que se visitó por última
-  // vez". Corre en las 7 páginas.
-  const numeroMostrado = Number(TRIMESTRE_ACTUAL || trimestreDestinoMenu());
-  const estadoMostrado = calcularEstadoTrimestre(numeroMostrado);
-  document.querySelectorAll(".pill-activo-trimestre").forEach((pill) => {
-    pill.hidden = estadoMostrado !== "actual";
-  });
-
-  // Candado 🔒 en las mini-tabs 1°/2°/3° que todavía no se desbloquean —
-  // también corre en las 7 páginas (incluidas las de trimestre: p. ej.
-  // trimestre-1.html debe poder mostrar "3°" bloqueado). Es solo un
-  // indicador visual: no intercepta el clic ni reemplaza la guarda real
-  // de acceso (ver guardTrimestreDesbloqueado(), sección 2).
-  document.querySelectorAll(".riel-flyout__trimestre-tab[data-trimestre-tab]").forEach((tab) => {
-    const numero = Number(tab.dataset.trimestreTab);
-    const bloqueada = calcularEstadoTrimestre(numero) === "proximamente";
-    tab.classList.toggle("riel-flyout__trimestre-tab--bloqueada", bloqueada);
-    const numeroTexto = numero + "°";
-    tab.textContent = bloqueada ? "🔒 " + numeroTexto : numeroTexto;
-  });
-}
-
-// Selector Teoría/Práctica dentro de #flyout-trimestre
-// (riel de escritorio; mismo patrón que el resto de esta sección: alterna
-// cuál de las 2 listas de .riel-flyout__lista hermanas se muestra, sin
-// navegar — por eso son <button>, no <a>). data-modo-defecto en
-// .riel-flyout__modo-selector fija qué mitad se ve al cargar: "teoria" en
-// trimestre-N.html, "practica" en trimestre-N-practica.html y en el resto
-// de páginas públicas (mismo orden de prioridad que ya tenía el menú
-// antes de esta división, con Tareas/Entrega primero).
-function activarSelectorModoTrimestre() {
-  document.querySelectorAll(".riel-flyout__modo-selector").forEach((selector) => {
-    if (selector.dataset.activado) return;
-    selector.dataset.activado = "true";
-
-    const contenedor = selector.parentElement;
-    const listaTeoria = contenedor.querySelector('[data-modo-lista="teoria"]');
-    const listaPractica = contenedor.querySelector('[data-modo-lista="practica"]');
-    const tarjetaTeoria = selector.querySelector('[data-modo-tarjeta="teoria"]');
-    const tarjetaPractica = selector.querySelector('[data-modo-tarjeta="practica"]');
-    if (!listaTeoria || !listaPractica || !tarjetaTeoria || !tarjetaPractica) return;
-
-    // Tabs 1°/2°/3° del mismo contenedor: reescribe su destino para que
-    // preserven el modo activo (ej. con Práctica activa, "2°" debe llevar
-    // a trimestre-2-practica.html, no a trimestre-2.html). Corre en las
-    // 13 páginas por igual — en trimestre-N.html/trimestre-N-practica.html
-    // esto sustituye el href hardcodeado del HTML; en el resto de páginas
-    // complementa (no reemplaza) el toggle de clase activa/candado que ya
-    // hace actualizarEnlacesTrimestreEnSidebar().
-    const tabs = contenedor.querySelectorAll(".riel-flyout__trimestre-tab[data-trimestre-tab]");
-
-    function mostrarModo(modo) {
-      const esTeoria = modo === "teoria";
-      listaTeoria.hidden = !esTeoria;
-      listaPractica.hidden = esTeoria;
-      tarjetaTeoria.classList.toggle("riel-flyout__modo-tarjeta--activo", esTeoria);
-      tarjetaTeoria.setAttribute("aria-pressed", String(esTeoria));
-      tarjetaPractica.classList.toggle("riel-flyout__modo-tarjeta--activo", !esTeoria);
-      tarjetaPractica.setAttribute("aria-pressed", String(!esTeoria));
-      tabs.forEach((tab) => {
-        tab.href = "trimestre-" + tab.dataset.trimestreTab + (esTeoria ? "" : "-practica") + ".html";
-      });
-    }
-
-    tarjetaTeoria.addEventListener("click", () => mostrarModo("teoria"));
-    tarjetaPractica.addEventListener("click", () => mostrarModo("practica"));
-
-    mostrarModo(selector.dataset.modoDefecto || "practica");
-  });
 }
 
 // Compara `numero` contra trimestreDesbloqueado (el control real de
 // acceso; ultimoTrimestreVisto solo sirve para los enlaces del sidebar,
 // no para esto) y devuelve su estado: "finalizado", "actual" o
 // "proximamente". Usado por actualizarEstadoTarjetasTrimestre() (tarjetas
-// de la portada) y por actualizarEnlacesTrimestreEnSidebar() (píldora
-// "Activo" y candados 🔒 de las mini-tabs), para no duplicar el cálculo.
+// de la portada), para no duplicar el cálculo.
 // Todos los llamadores esperan primero promesaTrimestreDesbloqueado (ver
 // sección 10), así que trimestreDesbloqueado ya está resuelto aquí.
 function calcularEstadoTrimestre(numero) {
@@ -13224,8 +13534,18 @@ function mostrarMensajeTrimestreBloqueado() {
 // [Sección]") con el nombre de la sección que el observer marcó como
 // activa. Si la página no tiene migas de pan (por ejemplo la portada),
 // los getElementById devuelven null y la función no hace nada.
-function actualizarMigaDeSeccion(enlaceActivo) {
-  if (!enlaceActivo) return;
+// Etiqueta corta de una sección para la miga: data-indice si existe; si no,
+// el primer h2/h3 sin el emoji o símbolo inicial; y como último recurso, el id.
+function etiquetaDeSeccion(seccion) {
+  const corta = seccion.dataset.indice?.trim();
+  if (corta) return corta;
+  const titulo = seccion.querySelector("h2, h3")?.textContent ?? "";
+  return titulo.replace(/^[^\p{L}\p{N}]+/u, "").trim() || seccion.id;
+}
+
+function actualizarMigaDeSeccion(seccionActiva) {
+  if (!seccionActiva) return;
+  const etiqueta = etiquetaDeSeccion(seccionActiva);
 
   const separador = document.getElementById("miga-separador-seccion");
   const item = document.getElementById("miga-item-seccion");
@@ -13233,11 +13553,11 @@ function actualizarMigaDeSeccion(enlaceActivo) {
   const migaTrimestre = document.getElementById("miga-trimestre");
   if (!separador || !item || !texto) return;
 
-  texto.textContent = enlaceActivo.textContent;
+  texto.textContent = etiqueta;
   texto.setAttribute("aria-current", "page");
   // En móvil la miga se recorta a una línea (ver .migas-de-pan en style.css);
   // el title conserva el nombre completo de lo que quede con puntos suspensivos.
-  texto.title = enlaceActivo.textContent.trim();
+  texto.title = etiqueta;
   if (migaTrimestre) {
     migaTrimestre.removeAttribute("aria-current");
     migaTrimestre.title = migaTrimestre.textContent.trim();
@@ -13296,36 +13616,23 @@ function activarBotonVolverArriba() {
 function activarResaltadoDeNavegacion() {
   if (typeof IntersectionObserver === "undefined") return;
 
-  // .nav-anclas marca las listas de enlaces de Inicio/Trimestre en
-  // los flyouts del riel (escritorio) — el resaltado debe marcar el enlace activo en
-  // todas las listas a la vez, aunque el flyout esté cerrado.
-  const enlaces = Array.from(document.querySelectorAll('.nav-anclas a[href^="#"]'));
-  if (enlaces.length === 0) return;
-
-  // seccionPorEnlace guarda un enlace representativo por sección (da igual
-  // cuál de las dos copias, marcarActivo() ya resalta ambas por href) y
-  // secciones deduplica para no observar el mismo elemento dos veces.
-  const seccionPorEnlace = new Map();
-  const secciones = [];
-  enlaces.forEach((enlace) => {
-    const id = enlace.getAttribute("href").slice(1);
-    const seccion = document.getElementById(id);
-    if (seccion && !seccionPorEnlace.has(seccion)) {
-      seccionPorEnlace.set(seccion, enlace);
-      secciones.push(seccion);
-    }
-  });
+  // Se observan las secciones por id (no los enlaces del riel): el
+  // resaltado y la miga siguen funcionando aunque el menú no las liste.
+  // Los ids que no existen en la página (o están hidden, que nunca
+  // intersectan) simplemente no aportan nada.
+  const ids = [...ANCLAS_INICIO, ...ANCLAS_TEORIA, ...ANCLAS_PRACTICA, "recuperacion-3c", "proyectos-3e"];
+  const secciones = ids.map((id) => document.getElementById(id)).filter(Boolean);
   if (secciones.length === 0) return;
 
-  function marcarActivo(enlaceActivo) {
-    // Comparación por href (no por referencia): el mismo destino existe
-    // más de una vez en el DOM (p. ej. en varios flyouts) y todas
-    // copias deben resaltarse juntas, no solo la que disparó el cálculo.
-    const hrefActivo = enlaceActivo.getAttribute("href");
-    enlaces.forEach((enlace) => {
+  function marcarActivo(seccionActiva) {
+    // Todos los enlaces .nav-anclas con ese destino se resaltan juntos
+    // (el mismo destino puede estar en más de un flyout), exista o no la
+    // lista en la página.
+    const hrefActivo = "#" + seccionActiva.id;
+    document.querySelectorAll('.nav-anclas a[href^="#"]').forEach((enlace) => {
       enlace.classList.toggle("nav-link--activo", enlace.getAttribute("href") === hrefActivo);
     });
-    actualizarMigaDeSeccion(enlaceActivo);
+    actualizarMigaDeSeccion(seccionActiva);
   }
 
   // La barra lateral y la barra inferior no ocupan espacio vertical en la
@@ -13364,7 +13671,7 @@ function activarResaltadoDeNavegacion() {
               a.boundingClientRect.top <= b.boundingClientRect.top ? a : b
             );
 
-      marcarActivo(seccionPorEnlace.get(elegida.target));
+      marcarActivo(elegida.target);
     },
     {
       root: null,
@@ -13731,6 +14038,14 @@ function sincronizarSelectorGrupo(valor) {
 // .campo-grupo-selector-slot/.texto-grupo-alumno-slot, uno de cada por
 // contenedor).
 function actualizarFlyoutAjustesGrupo() {
+  // Con sesión de alumno el grupo no se elige: queda como texto en Mi perfil.
+  document.querySelectorAll(".riel__perfil-grupo").forEach((chip) => {
+    const fijo = modoGrupo === "alumno" || modoGrupo === "sin-identificar";
+    chip.hidden = !fijo;
+    if (modoGrupo === "alumno") chip.textContent = textoGrupo(grupoActual);
+    if (modoGrupo === "sin-identificar") chip.textContent = "Sin grupo";
+  });
+
   const camposSelector = document.querySelectorAll(".campo-grupo-selector-slot");
   const textosFijos = document.querySelectorAll(".texto-grupo-alumno-slot");
   if (camposSelector.length === 0 && textosFijos.length === 0) return;
@@ -14403,6 +14718,13 @@ function actualizarAvatarPerfil(nombre) {
     }
     // En la barra inferior el avatar va DENTRO de .barra-inferior__icono y
     // el texto "Perfil" se conserva; en el resto, el destino se vacía.
+    // En el riel plano el avatar va DENTRO de .riel__icono y el nombre
+    // "Mi perfil" se conserva; sin nombre vuelve el ícono de trazo.
+    const iconoRiel = destino.querySelector(".riel__icono");
+    if (iconoRiel) {
+      iconoRiel.replaceChildren(nombre ? contenido : crearIconoRiel("perfil"));
+      return;
+    }
     const iconoBarra = destino.id === "boton-inferior-perfil"
       ? destino.querySelector(".barra-inferior__icono")
       : null;
@@ -14416,6 +14738,15 @@ function actualizarAvatarPerfil(nombre) {
       destino.textContent = "";
       destino.appendChild(contenido);
     }
+  });
+}
+
+// Texto del nombre en el ítem "Mi perfil" del riel: "Iniciar sesión" sin
+// sesión, el nombre corto con sesión. El nivel lo puebla el mismo código
+// que llena .perfil-nivel-pill (ver actualizarUISesion).
+function actualizarNombrePerfilRiel(texto) {
+  document.querySelectorAll(".riel__perfil-nombre").forEach((nombre) => {
+    nombre.textContent = texto;
   });
 }
 
@@ -14448,12 +14779,14 @@ async function actualizarUISesion() {
     });
     etiquetasNivel.forEach((etiqueta) => { etiqueta.hidden = true; });
     actualizarAvatarPerfil(null);
+    actualizarNombrePerfilRiel("Iniciar sesión");
     return;
   }
 
   const perfil = obtenerPerfilActivo();
   const nombreMostrado = perfil?.nombre ? perfil.nombre.split(" ")[0] : "Mi cuenta";
   actualizarAvatarPerfil(perfil?.nombre || null);
+  actualizarNombrePerfilRiel(nombreMostrado);
 
   // Etiqueta de Nivel (solo el número, sin subtítulo — el espacio del
   // sidebar/barra inferior es reducido; el subtítulo completo ya vive en
@@ -14469,7 +14802,21 @@ async function actualizarUISesion() {
   // ni siquiera se llama a calcularAvanceGeneralAlumno().
   const paginaConNivel = Boolean(document.body.dataset.trimestre) || Boolean(document.getElementById("progreso-resumen-general"));
   const avanceGeneral = perfil && paginaConNivel ? await calcularAvanceGeneralAlumno(perfil) : null;
-  const nivelAlumno = avanceGeneral != null ? calcularNivelAlumno(avanceGeneral) : null;
+  let nivelAlumno = avanceGeneral != null ? calcularNivelAlumno(avanceGeneral) : null;
+  // Fuera de las páginas con gate no se recalcula (9 consultas): el riel
+  // reutiliza el último nivel calculado en esta sesión del navegador para
+  // este mismo usuario. Nunca se muestra el de otro usuario.
+  const claveNivelRiel = "nivelAlumnoRiel";
+  try {
+    if (nivelAlumno) {
+      sessionStorage.setItem(claveNivelRiel, JSON.stringify({ usuario: session.user.id, ...nivelAlumno }));
+    } else if (!paginaConNivel) {
+      const guardado = JSON.parse(sessionStorage.getItem(claveNivelRiel) || "null");
+      if (guardado && guardado.usuario === session.user.id) {
+        nivelAlumno = { nivel: guardado.nivel, subtitulo: guardado.subtitulo };
+      }
+    }
+  } catch (e) { /* sessionStorage no disponible: el nivel solo se oculta */ }
 
   // Pill de Nivel del flyout Perfil (riel) — misma etiqueta que ya arma construirTarjetaNivel() en
   // progreso.html, no un cálculo nuevo. Se oculta fuera de las páginas
@@ -14524,6 +14871,13 @@ function calcularReglasContrasena(valor) {
 // (Crear cuenta) y #restablecer-contrasena (Restablecer contraseña) —
 // mismas 5 reglas de calcularReglasContrasena(), un solo lugar que las
 // pinta.
+// Íconos de trazo (estáticos, autor-controlado) para cada regla del medidor:
+// círculo vacío = falta, círculo con palomita = cumple.
+const ICONO_REGLA_CONTRASENA = {
+  falta: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>',
+  ok: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>',
+};
+
 function activarValidadorContrasena(input, medidor, boton) {
   if (!input || !medidor) return;
 
@@ -14553,12 +14907,16 @@ function activarValidadorContrasena(input, medidor, boton) {
     const icono = document.createElement("span");
     icono.className = "medidor-contrasena__icono";
     icono.setAttribute("aria-hidden", "true");
-    icono.textContent = "⬜";
+    icono.innerHTML = ICONO_REGLA_CONTRASENA.falta;
+    // Estado en texto para lectores de pantalla (el ícono es decorativo).
+    const estadoEl = document.createElement("span");
+    estadoEl.className = "sr-only";
+    estadoEl.textContent = "Falta: ";
     const textoEl = document.createElement("span");
     textoEl.textContent = texto;
-    item.append(icono, textoEl);
+    item.append(icono, estadoEl, textoEl);
     lista.appendChild(item);
-    filasEl[clave] = { item, icono };
+    filasEl[clave] = { item, icono, estadoEl };
   });
 
   medidor.append(barra, etiqueta, lista);
@@ -14576,9 +14934,10 @@ function activarValidadorContrasena(input, medidor, boton) {
     };
 
     Object.entries(filasCumplidas).forEach(([clave, ok]) => {
-      const { item, icono } = filasEl[clave];
+      const { item, icono, estadoEl } = filasEl[clave];
       item.classList.toggle("medidor-contrasena__item--ok", ok);
-      icono.textContent = ok ? "✅" : "⬜";
+      icono.innerHTML = ok ? ICONO_REGLA_CONTRASENA.ok : ICONO_REGLA_CONTRASENA.falta;
+      estadoEl.textContent = ok ? "Cumple: " : "Falta: ";
     });
 
     let nivel = "debil";
@@ -15052,6 +15411,63 @@ function mostrarPanelRestablecer() {
   panelRestablecer.hidden = false;
 }
 
+// Tarjeta de perfil de cuenta.html (con sesión): iniciales, nombre, grupo y
+// nivel. Solo lee datos que el sitio ya tiene (perfil de la sesión y el
+// mismo cálculo de nivel del riel); no hay número de lista en "perfiles",
+// así que no se muestra. Los nodos #cuenta-perfil-* viven en
+// #panel-sesion-activa.
+async function llenarPerfilCuenta(perfil, usuarioId) {
+  const avatar = document.getElementById("cuenta-perfil-avatar");
+  const nombreEl = document.getElementById("cuenta-perfil-nombre");
+  const grupoEl = document.getElementById("cuenta-perfil-grupo");
+  const nivelEl = document.getElementById("cuenta-perfil-nivel");
+  if (!avatar || !nombreEl || !grupoEl || !nivelEl) return;
+
+  const nombre = (perfil?.nombre || "").trim();
+  // Iniciales: primera letra de las dos primeras palabras (o la inicial sola).
+  avatar.textContent = nombre
+    ? nombre.split(/\s+/).slice(0, 2).map((palabra) => palabra.charAt(0).toUpperCase()).join("")
+    : "";
+  nombreEl.textContent = nombre || "Tu cuenta";
+
+  // Un docente no tiene grupo ni nivel de alumno.
+  if (!perfil || perfil.rol === "docente") return;
+
+  if (perfil.grupo === "3C" || perfil.grupo === "3E") {
+    grupoEl.textContent = textoGrupo(perfil.grupo);
+    grupoEl.hidden = false;
+  }
+
+  // Nivel: primero el último calculado en esta sesión del navegador (misma
+  // clave que usa actualizarUISesion para el riel); si no hay, se calcula
+  // una vez y se guarda con el mismo formato.
+  const claveNivelRiel = "nivelAlumnoRiel";
+  let nivel = null;
+  try {
+    const guardado = JSON.parse(sessionStorage.getItem(claveNivelRiel) || "null");
+    if (guardado && guardado.usuario === usuarioId) {
+      nivel = { nivel: guardado.nivel, subtitulo: guardado.subtitulo };
+    }
+  } catch (e) { /* sessionStorage no disponible: se calcula abajo */ }
+
+  if (!nivel) {
+    try {
+      const avance = await calcularAvanceGeneralAlumno(perfil);
+      if (avance != null) {
+        nivel = calcularNivelAlumno(avance);
+        try {
+          sessionStorage.setItem(claveNivelRiel, JSON.stringify({ usuario: usuarioId, ...nivel }));
+        } catch (e) { /* solo no se guarda */ }
+      }
+    } catch (e) { /* sin nivel: la píldora queda oculta */ }
+  }
+
+  if (nivel) {
+    nivelEl.textContent = "Nivel " + nivel.nivel + " · " + nivel.subtitulo;
+    nivelEl.hidden = false;
+  }
+}
+
 // Solo existe #panel-sesion-activa en cuenta.html. Si ya hay sesión al
 // cargar esa página, oculta las pestañas de crear cuenta/iniciar sesión
 // y muestra este panel en su lugar; boton-cerrar-sesion-cuenta es el
@@ -15091,7 +15507,16 @@ async function activarPanelSesionCuenta() {
   if (panelLogin) panelLogin.hidden = true;
   panelSesion.hidden = false;
 
+  // Estado "con sesión" para el CSS (lista "Lo mío", filas solo-sesión) y
+  // los plegables de Personalización y Tamaño de texto cerrados por defecto
+  // (sin sesión se ven abiertos, como una tarjeta normal).
+  document.getElementById("cuenta")?.setAttribute("data-sesion", "activa");
+  ["cuenta-personalizacion", "cuenta-tamano-texto"].forEach((id) => {
+    document.getElementById(id)?.removeAttribute("open");
+  });
+
   const perfil = obtenerPerfilActivo();
+  llenarPerfilCuenta(perfil, session.user.id);
   const textoSesion = document.getElementById("cuenta-sesion-texto");
   if (textoSesion) {
     textoSesion.textContent = "Sesión iniciada como: " + (perfil?.nombre || "tu cuenta");
@@ -18341,7 +18766,7 @@ function actualizarEstadoNavegacionTablaCalificacion() {
 }
 
 // Botones ◀▶ de scroll horizontal, solo visibles en mobile por CSS
-// (mismo breakpoint <1024px que .barra-lateral/.barra-inferior — ver
+// (mismo breakpoint <1024px que .barra-inferior — ver
 // css/style.css). Siguen existiendo en el DOM en desktop, solo ocultos,
 // así que no hace falta ningún chequeo de "es mobile" aquí en JS.
 function activarNavegacionMovilTablaCalificacion() {
@@ -27074,126 +27499,71 @@ async function inicializarModuloDashboard() {
    13. GUÍA DEL ALUMNO (guia.html)
    ========================================================= */
 
-// Guarda el paso actual del wizard ("1".."7" o "cierre"; bienvenida no se
-// guarda — sin valor en localStorage siempre se arranca ahí, mismo
-// criterio que CLAVE_ULTIMO_TRIMESTRE de la sección 3). Solo actúa en
-// guia.html: #guia-wizard no existe en el resto de páginas.
-const CLAVE_GUIA_PASO = "guiaAlumnoPasoActual";
-const GUIA_TOTAL_PASOS = 13;
+// guia.html: selector "Ver los pasos en: Celular / Computadora". Cambia el
+// atributo media del <source> de escritorio en cada <picture>: "all" fuerza
+// la imagen de escritorio y "not all" deja la <img> de respaldo (celular).
+// La elección se guarda en localStorage (guiaVistaImagenes). Sin JS el
+// selector queda oculto y las imágenes siguen el ancho de pantalla.
+function activarSelectorVistaGuia(lista) {
+  const grupo = document.getElementById("guia-vista");
+  if (!grupo) return;
+  const botones = Array.from(grupo.querySelectorAll("button[data-vista]"));
+  const fuentes = Array.from(lista.querySelectorAll("picture > source[media]"));
+  const CLAVE = "guiaVistaImagenes";
 
-function activarGuiaAlumno() {
-  const wizard = document.getElementById("guia-wizard");
-  if (!wizard) return;
-
-  const pantallas = Array.from(wizard.querySelectorAll(".guia-pantalla"));
-  const indicador = document.getElementById("guia-wizard-indicador");
-  const barraRelleno = document.getElementById("guia-wizard-barra-relleno");
-  const progresoContenedor = document.getElementById("guia-wizard-progreso");
-  const controlesContenedor = document.getElementById("guia-wizard-controles");
-  const stepperBotones = Array.from(wizard.querySelectorAll("[data-ir-a-paso]"));
-  const botonAnterior = document.getElementById("guia-boton-anterior");
-  const botonSiguiente = document.getElementById("guia-boton-siguiente");
-  const botonComenzar = document.getElementById("guia-boton-comenzar");
-  const botonReiniciar = document.getElementById("guia-boton-reiniciar");
-  const botonVistaCompleta = document.getElementById("guia-boton-vista-completa");
-  const enlaceVistaCompletaCierre = document.getElementById("guia-enlace-ver-completa-cierre");
-  const botonDescargarPdf = document.getElementById("guia-boton-descargar-pdf");
-
-  function idDePantalla(pantalla) {
-    if (pantalla === "bienvenida") return "guia-pantalla-bienvenida";
-    if (pantalla === "cierre") return "guia-pantalla-cierre";
-    return "guia-pantalla-paso-" + pantalla;
-  }
-
-  function pantallaGuardadaValida(valor) {
-    return valor === "cierre" || (Number(valor) >= 1 && Number(valor) <= GUIA_TOTAL_PASOS);
-  }
-
-  let pantallaActual = localStorage.getItem(CLAVE_GUIA_PASO);
-  if (!pantallaGuardadaValida(pantallaActual)) pantallaActual = "bienvenida";
-
-  // moverFoco es false solo en la carga inicial (retomar el paso guardado
-  // no debe robarle el foco a la página); en cualquier transición
-  // disparada por el alumno (Anterior/Siguiente/stepper/Comenzar/
-  // Reiniciar) sí se mueve, y #guia-wizard-indicador (aria-live="polite")
-  // ya hace de anuncio del cambio — no se duplica con una región aparte.
-  function mostrarPantalla(pantalla, { moverFoco = true } = {}) {
-    pantallaActual = pantalla;
-    if (pantalla === "bienvenida") localStorage.removeItem(CLAVE_GUIA_PASO);
-    else localStorage.setItem(CLAVE_GUIA_PASO, String(pantalla));
-
-    const idActivo = idDePantalla(pantalla);
-    pantallas.forEach((el) => {
-      el.classList.toggle("guia-pantalla--activa", el.id === idActivo);
+  const aplicar = (vista) => {
+    fuentes.forEach((fuente) => {
+      fuente.setAttribute("media", vista === "esc" ? "all" : "not all");
     });
+    botones.forEach((boton) => {
+      boton.setAttribute("aria-pressed", String(boton.dataset.vista === vista));
+    });
+    document.body.dataset.guiaVista = vista;
+  };
 
-    const esPaso = pantalla !== "bienvenida" && pantalla !== "cierre";
-    progresoContenedor.hidden = !esPaso;
-    controlesContenedor.hidden = !esPaso;
-    botonReiniciar.hidden = pantalla === "bienvenida";
+  let vista = null;
+  try {
+    const guardada = localStorage.getItem(CLAVE);
+    if (guardada === "cel" || guardada === "esc") vista = guardada;
+  } catch (e) { /* sin localStorage */ }
+  if (!vista) vista = window.matchMedia("(min-width: 720px)").matches ? "esc" : "cel";
 
-    if (esPaso) {
-      const numero = Number(pantalla);
-      indicador.textContent = "Paso " + numero + " de " + GUIA_TOTAL_PASOS;
-      barraRelleno.style.width = (numero / GUIA_TOTAL_PASOS) * 100 + "%";
-      stepperBotones.forEach((boton) => {
-        const activo = Number(boton.dataset.irAPaso) === numero;
-        boton.classList.toggle("guia-wizard__stepper-numero--activo", activo);
-        boton.setAttribute("aria-selected", String(activo));
-      });
-      botonSiguiente.textContent = numero === GUIA_TOTAL_PASOS ? "Finalizar ✅" : "Siguiente →";
-    }
+  aplicar(vista);
+  grupo.hidden = false;
 
-    if (moverFoco) document.getElementById(idActivo)?.querySelector("h2")?.focus();
-  }
-
-  botonComenzar.addEventListener("click", () => mostrarPantalla(1));
-
-  botonAnterior.addEventListener("click", () => {
-    const numero = Number(pantallaActual);
-    mostrarPantalla(numero <= 1 ? "bienvenida" : numero - 1);
+  botones.forEach((boton) => {
+    boton.addEventListener("click", () => {
+      aplicar(boton.dataset.vista);
+      try { localStorage.setItem(CLAVE, boton.dataset.vista); } catch (e) { /* sin localStorage */ }
+    });
   });
+}
 
-  botonSiguiente.addEventListener("click", () => {
-    const numero = Number(pantallaActual);
-    mostrarPantalla(numero >= GUIA_TOTAL_PASOS ? "cierre" : numero + 1);
+// guia.html: lista de temas desplegables (<details class="guia-tema" id="paso-N">).
+// Solo actúa en guia.html: #guia-temas no existe en el resto de páginas.
+// Abrir un tema por #paso-N (clic o URL con hash) ya lo resuelve
+// activarAperturaPlegablesPorAncla(); aquí solo queda imprimir: se abren
+// todos los temas y después se restaura el estado.
+function activarGuiaAlumno() {
+  const lista = document.getElementById("guia-temas");
+  if (!lista) return;
+
+  activarSelectorVistaGuia(lista);
+
+  // Clave del asistente anterior (ya no existe): se limpia una vez.
+  try { localStorage.removeItem("guiaAlumnoPasoActual"); } catch (e) { /* sin localStorage */ }
+
+  const temas = Array.from(lista.querySelectorAll("details.guia-tema"));
+  let abiertosAntes = null;
+  window.addEventListener("beforeprint", () => {
+    abiertosAntes = temas.map((detalle) => detalle.open);
+    temas.forEach((detalle) => { detalle.open = true; });
   });
-
-  stepperBotones.forEach((boton) => {
-    boton.addEventListener("click", () => mostrarPantalla(Number(boton.dataset.irAPaso)));
+  window.addEventListener("afterprint", () => {
+    if (!abiertosAntes) return;
+    temas.forEach((detalle, indice) => { detalle.open = abiertosAntes[indice]; });
+    abiertosAntes = null;
   });
-
-  botonReiniciar.addEventListener("click", () => mostrarPantalla("bienvenida"));
-
-  // Único de los dos enlaces de "ver guía completa" que alterna
-  // (el de la pantalla de Cierre solo activa la vista, sin volver): este
-  // vive fijo arriba del wizard en todo momento, así que necesita poder
-  // revertirse sin recargar la página.
-  botonVistaCompleta.addEventListener("click", () => {
-    const activar = !wizard.classList.contains("guia-wizard--vista-completa");
-    wizard.classList.toggle("guia-wizard--vista-completa", activar);
-    botonVistaCompleta.textContent = activar
-      ? "🧭 Volver a la vista de pasos"
-      : "📄 Ver guía completa en una sola página";
-  });
-
-  enlaceVistaCompletaCierre.addEventListener("click", (evento) => {
-    evento.preventDefault();
-    wizard.classList.add("guia-wizard--vista-completa");
-    botonVistaCompleta.textContent = "🧭 Volver a la vista de pasos";
-  });
-
-  // La vista expandida también se fuerza por CSS en @media print
-  // (ver css/style.css) sin importar esta clase — se agrega aquí además
-  // para que la vista en pantalla ya quede correcta si el alumno vuelve
-  // de la vista previa de impresión sin haber impreso.
-  botonDescargarPdf.addEventListener("click", () => {
-    wizard.classList.add("guia-wizard--vista-completa");
-    botonVistaCompleta.textContent = "🧭 Volver a la vista de pasos";
-    window.print();
-  });
-
-  mostrarPantalla(pantallaActual, { moverFoco: false });
 }
 
 /* =========================================================
@@ -27315,7 +27685,7 @@ function crearBurbujaEscribiendoChatbot() {
 
 // Único punto de entrada del widget — #chatbot-formulario solo existe en
 // trimestre-1-practica.html, así que en el resto de páginas esta función
-// no hace nada (mismo patrón que activarGuiaAlumno/#guia-wizard).
+// no hace nada (mismo patrón que activarGuiaAlumno/#guia-temas).
 function activarChatbotReglas() {
   const formulario = document.getElementById("chatbot-formulario");
   const contenedorMensajes = document.getElementById("chatbot-mensajes");
@@ -27801,6 +28171,12 @@ function activarEditorHtmlCss() {
    10. INICIALIZACIÓN
    ========================================================= */
 
+// El riel se monta ya (script defer: el DOM está completo) y no dentro de
+// DOMContentLoaded, para que el padding reservado en CSS y el riel
+// aparezcan juntos. Debe ir antes de activarFlyoutsRiel().
+montarMenuAlumno();
+montarPestanasTrimestre();
+
 document.addEventListener("DOMContentLoaded", async () => {
   // Antes de cualquier await: la barra ocupa su lugar en estado neutro
   // desde el inicio, sin esperar a que se resuelva la sesión.
@@ -27860,6 +28236,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   trimestreDesbloqueado = await promesaTrimestreDesbloqueado;
 
   actualizarEnlacesTrimestreEnSidebar();
+  actualizarPestanasTrimestre();
   // Siempre (con o sin historial): ya se conoce el trimestre desbloqueado.
   actualizarEnlacesEstudiarTrabajos();
   actualizarEstadoTarjetasTrimestre();
@@ -27895,10 +28272,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   activarSelectorTema();
   activarModalCelebracionTema();
-  // Código muerto (ver nota de aplicarEstadoSidebarColapsada arriba):
-  // #boton-colapsar-sidebar ya no existe en ninguna página.
-  const botonColapsarSidebar = document.getElementById("boton-colapsar-sidebar");
-  if (botonColapsarSidebar) botonColapsarSidebar.addEventListener("click", alternarSidebarColapsada);
   document.querySelectorAll(".selector-grupo-control").forEach((select) => {
     select.addEventListener("change", alCambiarGrupo);
   });
@@ -27908,9 +28281,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   activarBotonImprimirProgreso();
   activarBuscadorGlosario();
   actualizarUISesion();
-  activarSubmenusSidebar();
   activarFlyoutsRiel();
-  activarSelectorModoTrimestre();
   activarControlEscalaTexto();
   activarTooltipsInfo();
   activarResaltadoDeNavegacion();

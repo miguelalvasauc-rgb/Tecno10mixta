@@ -41,199 +41,11 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/vendor/supabase.min.js" defer></script>
 </head>
-<body>
+<body data-pagina="padres">
   <a href="#main-content" class="enlace-saltar">Saltar al contenido principal</a>
 
-  <!-- ===================== RIEL DE NAVEGACIÓN (desktop ≥1024px) ===================== -->
-  <aside class="riel" aria-label="Navegación principal">
-    <a href="index.html" class="riel__logo" aria-label="Ir a la portada">
-      <img
-        src="assets/logo-10mixta.jpg"
-        alt="Logo institucional de la Escuela Secundaria No. 10 Mixta Fernando Hernández Alcalá"
-        class="riel__logo-img">
-    </a>
-    <h1 class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</h1>
-
-    <nav class="riel__nav" aria-label="Secciones">
-      <button type="button" id="riel-boton-inicio" class="riel__boton" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-inicio" aria-label="Inicio">
-        <span aria-hidden="true">🏠</span>
-      </button>
-
-      <button type="button" id="riel-boton-trimestre" class="riel__boton" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-trimestre" aria-label="Trimestre">
-        <span aria-hidden="true">📘</span>
-        <span id="riel-badge-trimestre" class="riel__badge trimestre-badge" aria-hidden="true">1</span>
-      </button>
-
-      <a href="glosario.html" class="riel__boton" aria-label="Glosario">
-        <span aria-hidden="true">📚</span>
-      </a>
-
-      <a href="faq.html" class="riel__boton" aria-label="FAQ">
-        <span aria-hidden="true">❓</span>
-      </a>
-
-      <a href="padres.html" class="riel__boton" aria-label="Para Padres">
-        <span aria-hidden="true">👨‍👩‍👧‍👦</span>
-      </a>
-
-      <button type="button" id="riel-boton-ajustes" class="riel__boton" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-ajustes" aria-label="Ajustes">
-        <span aria-hidden="true">⚙️</span>
-      </button>
-    </nav>
-
-    <div class="riel__divisor"></div>
-
-    <button type="button" id="riel-boton-perfil" class="riel__boton riel__boton--perfil" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-perfil" aria-label="Perfil">
-      <span aria-hidden="true">👤</span>
-    </button>
-  </aside>
-
-  <div id="flyout-inicio" class="riel-flyout" role="group" aria-label="Inicio" hidden>
-    <p class="riel-flyout__titulo">Inicio</p>
-    <div id="submenu-inicio" class="riel-flyout__lista nav-anclas">
-      <a href="index.html#avisos" class="riel-flyout__enlace">
-        <span aria-hidden="true">📢</span><span>Avisos</span>
-      </a>
-      <a href="index.html#calendario" class="riel-flyout__enlace">
-        <span aria-hidden="true">📅</span><span>Calendario</span>
-      </a>
-      <a href="index.html#perfil-docente" class="riel-flyout__enlace">
-        <span aria-hidden="true">👤</span><span>Conoce a tu profesor</span>
-      </a>
-      <a href="index.html#horario-clases" class="riel-flyout__enlace">
-        <span aria-hidden="true">🕐</span><span>Horario de clases</span>
-      </a>
-      <a href="index.html#criterios-evaluacion" class="riel-flyout__enlace">
-        <span aria-hidden="true">📊</span><span>Criterios de evaluación</span>
-      </a>
-      <a href="index.html#reglamento-taller" class="riel-flyout__enlace">
-        <span aria-hidden="true">📋</span><span>Reglamento</span>
-      </a>
-      <a href="index.html#lista-materiales" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎒</span><span>Materiales</span>
-      </a>
-      <a href="index.html#contacto" class="riel-flyout__enlace">
-        <span aria-hidden="true">📧</span><span>Contacto</span>
-      </a>
-    </div>
-  </div>
-
-  <!-- Los enlaces a Temario/Rúbricas/Tareas/Actividades/Proyectos/Videos/
-       Entrega apuntan por defecto al Trimestre 1; JS los reescribe al
-       último trimestre visto (ver actualizarEnlacesTrimestreEnSidebar
-       en js/main.js), porque esas secciones no existen en esta página. -->
-  <div id="flyout-trimestre" class="riel-flyout" role="group" aria-label="Trimestre" hidden>
-    <div class="riel-flyout__titulo-fila">
-      <p class="riel-flyout__titulo" data-texto-trimestre>Trimestre 1</p>
-      <span class="riel-flyout__pill-activo pill-activo-trimestre" hidden>Activo</span>
-    </div>
-    <div class="riel-flyout__trimestre-tabs" role="tablist" aria-label="Selector de trimestre">
-      <a href="trimestre-1.html" class="riel-flyout__trimestre-tab riel-flyout__trimestre-tab--activo" role="tab" aria-selected="true" data-trimestre-tab="1">1°</a>
-      <a href="trimestre-2.html" class="riel-flyout__trimestre-tab" role="tab" aria-selected="false" data-trimestre-tab="2">2°</a>
-      <a href="trimestre-3.html" class="riel-flyout__trimestre-tab" role="tab" aria-selected="false" data-trimestre-tab="3">3°</a>
-    </div>
-    <div class="riel-flyout__modo-selector" role="group" aria-label="Elige Teoría o Práctica" data-modo-defecto="practica">
-      <button type="button" class="riel-flyout__modo-tarjeta" data-modo-tarjeta="teoria" aria-pressed="false">
-        <span class="riel-flyout__modo-tarjeta__icono" aria-hidden="true">📖</span>
-        <span class="riel-flyout__modo-tarjeta__titulo">Teoría</span>
-        <span class="riel-flyout__modo-tarjeta__conteo">4 secciones</span>
-      </button>
-      <button type="button" class="riel-flyout__modo-tarjeta" data-modo-tarjeta="practica" aria-pressed="false">
-        <span class="riel-flyout__modo-tarjeta__icono" aria-hidden="true">✍️</span>
-        <span class="riel-flyout__modo-tarjeta__titulo">Práctica</span>
-        <span class="riel-flyout__modo-tarjeta__conteo">6 secciones</span>
-      </button>
-    </div>
-    <div class="riel-flyout__lista nav-anclas" data-modo-lista="teoria" hidden>
-      <a href="trimestre-1.html#temario" data-enlace="temario" class="riel-flyout__enlace">
-        <span aria-hidden="true">📘</span><span>Temario</span>
-      </a>
-      <a href="trimestre-1.html#infografias" data-enlace="infografias" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎨</span><span>Infografías</span>
-      </a>
-      <a href="trimestre-1.html#presentaciones" data-enlace="presentaciones" class="riel-flyout__enlace">
-        <span aria-hidden="true">📽️</span><span>Presentaciones</span>
-      </a>
-      <a href="trimestre-1.html#videos" data-enlace="videos" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎬</span><span>Videos</span>
-      </a>
-    </div>
-    <div id="submenu-trimestre" class="riel-flyout__lista nav-anclas" data-modo-lista="practica">
-      <a href="trimestre-1-practica.html#proximas-fechas-trimestre" data-enlace="proximas-fechas-trimestre" class="riel-flyout__enlace">
-        <span aria-hidden="true">📅</span><span>Próximas fechas</span>
-      </a>
-      <a href="trimestre-1-practica.html#tareas" data-enlace="tareas" class="riel-flyout__enlace">
-        <span aria-hidden="true">📝</span><span>Tareas</span>
-      </a>
-      <a href="trimestre-1-practica.html#entrega" data-enlace="entrega" class="riel-flyout__enlace">
-        <span aria-hidden="true">📤</span><span>Entrega de trabajos</span>
-      </a>
-      <a href="trimestre-1-practica.html#rubricas" data-enlace="rubricas" class="riel-flyout__enlace">
-        <span aria-hidden="true">📋</span><span>Rúbricas</span>
-      </a>
-      <a href="trimestre-1-practica.html#actividades" data-enlace="actividades" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎯</span><span>Actividades</span>
-      </a>
-      <a href="trimestre-1-practica.html#proyectos" data-enlace="proyectos" class="riel-flyout__enlace">
-        <span aria-hidden="true">🚀</span><span>Proyectos</span>
-      </a>
-    </div>
-  </div>
-
-  <div id="flyout-ajustes" class="riel-flyout" role="group" aria-label="Ajustes" hidden>
-    <p class="riel-flyout__titulo">Ajustes</p>
-    <div id="campo-grupo-selector" class="campo-grupo riel-flyout__campo campo-grupo-selector-slot">
-      <label for="selector-grupo">Grupo</label>
-      <select id="selector-grupo" class="selector-grupo-control" aria-label="Filtrar contenido por grupo">
-        <option value="todos">Todos los grupos</option>
-        <option value="3C">3°C</option>
-        <option value="3E">3°E</option>
-      </select>
-    </div>
-    <p id="texto-grupo-alumno" class="riel-flyout__texto-grupo texto-grupo-alumno-slot" hidden></p>
-    <!-- Botón de cambio de tema claro/oscuro. La preferencia se guarda en localStorage para que no se pierda al navegar entre páginas. -->
-    <button id="boton-tema" class="boton-tema riel-flyout__tema" type="button" aria-haspopup="dialog" aria-label="Elegir tema">
-      <span class="boton-tema__icono" aria-hidden="true">🌙</span>
-      <span class="boton-tema__texto">Elegir tema</span>
-    </button>
-  </div>
-
-  <div id="flyout-perfil" class="riel-flyout" role="group" aria-label="Perfil" hidden>
-    <p class="riel-flyout__titulo">Perfil</p>
-    <span class="etiqueta-nivel riel-flyout__nivel perfil-nivel-pill" hidden></span>
-    <a href="progreso.html" class="riel-flyout__enlace">
-      <span aria-hidden="true">📊</span><span>Mi progreso</span>
-    </a>
-    <a href="cuenta.html" class="riel-flyout__enlace">
-      <span aria-hidden="true">🧑‍🎓</span><span>Mi cuenta</span>
-    </a>
-    <a href="guia.html" class="riel-flyout__enlace">
-      <span aria-hidden="true">📖</span><span>Guía del alumno</span>
-    </a>
-  </div>
-
-  <!-- ===================== BARRA INFERIOR (móvil <1024px) ===================== -->
-  <nav class="barra-inferior" aria-label="Navegación móvil">
-    <a href="index.html" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">🏠</span>
-      <span class="barra-inferior__texto">Inicio</span>
-    </a>
-
-    <a href="trimestre-1.html" data-enlace="estudiar" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">📘</span>
-      <span class="barra-inferior__texto">Estudiar</span>
-    </a>
-
-    <a href="trimestre-1-practica.html" data-enlace="trabajos" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">📝</span>
-      <span class="barra-inferior__texto">Trabajos</span>
-    </a>
-
-    <a href="cuenta.html" id="boton-inferior-perfil" aria-label="Perfil" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">👤</span>
-      <span class="barra-inferior__texto">Perfil</span>
-    </a>
-  </nav>
+  <!-- ===================== RIEL DE NAVEGACIÓN (desktop ≥1024px) (y menú de Ajustes): lo genera montarMenuAlumno() en js/main.js ===================== -->
+  <p class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</p>
 
 <!-- ===================== MIGAS DE PAN ===================== -->
   <nav aria-label="breadcrumb" class="migas-de-pan">
@@ -244,26 +56,28 @@
     </ol>
   </nav>
 
-  <main id="main-content">
-    <section id="padres-intro" class="seccion">
-      <div class="seccion__encabezado">
-        <h2>👨‍👩‍👧‍👦 Para Padres y Tutores</h2>
-        <p>Este espacio les permite dar seguimiento al avance de su hijo(a), consultar fechas importantes y resolver dudas directamente con el profesor, sin depender de mensajes sueltos por WhatsApp.</p>
-      </div>
-    </section>
+  <header class="encabezado-pagina">
+    <div class="encabezado-pagina__texto">
+      <p class="encabezado-pagina__contexto">Ayuda</p>
+      <h1 class="encabezado-pagina__titulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><circle cx="17" cy="9" r="2.25"/><path d="M17 14a4 4 0 0 1 4 4v2"/></svg>Para Padres y Tutores</h1>
+      <p class="encabezado-pagina__descripcion">Este espacio les permite dar seguimiento al avance de su hijo(a), consultar fechas importantes y resolver dudas directamente con el profesor, sin depender de mensajes sueltos por WhatsApp.</p>
+    </div>
+    <img class="encabezado-pagina__logo" src="assets/logo-10mixta.jpg" alt="" width="64" height="64">
+  </header>
 
+  <main id="main-content">
     <section id="padres-que-encontrar" class="seccion seccion--alterna">
       <div class="seccion__encabezado">
         <h2>¿Qué pueden encontrar aquí?</h2>
       </div>
       <ul class="padres-lista-enlaces">
-        <li><a href="progreso.html">📊 Tu Progreso</a><span class="padres-lista-enlaces__desc">— qué ha entregado su hijo(a) en cada trimestre</span></li>
-        <li><a href="progreso.html">📅 Asistencia</a><span class="padres-lista-enlaces__desc">— faltas, retardos y justificantes de su hijo(a)</span></li>
-        <li><a href="index.html#calendario">📅 Calendario</a><span class="padres-lista-enlaces__desc">— fechas de entrega, vacaciones y días sin clases (CTE)</span></li>
-        <li><a href="index.html#reglamento-taller">📖 Reglamento del salón de cómputo</a><span class="padres-lista-enlaces__desc">— normas de convivencia</span></li>
+        <li><a href="progreso.html">Tu Progreso</a><span class="padres-lista-enlaces__desc">— qué ha entregado su hijo(a) en cada trimestre</span></li>
+        <li><a href="progreso.html">Asistencia</a><span class="padres-lista-enlaces__desc">— faltas, retardos y justificantes de su hijo(a)</span></li>
+        <li><a href="index.html#calendario">Calendario</a><span class="padres-lista-enlaces__desc">— fechas de entrega, vacaciones y días sin clases (CTE)</span></li>
+        <li><a href="index.html#reglamento-taller">Reglamento del salón de cómputo</a><span class="padres-lista-enlaces__desc">— normas de convivencia</span></li>
       </ul>
       <a href="https://drive.google.com/file/d/1G8IEl11PSdV7OCcaZ-3UBjR5Q2WPiKtf/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="enlace-instrucciones">
-        📄 Descargar reglamento completo (PDF)
+        Descargar reglamento completo (PDF)
       </a>
     </section>
 
@@ -282,7 +96,7 @@
             </span>
           </h3>
           <span id="criterio-info-tareas" class="sr-only">Entregables para realizar en casa y subir a la plataforma.</span>
-          <div class="criterio-tarjeta__barra"><div class="criterio-tarjeta__relleno" style="width: 30%;"></div></div>
+          <div class="criterio-tarjeta__barra"><div class="criterio-tarjeta__relleno criterio-tarjeta__relleno--30"></div></div>
         </div>
         <div class="criterio-tarjeta">
           <div class="criterio-tarjeta__porcentaje">30%</div>
@@ -294,10 +108,10 @@
             </span>
           </h3>
           <span id="criterio-info-actividades" class="sr-only">Trabajo continuo en el taller, con sellos en el cuaderno o códigos del día en el archivo, según la actividad.</span>
-          <div class="criterio-tarjeta__barra"><div class="criterio-tarjeta__relleno" style="width: 30%;"></div></div>
+          <div class="criterio-tarjeta__barra"><div class="criterio-tarjeta__relleno criterio-tarjeta__relleno--30"></div></div>
         </div>
         <div class="criterio-tarjeta criterio-tarjeta--destacada">
-          <span class="criterio-tarjeta__badge">🏆 Mayor peso</span>
+          <span class="criterio-tarjeta__badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg> Mayor peso</span>
           <div class="criterio-tarjeta__porcentaje">40%</div>
           <h3>
             Proyectos
@@ -307,15 +121,15 @@
             </span>
           </h3>
           <span id="criterio-info-proyectos" class="sr-only">Prácticas integradoras de mayor peso al final del periodo.</span>
-          <div class="criterio-tarjeta__barra"><div class="criterio-tarjeta__relleno" style="width: 40%;"></div></div>
+          <div class="criterio-tarjeta__barra"><div class="criterio-tarjeta__relleno criterio-tarjeta__relleno--40"></div></div>
         </div>
       </div>
-      <p class="criterios-nota">📋 El Examen de Diagnóstico no tiene valor en la calificación; solo sirve para conocer el punto de partida del grupo al inicio del ciclo.</p>
+      <p class="criterios-nota">El Examen de Diagnóstico no tiene valor en la calificación; solo sirve para conocer el punto de partida del grupo al inicio del ciclo.</p>
     </section>
 
     <section id="padres-encuadre" class="seccion seccion--alterna">
       <div class="seccion__encabezado">
-        <h2>📋 Encuadre Anual 2026-2027</h2>
+        <h2>Encuadre Anual 2026-2027</h2>
         <p>Cómo trabajaremos este ciclo escolar: forma de trabajo, sistema de sellos, reglamento y cómo se calcula el promedio.</p>
       </div>
 
@@ -368,8 +182,10 @@
       <div class="seccion__encabezado">
         <h2>¿Tienen alguna duda?</h2>
       </div>
+      <div class="tarjeta padres-texto">
       <p>Pueden escribir directamente al profesor: <a href="mailto:hiram.alvarado@jaliscoedu.mx">hiram.alvarado@jaliscoedu.mx</a>, de lunes a viernes de 7:00 am a 8:00 pm, o solicitar una cita presencial en el horario de atención de la escuela (7:00 am – 12:00 pm).</p>
-      <p>📩 Para dudas generales sobre avance, fechas o materiales, escríbanme por correo — respondo en un máximo de 24 a 48 horas hábiles. Si el tema es delicado o requiere privacidad (situaciones personales, familiares o de conducta), les pido que lo indiquen en su mensaje para agendar una cita presencial y platicarlo con calma, sin prisas ni interrupciones.</p>
+      <p>Para dudas generales sobre avance, fechas o materiales, escríbanme por correo — respondo en un máximo de 24 a 48 horas hábiles. Si el tema es delicado o requiere privacidad (situaciones personales, familiares o de conducta), les pido que lo indiquen en su mensaje para agendar una cita presencial y platicarlo con calma, sin prisas ni interrupciones.</p>
+      </div>
     </section>
   </main>
 

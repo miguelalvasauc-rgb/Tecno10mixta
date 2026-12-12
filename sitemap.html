@@ -41,199 +41,11 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/vendor/supabase.min.js" defer></script>
 </head>
-<body>
+<body data-pagina="mapa">
   <a href="#main-content" class="enlace-saltar">Saltar al contenido principal</a>
 
-  <!-- ===================== RIEL DE NAVEGACIÓN (desktop ≥1024px) ===================== -->
-  <aside class="riel" aria-label="Navegación principal">
-    <a href="index.html" class="riel__logo" aria-label="Ir a la portada">
-      <img
-        src="assets/logo-10mixta.jpg"
-        alt="Logo institucional de la Escuela Secundaria No. 10 Mixta Fernando Hernández Alcalá"
-        class="riel__logo-img">
-    </a>
-    <h1 class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</h1>
-
-    <nav class="riel__nav" aria-label="Secciones">
-      <button type="button" id="riel-boton-inicio" class="riel__boton" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-inicio" aria-label="Inicio">
-        <span aria-hidden="true">🏠</span>
-      </button>
-
-      <button type="button" id="riel-boton-trimestre" class="riel__boton" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-trimestre" aria-label="Trimestre">
-        <span aria-hidden="true">📘</span>
-        <span id="riel-badge-trimestre" class="riel__badge trimestre-badge" aria-hidden="true">1</span>
-      </button>
-
-      <a href="glosario.html" class="riel__boton" aria-label="Glosario">
-        <span aria-hidden="true">📚</span>
-      </a>
-
-      <a href="faq.html" class="riel__boton" aria-label="FAQ">
-        <span aria-hidden="true">❓</span>
-      </a>
-
-      <a href="padres.html" class="riel__boton" aria-label="Para Padres">
-        <span aria-hidden="true">👨‍👩‍👧‍👦</span>
-      </a>
-
-      <button type="button" id="riel-boton-ajustes" class="riel__boton" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-ajustes" aria-label="Ajustes">
-        <span aria-hidden="true">⚙️</span>
-      </button>
-    </nav>
-
-    <div class="riel__divisor"></div>
-
-    <button type="button" id="riel-boton-perfil" class="riel__boton riel__boton--perfil" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-perfil" aria-label="Perfil">
-      <span aria-hidden="true">👤</span>
-    </button>
-  </aside>
-
-  <div id="flyout-inicio" class="riel-flyout" role="group" aria-label="Inicio" hidden>
-    <p class="riel-flyout__titulo">Inicio</p>
-    <div id="submenu-inicio" class="riel-flyout__lista nav-anclas">
-      <a href="index.html#avisos" class="riel-flyout__enlace">
-        <span aria-hidden="true">📢</span><span>Avisos</span>
-      </a>
-      <a href="index.html#calendario" class="riel-flyout__enlace">
-        <span aria-hidden="true">📅</span><span>Calendario</span>
-      </a>
-      <a href="index.html#perfil-docente" class="riel-flyout__enlace">
-        <span aria-hidden="true">👤</span><span>Conoce a tu profesor</span>
-      </a>
-      <a href="index.html#horario-clases" class="riel-flyout__enlace">
-        <span aria-hidden="true">🕐</span><span>Horario de clases</span>
-      </a>
-      <a href="index.html#criterios-evaluacion" class="riel-flyout__enlace">
-        <span aria-hidden="true">📊</span><span>Criterios de evaluación</span>
-      </a>
-      <a href="index.html#reglamento-taller" class="riel-flyout__enlace">
-        <span aria-hidden="true">📋</span><span>Reglamento</span>
-      </a>
-      <a href="index.html#lista-materiales" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎒</span><span>Materiales</span>
-      </a>
-      <a href="index.html#contacto" class="riel-flyout__enlace">
-        <span aria-hidden="true">📧</span><span>Contacto</span>
-      </a>
-    </div>
-  </div>
-
-  <!-- Los enlaces a Temario/Rúbricas/Tareas/Actividades/Proyectos/Videos/
-       Entrega apuntan por defecto al Trimestre 1; JS los reescribe al
-       último trimestre visto (ver actualizarEnlacesTrimestreEnSidebar
-       en js/main.js), porque esas secciones no existen en esta página. -->
-  <div id="flyout-trimestre" class="riel-flyout" role="group" aria-label="Trimestre" hidden>
-    <div class="riel-flyout__titulo-fila">
-      <p class="riel-flyout__titulo" data-texto-trimestre>Trimestre 1</p>
-      <span class="riel-flyout__pill-activo pill-activo-trimestre" hidden>Activo</span>
-    </div>
-    <div class="riel-flyout__trimestre-tabs" role="tablist" aria-label="Selector de trimestre">
-      <a href="trimestre-1.html" class="riel-flyout__trimestre-tab riel-flyout__trimestre-tab--activo" role="tab" aria-selected="true" data-trimestre-tab="1">1°</a>
-      <a href="trimestre-2.html" class="riel-flyout__trimestre-tab" role="tab" aria-selected="false" data-trimestre-tab="2">2°</a>
-      <a href="trimestre-3.html" class="riel-flyout__trimestre-tab" role="tab" aria-selected="false" data-trimestre-tab="3">3°</a>
-    </div>
-    <div class="riel-flyout__modo-selector" role="group" aria-label="Elige Teoría o Práctica" data-modo-defecto="practica">
-      <button type="button" class="riel-flyout__modo-tarjeta" data-modo-tarjeta="teoria" aria-pressed="false">
-        <span class="riel-flyout__modo-tarjeta__icono" aria-hidden="true">📖</span>
-        <span class="riel-flyout__modo-tarjeta__titulo">Teoría</span>
-        <span class="riel-flyout__modo-tarjeta__conteo">4 secciones</span>
-      </button>
-      <button type="button" class="riel-flyout__modo-tarjeta" data-modo-tarjeta="practica" aria-pressed="false">
-        <span class="riel-flyout__modo-tarjeta__icono" aria-hidden="true">✍️</span>
-        <span class="riel-flyout__modo-tarjeta__titulo">Práctica</span>
-        <span class="riel-flyout__modo-tarjeta__conteo">6 secciones</span>
-      </button>
-    </div>
-    <div class="riel-flyout__lista nav-anclas" data-modo-lista="teoria" hidden>
-      <a href="trimestre-1.html#temario" data-enlace="temario" class="riel-flyout__enlace">
-        <span aria-hidden="true">📘</span><span>Temario</span>
-      </a>
-      <a href="trimestre-1.html#infografias" data-enlace="infografias" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎨</span><span>Infografías</span>
-      </a>
-      <a href="trimestre-1.html#presentaciones" data-enlace="presentaciones" class="riel-flyout__enlace">
-        <span aria-hidden="true">📽️</span><span>Presentaciones</span>
-      </a>
-      <a href="trimestre-1.html#videos" data-enlace="videos" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎬</span><span>Videos</span>
-      </a>
-    </div>
-    <div id="submenu-trimestre" class="riel-flyout__lista nav-anclas" data-modo-lista="practica">
-      <a href="trimestre-1-practica.html#proximas-fechas-trimestre" data-enlace="proximas-fechas-trimestre" class="riel-flyout__enlace">
-        <span aria-hidden="true">📅</span><span>Próximas fechas</span>
-      </a>
-      <a href="trimestre-1-practica.html#tareas" data-enlace="tareas" class="riel-flyout__enlace">
-        <span aria-hidden="true">📝</span><span>Tareas</span>
-      </a>
-      <a href="trimestre-1-practica.html#entrega" data-enlace="entrega" class="riel-flyout__enlace">
-        <span aria-hidden="true">📤</span><span>Entrega de trabajos</span>
-      </a>
-      <a href="trimestre-1-practica.html#rubricas" data-enlace="rubricas" class="riel-flyout__enlace">
-        <span aria-hidden="true">📋</span><span>Rúbricas</span>
-      </a>
-      <a href="trimestre-1-practica.html#actividades" data-enlace="actividades" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎯</span><span>Actividades</span>
-      </a>
-      <a href="trimestre-1-practica.html#proyectos" data-enlace="proyectos" class="riel-flyout__enlace">
-        <span aria-hidden="true">🚀</span><span>Proyectos</span>
-      </a>
-    </div>
-  </div>
-
-  <div id="flyout-ajustes" class="riel-flyout" role="group" aria-label="Ajustes" hidden>
-    <p class="riel-flyout__titulo">Ajustes</p>
-    <div id="campo-grupo-selector" class="campo-grupo riel-flyout__campo campo-grupo-selector-slot">
-      <label for="selector-grupo">Grupo</label>
-      <select id="selector-grupo" class="selector-grupo-control" aria-label="Filtrar contenido por grupo">
-        <option value="todos">Todos los grupos</option>
-        <option value="3C">3°C</option>
-        <option value="3E">3°E</option>
-      </select>
-    </div>
-    <p id="texto-grupo-alumno" class="riel-flyout__texto-grupo texto-grupo-alumno-slot" hidden></p>
-    <!-- Botón de cambio de tema claro/oscuro. La preferencia se guarda en localStorage para que no se pierda al navegar entre páginas. -->
-    <button id="boton-tema" class="boton-tema riel-flyout__tema" type="button" aria-haspopup="dialog" aria-label="Elegir tema">
-      <span class="boton-tema__icono" aria-hidden="true">🌙</span>
-      <span class="boton-tema__texto">Elegir tema</span>
-    </button>
-  </div>
-
-  <div id="flyout-perfil" class="riel-flyout" role="group" aria-label="Perfil" hidden>
-    <p class="riel-flyout__titulo">Perfil</p>
-    <span class="etiqueta-nivel riel-flyout__nivel perfil-nivel-pill" hidden></span>
-    <a href="progreso.html" class="riel-flyout__enlace">
-      <span aria-hidden="true">📊</span><span>Mi progreso</span>
-    </a>
-    <a href="cuenta.html" class="riel-flyout__enlace">
-      <span aria-hidden="true">🧑‍🎓</span><span>Mi cuenta</span>
-    </a>
-    <a href="guia.html" class="riel-flyout__enlace">
-      <span aria-hidden="true">📖</span><span>Guía del alumno</span>
-    </a>
-  </div>
-
-  <!-- ===================== BARRA INFERIOR (móvil <1024px) ===================== -->
-  <nav class="barra-inferior" aria-label="Navegación móvil">
-    <a href="index.html" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">🏠</span>
-      <span class="barra-inferior__texto">Inicio</span>
-    </a>
-
-    <a href="trimestre-1.html" data-enlace="estudiar" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">📘</span>
-      <span class="barra-inferior__texto">Estudiar</span>
-    </a>
-
-    <a href="trimestre-1-practica.html" data-enlace="trabajos" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">📝</span>
-      <span class="barra-inferior__texto">Trabajos</span>
-    </a>
-
-    <a href="cuenta.html" id="boton-inferior-perfil" aria-label="Perfil" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">👤</span>
-      <span class="barra-inferior__texto">Perfil</span>
-    </a>
-  </nav>
+  <!-- ===================== RIEL DE NAVEGACIÓN (desktop ≥1024px) (y menú de Ajustes): lo genera montarMenuAlumno() en js/main.js ===================== -->
+  <p class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</p>
 
   <!-- ===================== MIGAS DE PAN ===================== -->
   <nav aria-label="breadcrumb" class="migas-de-pan">
@@ -244,15 +56,16 @@
     </ol>
   </nav>
 
-  <main id="main-content">
-    <!-- ===================== INTRODUCCIÓN ===================== -->
-    <section id="mapa-sitio-intro" class="seccion">
-      <div class="seccion__encabezado">
-        <h2>🗺️ Mapa del sitio</h2>
-        <p>Encuentra rápido cualquier página o sección del sitio.</p>
-      </div>
-    </section>
+  <header class="encabezado-pagina">
+    <div class="encabezado-pagina__texto">
+      <p class="encabezado-pagina__contexto">Sitio</p>
+      <h1 class="encabezado-pagina__titulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa del sitio</h1>
+      <p class="encabezado-pagina__descripcion">Encuentra rápido cualquier página o sección del sitio.</p>
+    </div>
+    <img class="encabezado-pagina__logo" src="assets/logo-10mixta.jpg" alt="" width="64" height="64">
+  </header>
 
+  <main id="main-content">
     <!-- ===================== ÁRBOL DEL SITIO ===================== -->
     <section id="mapa-sitio-arbol" class="seccion seccion--alterna">
       <nav aria-label="Mapa del sitio" class="mapa-sitio">

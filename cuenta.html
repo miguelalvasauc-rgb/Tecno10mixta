@@ -41,179 +41,24 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/vendor/supabase.min.js" defer></script>
 </head>
-<body>
+<body data-pagina="cuenta">
   <a href="#main-content" class="enlace-saltar">Saltar al contenido principal</a>
 
-  <aside class="riel" aria-label="Navegación principal">
-    <a href="index.html" class="riel__logo" aria-label="Ir a la portada">
-      <img
-        src="assets/logo-10mixta.jpg"
-        alt="Logo institucional de la Escuela Secundaria No. 10 Mixta Fernando Hernández Alcalá"
-        class="riel__logo-img">
-    </a>
-    <h1 class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</h1>
+  <p class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</p>
 
-    <nav class="riel__nav" aria-label="Secciones">
-      <button type="button" id="riel-boton-inicio" class="riel__boton" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-inicio" aria-label="Inicio">
-        <span aria-hidden="true">🏠</span>
-      </button>
-
-      <button type="button" id="riel-boton-trimestre" class="riel__boton" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-trimestre" aria-label="Trimestre">
-        <span aria-hidden="true">📘</span>
-        <span id="riel-badge-trimestre" class="riel__badge trimestre-badge" aria-hidden="true">1</span>
-      </button>
-
-      <a href="glosario.html" class="riel__boton" aria-label="Glosario">
-        <span aria-hidden="true">📚</span>
-      </a>
-
-      <a href="faq.html" class="riel__boton" aria-label="FAQ">
-        <span aria-hidden="true">❓</span>
-      </a>
-
-      <a href="padres.html" class="riel__boton" aria-label="Para Padres">
-        <span aria-hidden="true">👨‍👩‍👧‍👦</span>
-      </a>
-
-      <button type="button" id="riel-boton-ajustes" class="riel__boton" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-ajustes" aria-label="Ajustes">
-        <span aria-hidden="true">⚙️</span>
-      </button>
-    </nav>
-
-    <div class="riel__divisor"></div>
-
-    <button type="button" id="riel-boton-perfil" class="riel__boton riel__boton--perfil" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-perfil" aria-label="Perfil">
-      <span aria-hidden="true">👤</span>
-    </button>
-  </aside>
-
-  <div id="flyout-inicio" class="riel-flyout" role="group" aria-label="Inicio" hidden>
-    <p class="riel-flyout__titulo">Inicio</p>
-    <div id="submenu-inicio" class="riel-flyout__lista nav-anclas">
-      <a href="index.html#avisos" class="riel-flyout__enlace">
-        <span aria-hidden="true">📢</span><span>Avisos</span>
-      </a>
-      <a href="index.html#calendario" class="riel-flyout__enlace">
-        <span aria-hidden="true">📅</span><span>Calendario</span>
-      </a>
-      <a href="index.html#perfil-docente" class="riel-flyout__enlace">
-        <span aria-hidden="true">👤</span><span>Conoce a tu profesor</span>
-      </a>
-      <a href="index.html#horario-clases" class="riel-flyout__enlace">
-        <span aria-hidden="true">🕐</span><span>Horario de clases</span>
-      </a>
-      <a href="index.html#criterios-evaluacion" class="riel-flyout__enlace">
-        <span aria-hidden="true">📊</span><span>Criterios de evaluación</span>
-      </a>
-      <a href="index.html#reglamento-taller" class="riel-flyout__enlace">
-        <span aria-hidden="true">📋</span><span>Reglamento</span>
-      </a>
-      <a href="index.html#lista-materiales" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎒</span><span>Materiales</span>
-      </a>
-      <a href="index.html#contacto" class="riel-flyout__enlace">
-        <span aria-hidden="true">📧</span><span>Contacto</span>
-      </a>
+  <header class="encabezado-pagina">
+    <div class="encabezado-pagina__texto">
+      <h1 class="encabezado-pagina__titulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Mi perfil</h1>
+      <p class="encabezado-pagina__descripcion">Tu cuenta y tus ajustes</p>
     </div>
-  </div>
-
-  <div id="flyout-trimestre" class="riel-flyout" role="group" aria-label="Trimestre" hidden>
-    <div class="riel-flyout__titulo-fila">
-      <p class="riel-flyout__titulo" data-texto-trimestre>Trimestre 1</p>
-      <span class="riel-flyout__pill-activo pill-activo-trimestre" hidden>Activo</span>
-    </div>
-    <div class="riel-flyout__trimestre-tabs" role="tablist" aria-label="Selector de trimestre">
-      <a href="trimestre-1.html" class="riel-flyout__trimestre-tab riel-flyout__trimestre-tab--activo" role="tab" aria-selected="true" data-trimestre-tab="1">1°</a>
-      <a href="trimestre-2.html" class="riel-flyout__trimestre-tab" role="tab" aria-selected="false" data-trimestre-tab="2">2°</a>
-      <a href="trimestre-3.html" class="riel-flyout__trimestre-tab" role="tab" aria-selected="false" data-trimestre-tab="3">3°</a>
-    </div>
-    <div class="riel-flyout__modo-selector" role="group" aria-label="Elige Teoría o Práctica" data-modo-defecto="practica">
-      <button type="button" class="riel-flyout__modo-tarjeta" data-modo-tarjeta="teoria" aria-pressed="false">
-        <span class="riel-flyout__modo-tarjeta__icono" aria-hidden="true">📖</span>
-        <span class="riel-flyout__modo-tarjeta__titulo">Teoría</span>
-        <span class="riel-flyout__modo-tarjeta__conteo">4 secciones</span>
-      </button>
-      <button type="button" class="riel-flyout__modo-tarjeta" data-modo-tarjeta="practica" aria-pressed="false">
-        <span class="riel-flyout__modo-tarjeta__icono" aria-hidden="true">✍️</span>
-        <span class="riel-flyout__modo-tarjeta__titulo">Práctica</span>
-        <span class="riel-flyout__modo-tarjeta__conteo">6 secciones</span>
-      </button>
-    </div>
-    <div class="riel-flyout__lista nav-anclas" data-modo-lista="teoria" hidden>
-      <a href="trimestre-1.html#temario" data-enlace="temario" class="riel-flyout__enlace">
-        <span aria-hidden="true">📘</span><span>Temario</span>
-      </a>
-      <a href="trimestre-1.html#infografias" data-enlace="infografias" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎨</span><span>Infografías</span>
-      </a>
-      <a href="trimestre-1.html#presentaciones" data-enlace="presentaciones" class="riel-flyout__enlace">
-        <span aria-hidden="true">📽️</span><span>Presentaciones</span>
-      </a>
-      <a href="trimestre-1.html#videos" data-enlace="videos" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎬</span><span>Videos</span>
-      </a>
-    </div>
-    <div id="submenu-trimestre" class="riel-flyout__lista nav-anclas" data-modo-lista="practica">
-      <a href="trimestre-1-practica.html#proximas-fechas-trimestre" data-enlace="proximas-fechas-trimestre" class="riel-flyout__enlace">
-        <span aria-hidden="true">📅</span><span>Próximas fechas</span>
-      </a>
-      <a href="trimestre-1-practica.html#tareas" data-enlace="tareas" class="riel-flyout__enlace">
-        <span aria-hidden="true">📝</span><span>Tareas</span>
-      </a>
-      <a href="trimestre-1-practica.html#entrega" data-enlace="entrega" class="riel-flyout__enlace">
-        <span aria-hidden="true">📤</span><span>Entrega de trabajos</span>
-      </a>
-      <a href="trimestre-1-practica.html#rubricas" data-enlace="rubricas" class="riel-flyout__enlace">
-        <span aria-hidden="true">📋</span><span>Rúbricas</span>
-      </a>
-      <a href="trimestre-1-practica.html#actividades" data-enlace="actividades" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎯</span><span>Actividades</span>
-      </a>
-      <a href="trimestre-1-practica.html#proyectos" data-enlace="proyectos" class="riel-flyout__enlace">
-        <span aria-hidden="true">🚀</span><span>Proyectos</span>
-      </a>
-    </div>
-  </div>
-
-  <div id="flyout-ajustes" class="riel-flyout" role="group" aria-label="Ajustes" hidden>
-    <p class="riel-flyout__titulo">Ajustes</p>
-    <div id="campo-grupo-selector" class="campo-grupo riel-flyout__campo campo-grupo-selector-slot">
-      <label for="selector-grupo">Grupo</label>
-      <select id="selector-grupo" class="selector-grupo-control" aria-label="Filtrar contenido por grupo">
-        <option value="todos">Todos los grupos</option>
-        <option value="3C">3°C</option>
-        <option value="3E">3°E</option>
-      </select>
-    </div>
-    <p id="texto-grupo-alumno" class="riel-flyout__texto-grupo texto-grupo-alumno-slot" hidden></p>
-    <button id="boton-tema" class="boton-tema riel-flyout__tema" type="button" aria-haspopup="dialog" aria-label="Elegir tema">
-      <span class="boton-tema__icono" aria-hidden="true">🌙</span>
-      <span class="boton-tema__texto">Elegir tema</span>
-    </button>
-  </div>
-
-  <div id="flyout-perfil" class="riel-flyout" role="group" aria-label="Perfil" hidden>
-    <p class="riel-flyout__titulo">Perfil</p>
-    <span class="etiqueta-nivel riel-flyout__nivel perfil-nivel-pill" hidden></span>
-    <a href="progreso.html" class="riel-flyout__enlace">
-      <span aria-hidden="true">📊</span><span>Mi progreso</span>
-    </a>
-    <a href="cuenta.html" class="riel-flyout__enlace">
-      <span aria-hidden="true">🧑‍🎓</span><span>Mi cuenta</span>
-    </a>
-    <a href="guia.html" class="riel-flyout__enlace">
-      <span aria-hidden="true">📖</span><span>Guía del alumno</span>
-    </a>
-  </div>
+    <img class="encabezado-pagina__logo" src="assets/logo-10mixta.jpg" alt="" width="64" height="64">
+  </header>
 
   <main id="main-content" class="contenido-principal">
-    <section id="cuenta" class="seccion">
-      <div class="seccion__encabezado">
-        <h2>Mi cuenta</h2>
-        <p>Inicia sesión o crea tu cuenta para que tu progreso quede registrado.</p>
-      </div>
+    <div id="cuenta" class="cuenta-bloques">
 
       <div class="cuenta-tarjeta borde-animado-acento">
+        <h2 class="sr-only">Cuenta</h2>
         <div class="cuenta-tabs" role="tablist">
           <button type="button" class="cuenta-tabs__boton cuenta-tabs__boton--activo"
                   id="tab-crear" role="tab" aria-selected="true" aria-controls="panel-crear">
@@ -324,7 +169,7 @@
 
             <p id="recuperar-error" class="cuenta-error" role="alert" hidden></p>
             <p id="recuperar-exito" class="cuenta-mensaje" role="status" hidden>
-              📧 Si ese correo tiene una cuenta, te enviamos un código de 8 dígitos para elegir una nueva contraseña. Revisa tu bandeja de entrada, incluyendo la carpeta de spam o no deseados.
+              <svg class="cuenta-icono" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Si ese correo tiene una cuenta, te enviamos un código de 8 dígitos para elegir una nueva contraseña. Revisa tu bandeja de entrada, incluyendo la carpeta de spam o no deseados.
             </p>
 
             <button type="submit" class="boton-primario">Enviar código de recuperación</button>
@@ -367,7 +212,7 @@
 
               <p id="recuperar-codigo-form-error" class="cuenta-error" role="alert" hidden></p>
               <p id="recuperar-codigo-reenviado" class="cuenta-mensaje" role="status" hidden>
-                📧 Te enviamos un nuevo código. Revisa tu correo.
+                <svg class="cuenta-icono" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Te enviamos un nuevo código. Revisa tu correo.
               </p>
 
               <button type="submit" class="boton-primario">Guardar nueva contraseña</button>
@@ -375,14 +220,24 @@
             </form>
 
             <div id="recuperar-codigo-exito" class="cuenta-mensaje" role="status" hidden>
-              <p>✅ Tu contraseña se actualizó correctamente.</p>
+              <p><svg class="cuenta-icono" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>Tu contraseña se actualizó correctamente.</p>
               <a href="index.html" class="boton-secundario">Ir a Inicio</a>
             </div>
           </div>
         </div>
 
         <div id="panel-sesion-activa" class="cuenta-panel" hidden>
-          <p id="cuenta-sesion-texto"></p>
+          <div class="cuenta-perfil">
+            <span id="cuenta-perfil-avatar" class="cuenta-perfil__avatar" aria-hidden="true"></span>
+            <div class="cuenta-perfil__datos">
+              <p id="cuenta-perfil-nombre" class="cuenta-perfil__nombre"></p>
+              <p class="cuenta-perfil__meta">
+                <span id="cuenta-perfil-grupo" class="cuenta-perfil__chip" hidden></span>
+                <span id="cuenta-perfil-nivel" class="cuenta-perfil__chip" hidden></span>
+              </p>
+            </div>
+          </div>
+          <p id="cuenta-sesion-texto" class="sr-only"></p>
           <div class="cuenta-sesion-acciones">
             <!-- Solo visible si la sesión activa pertenece a una cuenta
                  con rol='docente' (mismo RPC es_docente() que ya usa el
@@ -392,53 +247,8 @@
                  guard de admin.html. -->
             <a href="admin.html" id="boton-panel-docente-cuenta"
                class="boton-secundario borde-animado-acento borde-animado-acento--compacto" hidden>
-              🔐 Panel docente
+              <svg class="cuenta-icono" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Panel docente
             </a>
-            <button type="button" id="boton-cerrar-sesion-cuenta" class="boton-secundario">
-              Cerrar sesión
-            </button>
-          </div>
-
-          <!-- Cambiar contraseña con sesión ya iniciada — distinto del
-               flujo de recuperación por código de #panel-recuperar.
-               "Require current password when updating" ya está activo
-               en Supabase: updateUser() valida la contraseña actual del
-               lado del servidor pasándole currentPassword, sin ningún
-               signInWithPassword() de por medio — ver
-               activarFormularioCambiarContrasena() en js/main.js. -->
-          <div class="cuenta-personalizacion">
-            <h3>🔒 Cambiar contraseña</h3>
-            <form id="formulario-cambiar-contrasena" class="cuenta-formulario" novalidate>
-              <div class="campo-formulario">
-                <label for="cambiar-contrasena-actual">Contraseña actual</label>
-                <input type="password" id="cambiar-contrasena-actual" name="contrasenaActual"
-                       autocomplete="current-password" required
-                       aria-describedby="cambiar-contrasena-actual-error">
-                <p id="cambiar-contrasena-actual-error" class="campo-formulario__error" role="alert" hidden></p>
-              </div>
-
-              <div class="campo-formulario">
-                <label for="cambiar-contrasena-nueva">Nueva contraseña</label>
-                <input type="password" id="cambiar-contrasena-nueva" name="contrasenaNueva" minlength="8"
-                       autocomplete="new-password" required aria-describedby="cambiar-contrasena-nueva-error">
-                <p id="cambiar-contrasena-nueva-error" class="campo-formulario__error" role="alert" hidden></p>
-                <div id="cambiar-contrasena-nueva-medidor" class="medidor-contrasena" aria-live="polite"></div>
-              </div>
-
-              <div class="campo-formulario">
-                <label for="cambiar-contrasena-confirmar">Confirmar nueva contraseña</label>
-                <input type="password" id="cambiar-contrasena-confirmar" name="contrasenaConfirmar" minlength="8"
-                       autocomplete="new-password" required aria-describedby="cambiar-contrasena-confirmar-error">
-                <p id="cambiar-contrasena-confirmar-error" class="campo-formulario__error" role="alert" hidden></p>
-              </div>
-
-              <p id="cambiar-contrasena-error" class="cuenta-error" role="alert" hidden></p>
-              <p id="cambiar-contrasena-exito" class="cuenta-mensaje" role="status" hidden>
-                ✅ Tu contraseña se actualizó correctamente.
-              </p>
-
-              <button type="submit" class="boton-primario">Cambiar contraseña</button>
-            </form>
           </div>
         </div>
 
@@ -476,46 +286,113 @@
           </form>
 
           <div id="restablecer-exito" class="cuenta-mensaje" role="status" hidden>
-            <p>✅ Tu contraseña se actualizó correctamente.</p>
+            <p><svg class="cuenta-icono" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>Tu contraseña se actualizó correctamente.</p>
             <a href="index.html" class="boton-secundario">Ir a Inicio</a>
           </div>
         </div>
 
-        <!-- Reutiliza construirGridTemas() (js/main.js) — mismo grid de
+      </div>
+
+      <!-- Ajustes. Con sesión (#cuenta[data-sesion], lo pone
+           activarPanelSesionCuenta) es la lista "Lo mío": filas de 56px, con
+           Personalización, Tamaño de texto y Cambiar contraseña como
+           plegables. Sin sesión, Personalización y Tamaño se ven abiertos y
+           sin fila (el summary se oculta por CSS), como una tarjeta normal.
+           Los ids del contenido no cambian. -->
+      <section class="cuenta-tarjeta cuenta-seccion cuenta-lista">
+        <h2 class="cuenta-solo-sesion">Lo mío</h2>
+          <a class="cuenta-fila cuenta-solo-sesion" href="progreso.html"><span class="cuenta-fila__icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V6M19 20v-10"/></svg></span><span class="cuenta-fila__texto"><strong>Mi progreso</strong><span>Entregas y asistencia</span></span><svg class="cuenta-fila__chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+
+        <details class="cuenta-plegable" id="cuenta-personalizacion" open>
+          <summary class="cuenta-fila"><span class="cuenta-fila__icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-4.4-4-10-9-10z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="11" r="1"/></svg></span><span class="cuenta-fila__texto"><strong>Personalización</strong><span>Tema claro u oscuro y temas de recompensa</span></span><svg class="cuenta-fila__chevron cuenta-fila__chevron--abajo" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="cuenta-plegable__cuerpo">
+            <h2 id="cuenta-personalizacion-titulo" class="cuenta-solo-sinsesion"><svg class="cuenta-icono" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-4.4-4-10-9-10z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="11" r="1"/></svg>Personalización</h2>
+            <!-- Reutiliza construirGridTemas() (js/main.js) — mismo grid de
              10 tarjetas que abre #modal-tema desde el riel/barra
              inferior, aquí insertado directo en la página (sin dialog
              alrededor) por activarPanelSesionCuenta(). Visible con y sin
              sesión; el texto de ayuda alterna según la sesión. -->
-        <div class="cuenta-personalizacion">
-          <h3>🎨 Personalización</h3>
-          <p class="cuenta-personalizacion__ayuda">
-            Elige el tema visual del sitio.
-            <span id="cuenta-tema-ayuda-sesion" hidden>Se guarda en tu cuenta y se aplica en cualquier dispositivo donde inicies sesión.</span>
-            <span id="cuenta-tema-ayuda-local">Se guarda en este navegador.</span>
-          </p>
-          <div id="cuenta-tema-grid" class="tema-tarjeta__grid"></div>
-          <!-- Contenedor marcador: activarControlEscalaTexto() (js/main.js)
-               lo rellena con el mismo control A−/A+ del riel y las hojas. -->
-          <div data-control-escala-texto></div>
-        </div>
-
-        <!-- Ayuda y Mi progreso: visible con y sin sesión (fuera de los
-             paneles que activa/oculta el JS). El acceso a progreso.html
-             vive aquí y ya no dentro de #panel-sesion-activa, para no
-             duplicarlo cuando hay sesión. -->
-        <div class="cuenta-personalizacion" id="cuenta-ayuda">
-          <h3>❓ Ayuda</h3>
-          <div class="cuenta-sesion-acciones">
-            <a href="progreso.html" class="boton-secundario">Mi progreso</a>
-            <a href="guia.html" class="boton-secundario">Guía del alumno</a>
-            <a href="faq.html" class="boton-secundario">Preguntas frecuentes</a>
-            <a href="glosario.html" class="boton-secundario">Glosario</a>
-            <a href="padres.html" class="boton-secundario">Para padres</a>
-            <a href="sitemap.html" class="boton-secundario">Mapa del sitio</a>
+            <p class="cuenta-personalizacion__ayuda">
+              Elige el tema visual del sitio.
+              <span id="cuenta-tema-ayuda-sesion" hidden>Se guarda en tu cuenta y se aplica en cualquier dispositivo donde inicies sesión.</span>
+              <span id="cuenta-tema-ayuda-local">Se guarda en este navegador.</span>
+            </p>
+            <div id="cuenta-tema-grid" class="tema-tarjeta__grid"></div>
           </div>
-        </div>
+        </details>
+
+        <details class="cuenta-plegable" id="cuenta-tamano-texto" open>
+          <summary class="cuenta-fila"><span class="cuenta-fila__icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l5-14 5 14M5 14h6M15 19l3.5-9 3.5 9M16.2 16h4.6"/></svg></span><span class="cuenta-fila__texto"><strong>Tamaño de texto</strong><span>Más grande o más chico</span></span><svg class="cuenta-fila__chevron cuenta-fila__chevron--abajo" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="cuenta-plegable__cuerpo">
+            <!-- Contenedor marcador: activarControlEscalaTexto() (js/main.js)
+               lo rellena con el mismo control A−/A+ del riel y las hojas. -->
+            <div data-control-escala-texto></div>
+          </div>
+        </details>
+
+        <!-- Cambiar contraseña con sesión ya iniciada — distinto del
+               flujo de recuperación por código de #panel-recuperar.
+               "Require current password when updating" ya está activo
+               en Supabase: updateUser() valida la contraseña actual del
+               lado del servidor pasándole currentPassword, sin ningún
+               signInWithPassword() de por medio — ver
+               activarFormularioCambiarContrasena() en js/main.js. -->
+        <details class="cuenta-plegable cuenta-solo-sesion" id="cuenta-cambiar-contrasena">
+          <summary class="cuenta-fila"><span class="cuenta-fila__icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="cuenta-fila__texto"><strong>Cambiar contraseña</strong><span>Necesitas tu contraseña actual</span></span><svg class="cuenta-fila__chevron cuenta-fila__chevron--abajo" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="cuenta-plegable__cuerpo">
+            <form id="formulario-cambiar-contrasena" class="cuenta-formulario" novalidate>
+                      <div class="campo-formulario">
+                        <label for="cambiar-contrasena-actual">Contraseña actual</label>
+                        <input type="password" id="cambiar-contrasena-actual" name="contrasenaActual"
+                               autocomplete="current-password" required
+                               aria-describedby="cambiar-contrasena-actual-error">
+                        <p id="cambiar-contrasena-actual-error" class="campo-formulario__error" role="alert" hidden></p>
+                      </div>
+
+                      <div class="campo-formulario">
+                        <label for="cambiar-contrasena-nueva">Nueva contraseña</label>
+                        <input type="password" id="cambiar-contrasena-nueva" name="contrasenaNueva" minlength="8"
+                               autocomplete="new-password" required aria-describedby="cambiar-contrasena-nueva-error">
+                        <p id="cambiar-contrasena-nueva-error" class="campo-formulario__error" role="alert" hidden></p>
+                        <div id="cambiar-contrasena-nueva-medidor" class="medidor-contrasena" aria-live="polite"></div>
+                      </div>
+
+                      <div class="campo-formulario">
+                        <label for="cambiar-contrasena-confirmar">Confirmar nueva contraseña</label>
+                        <input type="password" id="cambiar-contrasena-confirmar" name="contrasenaConfirmar" minlength="8"
+                               autocomplete="new-password" required aria-describedby="cambiar-contrasena-confirmar-error">
+                        <p id="cambiar-contrasena-confirmar-error" class="campo-formulario__error" role="alert" hidden></p>
+                      </div>
+
+                      <p id="cambiar-contrasena-error" class="cuenta-error" role="alert" hidden></p>
+                      <p id="cambiar-contrasena-exito" class="cuenta-mensaje" role="status" hidden>
+                        <svg class="cuenta-icono" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>Tu contraseña se actualizó correctamente.
+                      </p>
+
+                      <button type="submit" class="boton-primario">Cambiar contraseña</button>
+                    </form>
+          </div>
+        </details>
+      </section>
+
+      <!-- Ayuda: visible con y sin sesión. "Mi progreso" aquí solo se ve sin
+           sesión; con sesión vive en "Lo mío". -->
+      <section class="cuenta-tarjeta cuenta-seccion cuenta-lista" id="cuenta-ayuda" aria-labelledby="cuenta-ayuda-titulo">
+        <h2 id="cuenta-ayuda-titulo"><svg class="cuenta-icono" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8"/><path d="M12 17h.01"/></svg>Ayuda</h2>
+          <a class="cuenta-fila cuenta-solo-sinsesion" href="progreso.html"><span class="cuenta-fila__icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V6M19 20v-10"/></svg></span><span class="cuenta-fila__texto"><strong>Mi progreso</strong><span>Entregas y asistencia</span></span><svg class="cuenta-fila__chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+          <a class="cuenta-fila" href="guia.html"><span class="cuenta-fila__icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg></span><span class="cuenta-fila__texto"><strong>Guía del alumno</strong><span>Cómo usar el sitio paso a paso</span></span><svg class="cuenta-fila__chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+          <a class="cuenta-fila" href="faq.html"><span class="cuenta-fila__icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8"/><path d="M12 17h.01"/></svg></span><span class="cuenta-fila__texto"><strong>Preguntas frecuentes</strong><span>Las dudas más comunes</span></span><svg class="cuenta-fila__chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+          <a class="cuenta-fila" href="glosario.html"><span class="cuenta-fila__icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span class="cuenta-fila__texto"><strong>Glosario</strong><span>Palabras de la clase</span></span><svg class="cuenta-fila__chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+          <a class="cuenta-fila" href="padres.html"><span class="cuenta-fila__icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.5 14c2.5 0 4 1.8 4 4.5"/></svg></span><span class="cuenta-fila__texto"><strong>Para padres y tutores</strong><span>Cómo se evalúa y cómo ayudar</span></span><svg class="cuenta-fila__chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+          <a class="cuenta-fila" href="sitemap.html"><span class="cuenta-fila__icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span class="cuenta-fila__texto"><strong>Mapa del sitio</strong><span>Todas las páginas</span></span><svg class="cuenta-fila__chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      </section>
+
+      <div class="cuenta-cerrar cuenta-solo-sesion">
+        <button type="button" id="boton-cerrar-sesion-cuenta" class="boton-secundario">
+          <svg class="cuenta-icono" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg>Cerrar sesión
+        </button>
       </div>
-    </section>
+    </div>
   </main>
 
   <footer class="pie">
@@ -562,27 +439,6 @@
     </div>
   </footer>
 
-  <nav class="barra-inferior" aria-label="Navegación móvil">
-    <a href="index.html" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">🏠</span>
-      <span class="barra-inferior__texto">Inicio</span>
-    </a>
-
-    <a href="trimestre-1.html" data-enlace="estudiar" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">📘</span>
-      <span class="barra-inferior__texto">Estudiar</span>
-    </a>
-
-    <a href="trimestre-1-practica.html" data-enlace="trabajos" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">📝</span>
-      <span class="barra-inferior__texto">Trabajos</span>
-    </a>
-
-    <a href="cuenta.html" id="boton-inferior-perfil" aria-label="Perfil" class="barra-inferior__item barra-inferior__item--activo" aria-current="page">
-      <span class="barra-inferior__icono" aria-hidden="true">👤</span>
-      <span class="barra-inferior__texto">Perfil</span>
-    </a>
-  </nav>
 
 <!-- FAB de accesos rápidos: reemplaza los antiguos botones flotantes de
        tema y volver arriba. El panel se rellena en runtime por

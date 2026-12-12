@@ -1328,7 +1328,7 @@ a {
    sitio, incluido el riel lateral (1000, ver .riel) — si empataran o el
    riel quedara más alto, el riel (con fondo sólido) taparía el skip link
    enfocado, que cae dentro de su misma franja horizontal (left:1rem,
-   ancho del riel 60px). Única excepción real: .overlay-carga-trimestre
+   ancho del riel colapsado, 80px). Única excepción real: .overlay-carga-trimestre
    (9999), que bloquea toda la página mientras resuelve el guard de
    trimestre — no hay nada enfocable detrás de él en ese momento, así
    que no compite por este mismo motivo de accesibilidad. */
@@ -1568,6 +1568,81 @@ a {
 }
 
 /* Migas de pan (páginas de trimestre) */
+/* Encabezado de página (sitemap, glosario y las páginas de ayuda que se
+   migren): franja primaria con línea de contexto, h1, descripción y logo.
+   Pares de color: --color-primario-texto y --color-primario-texto-suave
+   sobre --color-primario (ambos en validate_palette.js). El logo es el JPG
+   institucional dentro de un medallón: no existe versión en blanco. */
+.encabezado-pagina {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 16px;
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+  box-shadow: var(--sombra);
+}
+
+.encabezado-pagina__texto {
+  min-width: 0;
+}
+
+.encabezado-pagina__contexto {
+  margin: 0 0 0.25rem;
+  color: var(--color-primario-texto-suave);
+  font-size: var(--tamano-fuente-meta-micro);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.encabezado-pagina__titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--color-primario-texto);
+  font-family: var(--font-encabezados);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.encabezado-pagina__titulo svg {
+  flex: none;
+}
+
+.encabezado-pagina__descripcion {
+  margin: 0.4rem 0 0;
+  max-width: 65ch;
+  color: var(--color-primario-texto-suave);
+  font-size: var(--tamano-fuente-secundario);
+}
+
+.encabezado-pagina__logo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+@media (min-width: 1024px) {
+  .encabezado-pagina {
+    padding: 28px 48px;
+  }
+
+  .encabezado-pagina__titulo {
+    font-size: 32px;
+  }
+
+  .encabezado-pagina__logo {
+    width: 64px;
+    height: 64px;
+  }
+}
+
 .migas-de-pan {
   background-color: var(--color-superficie-alterna);
   border-bottom: 1px solid var(--color-borde);
@@ -1644,9 +1719,88 @@ a {
   padding: 0.55rem 1.5rem;
   text-align: center;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
+}
+
+/* Pestañas 1°/2°/3° (generadas por montarPestanasTrimestre en js/main.js):
+   selector de opciones pegadas, 44px mínimo de alto. Activa = par primario
+   (texto sobre primario, ya validado); inactiva = texto sobre superficie;
+   bloqueada = texto suave. Todo con tokens del tema. */
+:root {
+  --pestana-hover-fondo: color-mix(in srgb, var(--color-texto) 8%, var(--color-superficie));
+}
+
+.pestanas-trimestre {
+  display: flex;
+  flex: 0 1 18rem;
+  min-width: 15rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background-color: var(--color-superficie);
+  overflow: hidden;
+}
+
+.pestanas-trimestre__tab {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pestanas-trimestre__tab + .pestanas-trimestre__tab {
+  border-left: 1px solid var(--color-borde);
+}
+
+.pestanas-trimestre__tab:hover {
+  background-color: var(--pestana-hover-fondo);
+}
+
+.pestanas-trimestre__tab[aria-current="page"] {
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+  font-weight: 700;
+}
+
+.pestanas-trimestre__tab[aria-disabled="true"] {
+  background-color: var(--color-superficie);
+  color: var(--color-texto-suave);
+  cursor: not-allowed;
+}
+
+/* Anillo dentro de la pestaña (el contenedor recorta lo que sobresale);
+   en la activa, color de texto porque --color-foco puede ser el mismo
+   primario que su fondo. */
+.pestanas-trimestre__tab:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: -3px;
+}
+
+.pestanas-trimestre__tab[aria-current="page"]:focus-visible {
+  outline-color: var(--color-primario-texto);
+}
+
+@media (max-width: 639.98px) {
+  .pestanas-trimestre {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pestanas-trimestre__tab {
+    transition: none;
+  }
 }
 
 .banner-trimestre p {
@@ -2276,10 +2430,15 @@ summary {
 
 #inicio .hero__contenido,
 #inicio .inicio-saludo,
-#inicio .inicio-datos,
-#inicio .mi-semana {
+#inicio .inicio-datos {
   max-width: 45rem;
   margin-inline: auto;
+}
+
+/* Con la tarjeta "Mi semana" visible, el azul gana ~44px abajo para que la
+   tarjeta lo solape (ver .mi-semana). */
+#inicio.hero:has(+ .mi-semana:not([hidden])) {
+  padding-bottom: calc(1.5rem + 44px);
 }
 
 /* Sin acento turquesa en el encabezado: la etiqueta pasa a chip neutro. */
@@ -2351,23 +2510,37 @@ summary {
   line-height: 1;
 }
 
-/* ---------- Tira "Mi semana" ---------- */
-#inicio .mi-semana {
-  margin-top: 1rem;
+/* ---------- Tarjeta "Mi semana" ----------
+   Tarjeta aparte (hermana de #inicio, no dentro del azul) con elevación:
+   --color-superficie + --sombra, solapada 44px sobre el borde inferior del
+   encabezado. Pares: --color-texto / --color-superficie-baja (mosaicos),
+   --color-primario-texto / --color-primario (hoy). */
+#inicio ~ .mi-semana {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(47.5rem, calc(100% - 2rem)); /* ~760px; sin scroll horizontal en celular */
+  margin: -44px auto 0;
+  padding: 1rem;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  color: var(--color-texto);
 }
 
-#inicio .mi-semana[hidden] {
+#inicio ~ .mi-semana[hidden] {
   display: none;
 }
 
-#inicio .mi-semana__titulo {
-  margin: 0 0 0.5rem;
+.mi-semana__titulo {
+  margin: 0 0 0.75rem;
   font-size: var(--tamano-fuente-cuerpo);
   font-weight: 700;
-  color: var(--color-primario-texto);
+  color: var(--color-texto);
 }
 
-#inicio .mi-semana__dias {
+.mi-semana__dias {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(2.75rem, 100%), 1fr));
   gap: 0.375rem;
@@ -2376,63 +2549,63 @@ summary {
   list-style: none;
 }
 
-#inicio .mi-semana__dia {
+.mi-semana__dia {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   gap: 0.2rem;
   min-width: 0;
-  padding: 0.4rem 0.2rem;
+  padding: 0.5rem 0.2rem;
   border-radius: var(--radio-md);
-  background-color: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primario-texto) 30%, transparent);
-  color: var(--color-primario-texto);
+  background-color: var(--color-superficie-baja);
+  box-shadow: inset 0 0 0 1px var(--color-borde);
+  color: var(--color-texto);
   text-align: center;
 }
 
-#inicio .mi-semana__dia-nombre {
+.mi-semana__dia-nombre {
   font-size: var(--tamano-fuente-secundario);
   line-height: 1.1;
-  color: var(--color-primario-texto);
+  color: var(--color-texto);
 }
 
-#inicio .mi-semana__dia-numero {
+.mi-semana__dia-numero {
   font-size: var(--tamano-fuente-cuerpo-lg);
   font-weight: 700;
   line-height: 1.1;
 }
 
 /* Sáb/dom: solo existen cuando hay entrega; trazo punteado. */
-#inicio .mi-semana__dia--fin-semana {
+.mi-semana__dia--fin-semana {
   box-shadow: none;
-  border: 1px dashed color-mix(in srgb, var(--color-primario-texto) 55%, transparent);
-  padding: calc(0.4rem - 1px) calc(0.2rem - 1px);
+  border: 1px dashed var(--color-texto-suave);
+  padding: calc(0.5rem - 1px) calc(0.2rem - 1px);
 }
 
-/* Hoy: relleno invertido + trazo grueso + peso extra (forma y luminosidad,
+/* Hoy: relleno primario + trazo grueso + peso extra (forma y luminosidad,
    no solo color). JS agrega además aria-current="date". */
-#inicio .mi-semana__dia--hoy,
-#inicio .mi-semana__dia--hoy.mi-semana__dia--fin-semana {
-  background-color: var(--color-primario-texto);
-  box-shadow: inset 0 0 0 2px var(--color-primario-texto);
-  border-color: var(--color-primario-texto);
-  color: var(--color-primario);
+.mi-semana__dia--hoy,
+.mi-semana__dia--hoy.mi-semana__dia--fin-semana {
+  background-color: var(--color-primario);
+  box-shadow: inset 0 0 0 2px var(--color-primario);
+  border-color: var(--color-primario);
+  color: var(--color-primario-texto);
 }
 
-#inicio .mi-semana__dia--hoy .mi-semana__dia-nombre {
-  color: var(--color-primario);
+.mi-semana__dia--hoy .mi-semana__dia-nombre {
+  color: var(--color-primario-texto);
   font-weight: 800;
 }
 
-#inicio .mi-semana__dia--hoy .mi-semana__dia-numero {
+.mi-semana__dia--hoy .mi-semana__dia-numero {
   font-weight: 800;
 }
 
 /* Entrega: punto naranja (solo forma/borde; nunca color de texto). El anillo
-   claro (--color-primario-texto) lo separa del fondo navy; sobre el relleno
-   claro de "hoy" el anillo pasa a --color-primario. El ícono, si lo hay, va como hijo del punto o junto a él. */
-#inicio .mi-semana__punto {
+   (--color-superficie-baja) lo separa del mosaico; sobre "hoy" pasa a
+   --color-primario-texto. */
+.mi-semana__punto {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2442,28 +2615,75 @@ summary {
   height: 1.25rem;
   border-radius: 50%;
   background-color: var(--color-estado-progreso);
-  box-shadow: 0 0 0 2px var(--color-primario-texto);
+  box-shadow: 0 0 0 2px var(--color-superficie-baja);
   font-size: var(--tamano-fuente-meta-micro);
   line-height: 1;
 }
 
-#inicio .mi-semana__dia--hoy .mi-semana__punto {
-  box-shadow: 0 0 0 2px var(--color-primario);
+.mi-semana__dia--hoy .mi-semana__punto {
+  box-shadow: 0 0 0 2px var(--color-primario-texto);
 }
 
-#inicio .mi-semana__vacio {
-  margin: 0;
+.mi-semana__vacio,
+.mi-semana__resumen {
+  margin: 0.75rem 0 0;
   font-size: var(--tamano-fuente-cuerpo);
-  color: var(--color-primario-texto);
+  color: var(--color-texto);
 }
 
-#inicio .mi-semana__leyenda {
+.mi-semana__leyenda {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  margin: 0.5rem 0 0;
+  margin: 0.75rem 0 0;
   font-size: var(--tamano-fuente-secundario);
-  color: var(--color-primario-texto);
+  color: var(--color-texto);
+}
+
+/* ---------- Chips de accesos de Inicio ----------
+   Mismo patrón que .atajos-trabajos (atajos a secciones de la página, sin
+   estado activo) en formato de chips; mismos pares: --color-texto sobre
+   --color-superficie-baja y anillo de foco --color-foco. */
+.atajos-inicio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: min(47.5rem, calc(100% - 2rem));
+  margin: 1rem auto 0;
+}
+
+.atajo-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* objetivo táctil */
+  padding: 0 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+  background-color: var(--color-superficie-baja);
+  color: var(--color-texto);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atajo-chip:hover {
+    border-color: var(--color-texto);
+  }
+}
+
+.atajo-chip:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+/* Con el índice lateral activo los chips sobran (misma consulta que
+   .atajos-trabajos y CONSULTA_ACTIVACION de js/indice-scroll.js). */
+@media (min-width: 1440px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .atajos-inicio {
+    display: none;
+  }
 }
 
 /* ---------- Tarjeta "Lo que te toca ahora" (única destacada) ---------- */
@@ -5520,8 +5740,16 @@ summary {
 }
 
 .insignia-racha__icono {
+  display: inline-flex;
+  flex: none;
   font-size: var(--tamano-icono-lg);
   line-height: 1;
+}
+
+/* Íconos SVG de trazo en línea con el texto (badges, leyenda, títulos). */
+.icono-svg {
+  flex: none;
+  vertical-align: -0.2em;
 }
 
 .insignia-racha__texto {
@@ -6111,11 +6339,11 @@ summary {
 
 .semaforo-progreso__punto {
   flex: 0 0 auto;
-  width: 12px;
-  height: 12px;
-  margin-top: 0.25rem;
-  border-radius: 50%;
-  background-color: var(--color-borde);
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  margin-top: 0.1rem;
+  color: var(--color-borde);
 }
 
 .semaforo-progreso__texto {
@@ -6129,7 +6357,7 @@ summary {
 }
 
 .semaforo-progreso[data-estado="verde"] .semaforo-progreso__punto {
-  background-color: var(--color-estado-completado);
+  color: var(--color-estado-completado);
 }
 
 .semaforo-progreso[data-estado="amarillo"] {
@@ -6137,7 +6365,7 @@ summary {
 }
 
 .semaforo-progreso[data-estado="amarillo"] .semaforo-progreso__punto {
-  background-color: var(--color-estado-pendiente);
+  color: var(--color-estado-pendiente);
 }
 
 .semaforo-progreso[data-estado="rojo"] {
@@ -6145,7 +6373,7 @@ summary {
 }
 
 .semaforo-progreso[data-estado="rojo"] .semaforo-progreso__punto {
-  background-color: var(--color-borde-vencido);
+  color: var(--color-borde-vencido);
 }
 
 .semaforo-progreso__proxima {
@@ -6367,6 +6595,7 @@ summary {
   position: absolute;
   top: 1.1rem;
   right: 1.2rem;
+  display: inline-flex;
   color: var(--color-turquesa);
   font-weight: 700;
   transition: transform 0.2s ease;
@@ -6615,6 +6844,89 @@ summary {
   margin: 1rem 0 0;
   font-size: var(--tamano-fuente-secundario);
   color: var(--color-texto-suave);
+}
+
+/* ---------- Preguntas frecuentes: filas de 56px, chevron y lectura ----------
+   Escopado a body[data-pagina="faq"]. Mantiene <details>/<summary> nativos;
+   mismos tokens que .tarjeta (superficie, borde, --radio-lg, --sombra). */
+body[data-pagina="faq"] .seccion__encabezado h2,
+body[data-pagina="faq"] .faq-fuentes h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+body[data-pagina="faq"] .seccion__encabezado h2 svg,
+body[data-pagina="faq"] .faq-fuentes h3 svg {
+  flex: none;
+  color: var(--color-texto-suave);
+}
+
+body[data-pagina="faq"] .faq-lista {
+  gap: 0.75rem;
+}
+
+/* La franja de 4 colores es de las rúbricas; en una pregunta no significa nada. */
+body[data-pagina="faq"] .faq-lista .tarjeta-rubrica::after {
+  content: none;
+}
+
+body[data-pagina="faq"] .faq-lista .tarjeta-rubrica {
+  gap: 0;
+  padding: 0;
+}
+
+body[data-pagina="faq"] .faq-lista .tarjeta-rubrica > summary {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.75rem 1.2rem;
+  border-radius: var(--radio-lg);
+}
+
+body[data-pagina="faq"] .faq-lista .tarjeta-rubrica > summary:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: -4px;
+}
+
+body[data-pagina="faq"] .faq-lista .tarjeta-rubrica__icono {
+  position: static;
+  display: inline-flex;
+  flex: none;
+  color: var(--color-texto-suave);
+}
+
+body[data-pagina="faq"] .faq-lista .faq-item__respuesta {
+  max-width: 70ch;
+  margin: 0 1.2rem;
+  padding: 0.75rem 0 1.1rem;
+}
+
+body[data-pagina="faq"] .faq-item__respuesta a,
+body[data-pagina="faq"] .faq-fuentes__nota a {
+  color: var(--color-texto);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+body[data-pagina="faq"] .faq-item__respuesta a:focus-visible,
+body[data-pagina="faq"] .faq-fuentes__nota a:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+body[data-pagina="faq"] .seccion__encabezado p {
+  max-width: 70ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-pagina="faq"] .faq-lista .tarjeta-rubrica__icono {
+    transition: none;
+  }
 }
 
 .padres-lista-enlaces {
@@ -9336,6 +9648,79 @@ summary {
   text-align: center;
 }
 
+/* ---------- Para padres: tarjetas, filas táctiles y ancho de lectura ----------
+   Escopado a body[data-pagina="padres"]. Mismos tokens que .tarjeta
+   (superficie, borde, --radio-lg, --sombra); 44px mínimos de alto. */
+body[data-pagina="padres"] .criterio-tarjeta,
+body[data-pagina="padres"] .tarjeta-presentacion {
+  border-radius: var(--radio-lg);
+}
+
+body[data-pagina="padres"] .padres-lista-enlaces {
+  gap: 0.25rem;
+}
+
+body[data-pagina="padres"] .padres-lista-enlaces li {
+  align-items: center;
+  min-height: 44px;
+}
+
+body[data-pagina="padres"] .padres-lista-enlaces li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+body[data-pagina="padres"] .enlace-instrucciones,
+body[data-pagina="padres"] .tarjeta-presentacion__boton-ver,
+body[data-pagina="padres"] .tarjeta-presentacion__abrir {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+body[data-pagina="padres"] .tarjeta-rubrica > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* El ⓘ mide 18px: el área táctil se amplía sin cambiar su tamaño visual. */
+body[data-pagina="padres"] .criterio-tarjeta__info {
+  position: relative;
+}
+
+body[data-pagina="padres"] .criterio-tarjeta__info::after {
+  content: "";
+  position: absolute;
+  inset: -13px;
+}
+
+body[data-pagina="padres"] .criterio-tarjeta__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+body[data-pagina="padres"] .padres-texto {
+  gap: 0.75rem;
+}
+
+body[data-pagina="padres"] .padres-texto p {
+  margin: 0;
+}
+
+body[data-pagina="padres"] .padres-texto p,
+body[data-pagina="padres"] .seccion__encabezado p,
+body[data-pagina="padres"] .faq-item__respuesta,
+body[data-pagina="padres"] .criterios-nota {
+  max-width: 70ch;
+}
+
+body[data-pagina="padres"] .criterios-nota {
+  margin-inline: auto;
+}
+
 /* ---------- Borde animado con acento (mixin reutilizable) ----------
    Haz de luz animado (inspirado en "Sign In Card" de jatin-yadav05,
    21st.dev — solo como referencia visual, traducido a CSS vanilla, ver
@@ -9561,14 +9946,238 @@ summary {
 }
 
 /* ---------- Cuenta (login/registro con Supabase) ---------- */
-.cuenta-tarjeta {
-  max-width: 480px;
+/* Página de cuenta: tres tarjetas independientes (cuenta, Personalización,
+   Ayuda) en una columna de 720px, como el resto de páginas de ayuda. */
+.cuenta-bloques {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
   margin: 0 auto;
+  padding: 16px 16px 2rem;
+}
+
+.cuenta-tarjeta {
   background-color: var(--color-superficie);
   border: 1px solid var(--color-borde);
-  border-radius: 10px;
+  border-radius: var(--radio-lg);
   padding: 1.5rem;
   box-shadow: var(--sombra);
+}
+
+/* Título de tarjeta (Personalización, Ayuda) y del bloque Cambiar
+   contraseña: ícono de trazo + texto, sin mayúsculas ni separador. */
+.cuenta-seccion h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-family: var(--font-encabezados);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--color-texto);
+}
+
+.cuenta-icono {
+  flex: none;
+  vertical-align: -0.2em;
+  margin-right: 0.4rem;
+}
+
+.cuenta-seccion h2 .cuenta-icono {
+  margin-right: 0;
+}
+
+/* Formularios de la tarjeta de pestañas / sesión: columna angosta centrada
+   (el resto de bloques sigue a 720px). Solo max-width y margen lateral:
+   el atributo [hidden] de los paneles no se toca. */
+.cuenta-tabs,
+.cuenta-panel {
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+/* Estados por sesión: #cuenta[data-sesion] lo pone activarPanelSesionCuenta.
+   Son clases propias, no tocan el atributo [hidden]. */
+#cuenta:not([data-sesion]) .cuenta-solo-sesion {
+  display: none;
+}
+
+#cuenta[data-sesion] .cuenta-solo-sinsesion {
+  display: none;
+}
+
+/* Sin sesión, Personalización y Tamaño de texto son bloques abiertos sin
+   fila: el contenido se ve igual aunque el summary no se muestre. */
+#cuenta:not([data-sesion]) .cuenta-plegable > summary {
+  display: none;
+}
+
+/* Tarjeta de perfil (con sesión) */
+.cuenta-perfil {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cuenta-perfil__avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--color-turquesa);
+  color: var(--color-acento-texto);
+  font-family: var(--font-encabezados);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+:root[data-theme="claro"] .cuenta-perfil__avatar {
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+}
+
+.cuenta-perfil__datos {
+  min-width: 0;
+}
+
+.cuenta-perfil__nombre {
+  margin: 0;
+  font-family: var(--font-encabezados);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.cuenta-perfil__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+}
+
+.cuenta-perfil__chip {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+  color: var(--color-texto);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+}
+
+.cuenta-perfil__chip[hidden] {
+  display: none;
+}
+
+/* Filas de 56px (Lo mío, Ayuda): ícono en cuadro de 40px, título +
+   subtítulo y chevron. Sirven de enlace (<a>) o de <summary>. */
+.cuenta-lista > h2 {
+  margin-bottom: 0.25rem;
+}
+
+.cuenta-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.5rem 0;
+  color: var(--color-texto);
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+}
+
+.cuenta-fila::-webkit-details-marker {
+  display: none;
+}
+
+.cuenta-lista > .cuenta-fila,
+.cuenta-plegable {
+  border-top: 1px solid var(--color-borde);
+}
+
+.cuenta-lista > h2 + .cuenta-fila,
+.cuenta-lista > h2 + .cuenta-plegable {
+  border-top: 0;
+}
+
+/* Sin sesión (sin h2 "Lo mío") el primer bloque no lleva línea arriba. */
+#cuenta:not([data-sesion]) .cuenta-lista > .cuenta-plegable:first-of-type {
+  border-top: 0;
+}
+
+.cuenta-fila__icono {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--color-superficie-alterna);
+  color: var(--color-texto);
+}
+
+.cuenta-fila__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.cuenta-fila__texto > strong {
+  font-weight: 700;
+}
+
+.cuenta-fila__texto > span {
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-fuente-secundario);
+}
+
+.cuenta-fila__chevron {
+  flex: none;
+  color: var(--color-texto-suave);
+  transition: transform 0.2s ease;
+}
+
+.cuenta-plegable[open] > summary .cuenta-fila__chevron--abajo {
+  transform: rotate(180deg);
+}
+
+.cuenta-plegable__cuerpo {
+  padding: 0.25rem 0 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cuenta-fila:hover .cuenta-fila__texto > strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.cuenta-fila:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cuenta-fila__chevron {
+    transition: none;
+  }
+}
+
+/* Cerrar sesión: botón secundario de ancho completo al final. */
+.cuenta-cerrar .boton-secundario {
+  width: 100%;
 }
 
 .cuenta-tabs {
@@ -9583,6 +10192,7 @@ summary {
   background: none;
   border: none;
   padding: 0.75rem;
+  min-height: 48px;
   font-weight: 600;
   color: var(--color-texto-suave);
   cursor: pointer;
@@ -9590,8 +10200,8 @@ summary {
 }
 
 .cuenta-tabs__boton--activo {
-  color: var(--color-turquesa);
-  border-bottom-color: var(--color-turquesa);
+  color: var(--color-texto);
+  border-bottom-color: var(--color-borde-activo);
 }
 
 /* Ya NO define su propio estilo de input (antes duplicaba
@@ -9612,10 +10222,26 @@ summary {
   font-size: var(--tamano-fuente-accion);
   color: var(--color-texto-suave);
   background-color: var(--color-fondo);
-  border-left: 3px solid var(--color-turquesa);
+  border-left: 3px solid var(--color-borde-activo);
   padding: 0.75rem 1rem;
   border-radius: 0 6px 6px 0;
   margin-bottom: 1.25rem;
+}
+
+/* Errores con ícono + texto (no solo color). El ícono es un ::before
+   inline con máscara, para no tocar el display de los <p hidden> ni el
+   JS que les asigna el texto. */
+body[data-pagina="cuenta"] .cuenta-error::before,
+body[data-pagina="cuenta"] .campo-formulario__error::before {
+  content: "";
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.4em;
+  vertical-align: -0.2em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v4.5M12 16h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v4.5M12 16h.01'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .cuenta-error {
@@ -9641,13 +10267,9 @@ summary {
   padding: 0;
   font: inherit;
   font-weight: 700;
-  color: var(--color-turquesa);
+  color: var(--color-texto);
   text-decoration: underline;
   cursor: pointer;
-}
-
-:root[data-theme="claro"] .cuenta-ayuda__enlace {
-  color: var(--color-primario);
 }
 
 /* ---------- Medidor de fuerza de contraseña (Fase 4) ----------
@@ -10241,10 +10863,6 @@ summary {
     transition: none;
   }
 
-  .barra-lateral {
-    transition: none;
-  }
-
   body {
     transition: background-color 0.25s ease, color 0.25s ease;
   }
@@ -10636,7 +11254,8 @@ body.modo-demo-toast-visible .contenedor-toast {
    usa la franja tricolor de Independencia con esta misma barra: se corre
    hacia abajo el alto del toast para que no queden empatadas en z-index
    y una tape a la otra. */
-body.modo-demo-toast-visible .barra-progreso-lectura {
+body.modo-demo-toast-visible .barra-progreso-lectura,
+body.modo-demo-toast-visible .franja-tricolor-independencia {
   top: var(--alto-toast-modo-demo);
 }
 
@@ -10942,6 +11561,420 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
   color: var(--color-primario-texto);
 }
 
+/* ---------- Riel plano (escritorio ≥1024px), generado por montarMenuAlumno()
+   en js/main.js. Franja de 80px con íconos que se expande a 272px SOBRE el
+   contenido (position:fixed, no empuja el layout) con :hover (solo si hay
+   hover real), :focus-within o mientras Ajustes está abierto. Los nombres
+   siempre están en el DOM: solo cambian opacity+translate (sin display:none,
+   para que los lectores de pantalla los lean). admin.html conserva el riel
+   viejo de 60px (.riel sin --plano). ---------- */
+:root {
+  /* Fondo tonal del ítem activo: turquesa del tema mezclado con la
+     superficie del riel. Par validado en scripts/validate_palette.js. */
+  --riel-activo-fondo: color-mix(in srgb, var(--color-turquesa) 22%, var(--color-superficie-baja));
+  /* Hover neutro (sin verde): un toque del color de texto sobre el riel. */
+  --riel-hover-fondo: color-mix(in srgb, var(--color-texto) 10%, var(--color-superficie-baja));
+  /* Barra del ítem activo: el borde activo del tema (3:1 contra el fondo tonal). */
+  --riel-activo-barra: var(--color-borde-activo);
+}
+
+/* En Día de Muertos el magenta del borde activo queda a 2.95:1 sobre el
+   fondo tonal (falta 0.05): la barra usa el color de texto del tema. */
+:root[data-theme="dia-de-muertos"] {
+  --riel-activo-barra: var(--color-texto);
+}
+
+.riel--plano {
+  top: var(--alto-toast-modo-demo, 0px);
+  width: 80px;
+  align-items: stretch;
+  gap: 0.25rem;
+  padding: 0.75rem 12px;
+  overflow-x: hidden;
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.riel--plano:focus-within,
+.riel--plano:has([aria-expanded="true"]) {
+  width: 272px;
+  box-shadow: var(--sombra);
+}
+
+@media (hover: hover) {
+  .riel--plano:hover {
+    width: 272px;
+    box-shadow: var(--sombra);
+  }
+}
+
+.riel--plano .riel__logo {
+  width: 56px;
+  justify-content: center;
+}
+
+.riel--plano .riel__nav {
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.riel--plano .riel__pie {
+  margin-top: auto;
+}
+
+.riel--plano .riel__boton {
+  width: 100%;
+  height: 48px;
+  justify-content: flex-start;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--font-cuerpo);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.riel--plano .riel__boton--perfil {
+  margin-bottom: 0;
+}
+
+.riel--plano .riel__icono {
+  position: relative;
+  display: flex;
+  flex: 0 0 56px;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 48px;
+}
+
+.riel--plano .riel__icono .riel__badge {
+  top: 6px;
+  right: 8px;
+}
+
+.riel--plano .riel__nombre,
+.riel--plano .riel__rotulo-texto {
+  min-width: 0;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.riel--plano:focus-within .riel__nombre,
+.riel--plano:has([aria-expanded="true"]) .riel__nombre,
+.riel--plano:focus-within .riel__rotulo-texto,
+.riel--plano:has([aria-expanded="true"]) .riel__rotulo-texto {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.06s;
+}
+
+@media (hover: hover) {
+  .riel--plano:hover .riel__nombre,
+  .riel--plano:hover .riel__rotulo-texto {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.06s;
+  }
+}
+
+/* Secciones del riel (Mi curso / Ayuda / Cuenta): rótulo en mayúsculas
+   pequeñas. Plegado se reemplaza por una línea fina; expandido aparece el
+   texto con la misma animación de los nombres. Color: --color-texto-suave
+   sobre --color-superficie-baja (par validado del riel). */
+.riel--plano .riel__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.riel--plano .riel__rotulo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin: 0;
+  padding: 0 0.75rem;
+  color: var(--color-texto-suave);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.riel--plano .riel__rotulo::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 32px;
+  height: 1px;
+  background-color: var(--color-borde);
+  transition: opacity 0.16s ease;
+}
+
+.riel--plano:focus-within .riel__rotulo::before,
+.riel--plano:has([aria-expanded="true"]) .riel__rotulo::before {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .riel--plano:hover .riel__rotulo::before {
+    opacity: 0;
+  }
+}
+
+/* "Mi perfil": nombre corto y nivel en dos líneas junto al avatar; con
+   nombres o subtítulos largos se recortan con puntos suspensivos. */
+.riel--plano .riel__nombre--perfil {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 0.75rem;
+  line-height: 1.2;
+}
+
+.riel--plano .riel__perfil-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.riel--plano .riel__perfil-nombre,
+.riel--plano .riel__perfil-nivel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Grupo del alumno (texto fijo, no se elige): píldora con borde. */
+.riel--plano .riel__perfil-grupo {
+  flex: none;
+  padding: 0 0.4rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+  color: var(--color-texto);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.riel--plano .riel__perfil-grupo[hidden] {
+  display: none;
+}
+
+.riel--plano .riel__perfil-nivel {
+  /* --color-texto (no -suave): texto-suave no llega a 4.5:1 sobre los
+     fondos tonales de activo/hover en 9 temas; texto sí (pares del riel). */
+  color: var(--color-texto);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 400;
+}
+
+.riel--plano .riel__perfil-nivel[hidden] {
+  display: none;
+}
+
+/* Estados con tokens del tema (el prefijo :root iguala la especificidad de
+   los overrides de modo claro de .riel__boton más arriba; este bloque va
+   después y gana). */
+:root .riel--plano .riel__boton:hover,
+:root .riel--plano .riel__boton:focus-visible,
+:root .riel--plano .riel__boton[aria-expanded="true"] {
+  background-color: var(--riel-hover-fondo);
+  color: var(--color-texto);
+}
+
+/* Activo: fondo tonal + barra de 4px a la izquierda, para distinguirlo del
+   hover sin depender del color del fondo. */
+:root .riel--plano .riel__boton[aria-current="page"] {
+  background-color: var(--riel-activo-fondo);
+  box-shadow: inset 4px 0 0 var(--riel-activo-barra);
+  color: var(--color-texto);
+  font-weight: 600;
+}
+
+/* Anillo dentro del ítem: el riel recorta (overflow) lo que sobresale. */
+.riel--plano .riel__boton:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: -3px;
+}
+
+/* El panel lateral viejo ya no existe en las páginas del riel plano
+   (admin conserva su riel y sus flyouts de 60px). */
+body:has(.riel--plano) .riel-flyout {
+  left: 272px;
+  top: var(--alto-toast-modo-demo, 0px);
+  max-height: calc(100vh - var(--alto-toast-modo-demo, 0px));
+}
+
+/* ---------- Menú emergente de Ajustes (riel plano) ----------
+   Anclado ENCIMA del botón Ajustes (su "bottom" lo pone activarFlyoutsRiel
+   al abrir), dentro del ancho del riel expandido: 12px de margen + 248px.
+   Mismo fondo, borde, radio y filas de 48px que el riel. */
+.riel-popover {
+  position: fixed;
+  left: 12px;
+  bottom: 120px;
+  z-index: 1010; /* sobre el riel (1000), bajo el skip link (1100) */
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 248px;
+  max-height: calc(100vh - var(--alto-toast-modo-demo, 0px) - 16px);
+  padding: 0.25rem;
+  overflow-y: auto;
+  background-color: var(--color-superficie-baja);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.riel-popover[hidden] {
+  display: none;
+}
+
+.riel-popover--visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.riel-popover__fila {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border-radius: var(--radio-md);
+}
+
+/* Fila "Tema": el botón global .boton-tema es una píldora turquesa;
+   aquí se vuelve una fila plana (el prefijo :root iguala el override de
+   modo claro y este bloque va después). */
+:root .riel-popover .boton-tema {
+  justify-content: flex-start;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radio-md);
+  background: none;
+  color: var(--color-texto);
+  font-family: var(--font-cuerpo);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  filter: none;
+}
+
+:root .riel-popover .boton-tema:hover,
+:root .riel-popover .boton-tema:focus-visible {
+  background-color: var(--riel-hover-fondo);
+  filter: none;
+}
+
+.riel-popover .boton-tema__actual {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "Ver como": etiqueta a la izquierda, selector a la derecha. */
+.riel-popover .campo-grupo {
+  justify-content: space-between;
+}
+
+.riel-popover .campo-grupo label {
+  color: var(--color-texto);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.riel-popover #selector-grupo {
+  min-width: 0;
+  max-width: 9rem;
+  background-color: var(--color-superficie-baja);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  padding: 0.5rem 0.6rem;
+}
+
+.riel-popover #selector-grupo option {
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+/* "Tamaño de texto": opciones pegadas A− | Normal | A+; el nivel actual
+   (centro) es el segmento activo, con el mismo fondo tonal del riel. */
+.riel-popover .control-escala-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+}
+
+.riel-popover .control-escala-texto__etiqueta {
+  color: var(--color-texto);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.riel-popover .control-escala-texto__fila {
+  gap: 0;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  overflow: hidden;
+}
+
+.riel-popover .control-escala-texto__boton {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 40px;
+  border: 0;
+  border-radius: 0;
+  background-color: var(--color-superficie-baja);
+  color: var(--color-texto);
+}
+
+.riel-popover .control-escala-texto__nivel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-inline: 1px solid var(--color-borde);
+  background-color: var(--riel-activo-fondo);
+  color: var(--color-texto);
+  font-weight: 600;
+}
+
+.riel-popover .control-escala-texto__boton:focus-visible,
+.riel-popover #selector-grupo:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riel--plano,
+  .riel--plano .riel__nombre,
+  .riel--plano .riel__rotulo-texto,
+  .riel--plano .riel__rotulo::before,
+  .riel-popover {
+    transition: none;
+  }
+}
+
 /* ---------- Flyout (columna 2): un panel por ícono del riel, superpuesto
    sobre el contenido con position:fixed — no cambia el padding-left del
    body. Entra/sale con opacity+transform; el atributo "hidden" real
@@ -10983,51 +12016,6 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
   color: var(--color-texto);
 }
 
-/* Fila del encabezado del flyout de Trimestre: título + píldora "Activo"
-   (ver #flyout-trimestre-activo, poblada por actualizarEnlacesTrimestreEnSidebar
-   en js/main.js). Los demás flyouts (Inicio/Ajustes/Perfil) siguen usando
-   .riel-flyout__titulo suelto, sin este contenedor. */
-.riel-flyout__titulo-fila {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0 0 0.25rem;
-}
-
-.riel-flyout__titulo-fila .riel-flyout__titulo {
-  margin: 0;
-}
-
-/* Solo borde + texto en el color de acento (sin relleno): turquesa sobre
-   las superficies oscuras del flyout ya pasa AA (~6.3:1) sin necesitar el
-   override de siempre; en modo claro sí hace falta — turquesa sobre
-   blanco falla (~2.5:1) — así que se cambia a navy, igual que el resto
-   de los usos de texto en turquesa del sitio. */
-.riel-flyout__pill-activo {
-  display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border: 1px solid var(--color-turquesa);
-  border-radius: 999px;
-  font-size: var(--tamano-fuente-meta-micro);
-  font-weight: 700;
-  color: var(--color-turquesa);
-  white-space: nowrap;
-}
-
-:root[data-theme="claro"] .riel-flyout__pill-activo {
-  border-color: var(--color-primario);
-  color: var(--color-primario);
-}
-
-/* Mini-tab bloqueada (ver el candado 🔒 que antepone
-   actualizarEnlacesTrimestreEnSidebar()): mismo tratamiento visual
-   discreto que el resto de los estados "bloqueado" del sitio — opacidad
-   reducida, sin cambiar el layout ni impedir el clic (la guarda real de
-   acceso vive en guardTrimestreDesbloqueado(), no aquí). */
-.riel-flyout__trimestre-tab--bloqueada {
-  opacity: 0.6;
-}
-
 .riel-flyout__lista {
   display: flex;
   flex-direction: column;
@@ -11060,137 +12048,6 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
   background-color: var(--color-superficie-baja);
   color: var(--md-secondary);
   border-left-color: var(--md-secondary);
-}
-
-.riel-flyout__trimestre-tabs {
-  display: flex;
-  gap: 0.2rem;
-  background-color: var(--color-superficie-baja);
-  border: 1px solid var(--color-borde);
-  border-radius: 999px;
-  padding: 0.2rem;
-  margin-bottom: 0.5rem;
-}
-
-.riel-flyout__trimestre-tab {
-  flex: 1;
-  text-align: center;
-  text-decoration: none;
-  font-size: var(--tamano-fuente-secundario);
-  font-weight: 700;
-  color: var(--color-texto-suave);
-  padding: 0.35rem 0;
-  border-radius: 999px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .riel-flyout__trimestre-tab:hover {
-    background-color: var(--color-superficie);
-    color: var(--color-texto);
-  }
-}
-
-.riel-flyout__trimestre-tab--activo {
-  background-color: var(--color-turquesa);
-  color: var(--color-acento-texto);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .riel-flyout__trimestre-tab--activo:hover {
-    background-color: var(--color-turquesa);
-    color: var(--color-acento-texto);
-  }
-}
-
-/* Mismo bug de contraste documentado en el resto del sitio: turquesa +
-   texto claro falla AA en modo claro (~2.5:1). Se usa navy + texto claro. */
-:root[data-theme="claro"] .riel-flyout__trimestre-tab--activo {
-  background-color: var(--color-primario);
-  color: var(--color-primario-texto);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :root[data-theme="claro"] .riel-flyout__trimestre-tab--activo:hover {
-    background-color: var(--color-primario);
-    color: var(--color-primario-texto);
-  }
-}
-
-/* Selector Teoría/Práctica (Opción B: tarjetas grandes) — vive dentro de
-   #flyout-trimestre, entre los tabs 1°/2°/3° y la
-   lista de enlaces. Alterna qué mitad de esa lista se muestra (ver
-   activarSelectorModoTrimestre() en js/main.js); son <button>, no <a>,
-   porque no navegan por sí solos. */
-.riel-flyout__modo-selector {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-  margin-bottom: 0.6rem;
-}
-
-.riel-flyout__modo-tarjeta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.15rem;
-  text-align: left;
-  font-family: var(--font-cuerpo);
-  background-color: var(--color-superficie-baja);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-md);
-  padding: 0.6rem 0.7rem;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .riel-flyout__modo-tarjeta:hover {
-    border-color: var(--color-turquesa);
-  }
-}
-
-.riel-flyout__modo-tarjeta__icono {
-  font-size: var(--tamano-fuente-titulo-modal);
-}
-
-.riel-flyout__modo-tarjeta__titulo {
-  font-size: var(--tamano-fuente-secundario);
-  font-weight: 700;
-  color: var(--color-texto);
-}
-
-.riel-flyout__modo-tarjeta__conteo {
-  font-size: var(--tamano-fuente-meta-micro);
-  color: var(--color-texto-suave);
-}
-
-/* Estado activo: mismo par turquesa/navy que .riel-flyout__trimestre-tab--activo
-   (ver arriba), para que tabs de trimestre + tarjetas de modo lean como
-   un único lenguaje visual, reusando el mismo par de tokens ya validado
-   contra AA en los 10 temas. */
-.riel-flyout__modo-tarjeta--activo {
-  background-color: var(--color-turquesa);
-  border-color: var(--color-turquesa);
-}
-
-.riel-flyout__modo-tarjeta--activo .riel-flyout__modo-tarjeta__titulo,
-.riel-flyout__modo-tarjeta--activo .riel-flyout__modo-tarjeta__conteo {
-  color: var(--color-acento-texto);
-}
-
-:root[data-theme="claro"] .riel-flyout__modo-tarjeta--activo {
-  background-color: var(--color-primario);
-  border-color: var(--color-primario);
-}
-
-:root[data-theme="claro"] .riel-flyout__modo-tarjeta--activo .riel-flyout__modo-tarjeta__titulo,
-:root[data-theme="claro"] .riel-flyout__modo-tarjeta--activo .riel-flyout__modo-tarjeta__conteo {
-  color: var(--color-primario-texto);
-}
-
-.riel-flyout__modo-tarjeta:focus-visible {
-  outline: 2px solid var(--color-turquesa);
-  outline-offset: 2px;
 }
 
 .riel-flyout__lista[hidden] {
@@ -11295,275 +12152,6 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
   margin-bottom: 0.5rem;
 }
 
-/* =========================================================
-   BARRA LATERAL LEGADA — SOLO admin.html
-   admin.html no se migró al riel de 2 columnas (queda pendiente para un
-   prompt aparte); conserva su <aside class="barra-lateral"> original de
-   una sola columna, así que estas reglas se quedan solo para esa página.
-   No colisionan con .riel/.riel-flyout de arriba: ninguna de las 7
-   páginas migradas tiene ya elementos .barra-lateral en su HTML.
-   ========================================================= */
-.barra-lateral {
-  display: none; /* visible solo ≥1024px, ver media query abajo */
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 256px;
-  flex-direction: column;
-  gap: var(--espacio-gutter);
-  background-color: var(--color-superficie-baja);
-  border-right: 1px solid var(--md-outline-variant);
-  padding: var(--espacio-gutter) var(--espacio-base);
-  overflow-y: auto;
-  z-index: 80;
-  transition: width 0.3s ease;
-}
-
-.barra-lateral__logo {
-  display: flex;
-  justify-content: center;
-  padding: var(--espacio-base) 0;
-}
-
-.barra-lateral__logo-img {
-  width: 72px;
-  height: 72px;
-  object-fit: cover;
-  border-radius: var(--radio-full);
-  filter: grayscale(1) contrast(1.05);
-}
-
-:root[data-theme="oscuro"] .barra-lateral__logo-img {
-  filter: grayscale(1) contrast(1.05) brightness(0.85);
-}
-
-.barra-lateral__eyebrow {
-  margin: -0.5rem 0 0;
-  text-align: center;
-  font-size: var(--tamano-fuente-label-sm);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--color-texto-suave);
-}
-
-.barra-lateral__grupo {
-  padding: 0 var(--espacio-base);
-}
-
-.barra-lateral .campo-grupo {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.3rem;
-}
-
-.barra-lateral .campo-grupo label {
-  color: var(--color-texto-suave);
-  font-weight: 600;
-}
-
-.barra-lateral #selector-grupo {
-  background-color: var(--color-superficie);
-  color: var(--color-texto);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-md);
-  padding: 0.5rem 0.6rem;
-}
-
-.barra-lateral__nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0 var(--espacio-base);
-}
-
-.barra-lateral__nav a {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-width: 0;
-  text-decoration: none;
-  font-family: var(--font-cuerpo);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-texto-suave);
-  padding: 0.55rem 0.75rem;
-  border-radius: var(--radio-md);
-  border-left: 3px solid transparent;
-}
-
-.barra-lateral__nav-icono {
-  font-size: var(--tamano-fuente-titulo-modal);
-  line-height: 1;
-  flex-shrink: 0;
-  width: 1.3rem;
-  text-align: center;
-}
-
-.barra-lateral__nav-texto {
-  overflow: hidden;
-  white-space: nowrap;
-  min-width: 0;
-}
-
-.barra-lateral__nav a:hover {
-  background-color: var(--color-superficie);
-  color: var(--color-texto);
-}
-
-.barra-lateral__nav a.nav-link--activo {
-  background-color: var(--color-superficie);
-  color: var(--md-secondary);
-  border-left-color: var(--md-secondary);
-}
-
-.barra-lateral__nav-grupo {
-  display: flex;
-  flex-direction: column;
-}
-
-.barra-lateral__nav-fila {
-  display: flex;
-  align-items: stretch;
-}
-
-.barra-lateral__nav-fila .barra-lateral__nav-enlace,
-.barra-lateral__nav-enlace-simple {
-  flex: 1;
-}
-
-.barra-lateral__nav-toggle {
-  background: none;
-  border: none;
-  color: inherit;
-  cursor: pointer;
-  padding: 0 0.9rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.barra-lateral__nav-toggle-icono {
-  display: inline-block;
-  transition: transform 0.2s ease;
-}
-
-.barra-lateral__nav-toggle[aria-expanded="true"] .barra-lateral__nav-toggle-icono {
-  transform: rotate(180deg);
-}
-
-.barra-lateral__submenu {
-  display: flex;
-  flex-direction: column;
-  padding-left: 1.5rem;
-}
-
-.barra-lateral__submenu[hidden] {
-  display: none;
-}
-
-.barra-lateral__toggle {
-  align-self: flex-end;
-  width: 32px;
-  height: 32px;
-  margin: -0.5rem 0 -0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  border-radius: var(--radio-md);
-  color: var(--color-texto-suave);
-  font-size: var(--tamano-fuente-secundario);
-  cursor: pointer;
-}
-
-.barra-lateral__toggle:hover {
-  background-color: var(--color-superficie);
-  color: var(--color-texto);
-}
-
-.barra-lateral__tema {
-  margin: auto var(--espacio-base) 0;
-  justify-content: center;
-}
-
-/* Disparador de perfil (ver data-boton-cuenta en actualizarUISesion()) */
-.barra-lateral__perfil {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 var(--espacio-base);
-  background-color: var(--color-superficie);
-  color: var(--color-texto);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-md);
-  padding: 0.55rem 0.75rem;
-  font-family: var(--font-cuerpo);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: left;
-}
-
-.barra-lateral__perfil:hover {
-  background-color: var(--color-superficie-baja);
-}
-
-.barra-lateral--colapsada {
-  width: 64px;
-  overflow-x: hidden;
-}
-
-.barra-lateral--colapsada .barra-lateral__toggle {
-  align-self: center;
-}
-
-.barra-lateral--colapsada .barra-lateral__nav {
-  min-width: 0;
-}
-
-.barra-lateral--colapsada .barra-lateral__nav a {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  justify-content: center;
-  padding-left: 0;
-  padding-right: 0;
-}
-
-.barra-lateral--colapsada .barra-lateral__nav-texto {
-  display: none;
-}
-
-.barra-lateral--colapsada .barra-lateral__nav-icono {
-  width: auto;
-}
-
-.barra-lateral--colapsada .barra-lateral__eyebrow,
-.barra-lateral--colapsada .barra-lateral__grupo {
-  visibility: hidden;
-  overflow: hidden;
-  max-height: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.barra-lateral--colapsada .barra-lateral__perfil,
-.barra-lateral--colapsada .barra-lateral__tema {
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-  justify-content: center;
-}
-
-.barra-lateral a:focus-visible,
-.barra-lateral button:focus-visible {
-  outline: 3px solid var(--color-focus-outline);
-  outline-offset: 2px;
-}
-
 /* ---------- Barra inferior (móvil) ---------- */
 .barra-inferior {
   display: flex; /* oculta ≥1024px, ver media query abajo */
@@ -11656,18 +12244,9 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
 }
 
 /* ---------- Distribución general según ancho de pantalla ----------
-   Las 10 páginas del sitio ya usan el riel (60px fijos). Las reglas
-   body:has(.barra-lateral)/.barra-lateral--colapsada de abajo quedaron
-   sin ninguna página que las dispare tras migrar sitemap.html y
-   admin.html (las dos últimas en usar esa barra lateral de una sola
-   columna) — se dejan tal cual, candidatas a limpieza junto con el JS
-   correspondiente (ver "BARRA LATERAL LEGADA" en js/main.js). */
+   Las páginas del sitio usan el riel (60px fijos). */
 @media (min-width: 1024px) {
   .riel {
-    display: flex;
-  }
-
-  .barra-lateral {
     display: flex;
   }
 
@@ -11679,12 +12258,11 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
     padding-left: 60px;
   }
 
-  body:has(.barra-lateral) {
-    padding-left: 256px;
-  }
-
-  body:has(.barra-lateral--colapsada) {
-    padding-left: 64px;
+  /* Páginas con riel plano (80px). body[data-pagina] reserva el espacio
+     desde el primer render, antes de que montarMenuAlumno() inserte el riel. */
+  body:has(.riel--plano),
+  body[data-pagina]:not([data-pagina="admin"]) {
+    padding-left: 80px;
   }
 
   /* .seccion/.seccion--alterna > * ya centran con margin:0 auto, pero
@@ -11696,10 +12274,7 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
      fuerzan un margin-left explícito que resta la mitad del padding-left
      correspondiente, para que el conjunto barra+contenido quede centrado
      de verdad respecto a toda la ventana. 590px = mitad de max-width
-     1180px; 30px/128px = mitad de 60px/256px (el padding-left de
-     .riel/.barra-lateral arriba). .barra-lateral ya no la dispara
-     ninguna página (ver nota de arriba), pero se agrega igual por
-     simetría con esa regla ya existente.
+     1180px; 30px = mitad de 60px (el padding-left de .riel arriba).
 
      :not(.seccion--alterna) en el primer selector de cada par es
      necesario: un <section class="seccion seccion--alterna"> coincide
@@ -11726,12 +12301,16 @@ body.modo-demo-toast-visible .barra-progreso-lectura {
     margin-right: auto;
   }
 
-  body:has(.barra-lateral) .seccion:not(.seccion--alterna),
-  body:has(.barra-lateral) .seccion--alterna > *,
-  body:has(.barra-lateral) .aviso-progreso-trabajos,
-  body:has(.barra-lateral) .contadores-trabajos {
-    margin-left: max(0px, calc(50% - 590px - 128px));
-    margin-right: auto;
+  /* Riel plano: 80px de padding → mitad = 40px. */
+  body:has(.riel--plano) .seccion:not(.seccion--alterna),
+  body:has(.riel--plano) .seccion--alterna > *,
+  body:has(.riel--plano) .aviso-progreso-trabajos,
+  body:has(.riel--plano) .contadores-trabajos,
+  body[data-pagina]:not([data-pagina="admin"]) .seccion:not(.seccion--alterna),
+  body[data-pagina]:not([data-pagina="admin"]) .seccion--alterna > *,
+  body[data-pagina]:not([data-pagina="admin"]) .aviso-progreso-trabajos,
+  body[data-pagina]:not([data-pagina="admin"]) .contadores-trabajos {
+    margin-left: max(0px, calc(50% - 590px - 40px));
   }
 
   .migas-de-pan,
@@ -11834,22 +12413,9 @@ a.boton-secundario {
   gap: 0.6rem;
 }
 
-/* ---------- Personalización (cuenta.html, dentro de #panel-sesion-
-   activa) — mismo grid .tema-tarjeta__grid que #modal-tema (Fase 3),
+/* ---------- Personalización (cuenta.html, tarjeta propia) — mismo grid .tema-tarjeta__grid que #modal-tema (Fase 3),
    solo que insertado directo en la página en vez de dentro de un
    <dialog>. ---------- */
-.cuenta-personalizacion {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--color-borde);
-}
-
-.cuenta-personalizacion h3 {
-  margin: 0 0 0.35rem;
-  font-size: var(--tamano-fuente-cuerpo);
-  color: var(--color-texto);
-}
-
 .cuenta-personalizacion__ayuda {
   margin: 0 0 0.9rem;
   font-size: var(--tamano-fuente-secundario);
@@ -11860,7 +12426,7 @@ a.boton-secundario {
    no define display aquí (solo flex-direction/gap, pensados para el flyout),
    así que se declara el layout propio, con separación del grid de temas y
    botones de 44px de área táctil. */
-.cuenta-personalizacion .control-escala-texto {
+.cuenta-seccion .control-escala-texto {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
@@ -11868,7 +12434,7 @@ a.boton-secundario {
   margin: 1rem 0 0;
 }
 
-.cuenta-personalizacion .control-escala-texto__boton {
+.cuenta-seccion .control-escala-texto__boton {
   width: 44px;
   height: 44px;
 }
@@ -12143,6 +12709,11 @@ a.boton-secundario {
   animation: overlay-carga-trimestre-girar 0.8s linear infinite;
 }
 
+/* Con el anillo giratorio el ícono SVG sobra (solo se ve sin movimiento). */
+.estado-carga[data-estado="cargando"] .estado-carga__icono > svg {
+  display: none;
+}
+
 /* Sin movimiento: nada gira; se ve el ⏳ estático. */
 @media (prefers-reduced-motion: reduce) {
   .estado-carga[data-estado="cargando"] .estado-carga__icono {
@@ -12152,6 +12723,10 @@ a.boton-secundario {
     border: 0;
     border-radius: 0;
     animation: none;
+  }
+
+  .estado-carga[data-estado="cargando"] .estado-carga__icono > svg {
+    display: block;
   }
 }
 
@@ -12259,6 +12834,11 @@ html[data-estado-progreso] #progreso-trimestre .progreso-detalle {
 .estado-carga--compacto .estado-carga__texto {
   font-size: var(--tamano-fuente-secundario);
   font-weight: 600;
+}
+
+.estado-carga--compacto .estado-carga__icono > svg {
+  width: 1.1rem;
+  height: 1.1rem;
 }
 
 .estado-carga--compacto[data-estado="cargando"] .estado-carga__icono {
@@ -16347,167 +16927,28 @@ button.badge-estado {
 }
 
 /* =========================================================
-   GUÍA DEL ALUMNO (guia.html) — wizard de 9 pantallas
-   (bienvenida + 7 pasos + cierre)
+   GUÍA DEL ALUMNO (guia.html) — lista de temas desplegables
+   (<details class="guia-tema"> dentro de una sola tarjeta)
    ========================================================= */
 
-/* Columna de lectura más angosta que el resto de .seccion--alterna
-   (1180px normalmente): un wizard paso a paso se lee mejor corto.
-   Selector compuesto (3 clases) a propósito, para ganarle en
-   especificidad a ".seccion--alterna > *" sin tocar esa regla
-   compartida con el resto del sitio. */
-.guia-wizard.seccion--alterna > * {
-  max-width: 720px;
-}
-
-.guia-wizard__utilidades {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1.75rem;
-}
-
-.guia-wizard__reiniciar {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--color-texto-suave);
-  font-size: var(--tamano-fuente-secundario);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.guia-wizard__reiniciar:hover,
-.guia-wizard__reiniciar:focus-visible {
-  color: var(--color-turquesa);
-}
-
-:root[data-theme="claro"] .guia-wizard__reiniciar:hover,
-:root[data-theme="claro"] .guia-wizard__reiniciar:focus-visible {
-  color: var(--color-primario);
-}
-
-.guia-wizard__progreso {
-  margin-bottom: 2rem;
-}
-
-.guia-wizard__indicador {
-  margin: 0 0 0.4rem;
-  font-weight: 700;
-  font-size: var(--tamano-fuente-accion);
-  color: var(--color-texto-suave);
-}
-
-.guia-wizard__stepper {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.85rem;
-}
-
-.guia-wizard__stepper-numero {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--color-borde);
-  background-color: var(--color-superficie);
-  color: var(--color-texto-suave);
-  font-weight: 700;
-  font-size: var(--tamano-fuente-secundario);
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.guia-wizard__stepper-numero:hover,
-.guia-wizard__stepper-numero:focus-visible {
-  border-color: var(--color-turquesa);
-}
-
-.guia-wizard__stepper-numero--activo {
-  background-color: var(--color-turquesa);
-  border-color: var(--color-turquesa);
-  color: var(--color-acento-texto);
-}
-
-:root[data-theme="claro"] .guia-wizard__stepper-numero--activo {
-  background-color: var(--color-primario);
-  border-color: var(--color-primario);
-  color: var(--color-primario-texto);
-}
-
-/* Riel conector entre círculos: no hay una clase "completado" aparte —
-   se deriva con :has() qué círculos vienen antes del --activo (mismo
-   truco que ya usa .trimestre-opcion:has(input:checked) más abajo en
-   este archivo), así que basta con la clase --activo que ya alterna
-   activarGuiaAlumno() en js/main.js, sin JS nuevo. El segmento vive en el
-   ::after de cada círculo (menos el último) y ocupa exactamente el mismo
-   "gap" de .guia-wizard__stepper, así que nunca se monta encima de un
-   círculo ni le roba klicks (pointer-events: none). */
-.guia-wizard__stepper-numero:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  width: 0.4rem;
-  height: 3px;
-  background-color: var(--color-borde);
-  transform: translateY(-50%);
-  pointer-events: none;
-  transition: background-color 0.15s ease;
-}
-
-.guia-wizard__stepper-numero--activo::after,
-.guia-wizard__stepper-numero:has(~ .guia-wizard__stepper-numero--activo)::after {
-  background-color: var(--color-turquesa);
-}
-
-:root[data-theme="claro"] .guia-wizard__stepper-numero--activo::after,
-:root[data-theme="claro"] .guia-wizard__stepper-numero:has(~ .guia-wizard__stepper-numero--activo)::after {
-  background-color: var(--color-primario);
-}
-
-/* Cada una de las 9 pantallas (bienvenida, paso-1..paso-7, cierre): solo
-   la que trae ".guia-pantalla--activa" se muestra en el modo wizard
-   normal. En vista completa (".guia-wizard--vista-completa" en el
-   contenedor) esta regla se ignora por la de más abajo, que las fuerza
-   todas visibles apiladas. */
-.guia-pantalla {
-  display: none;
-}
-
-.guia-pantalla--activa {
-  display: block;
-}
-
-.guia-pantalla h2 {
-  margin-top: 0;
-}
-
-.guia-pantalla h2:focus-visible {
-  outline: 3px solid var(--color-focus-outline);
-  outline-offset: 4px;
-}
-
 .guia-paso__imagen-marco {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--radio-md);
-  overflow: hidden;
-  background-color: var(--color-superficie-baja);
-  border: 1px solid var(--color-borde);
-  margin-bottom: 1.25rem;
+  margin: 0 0 1.25rem;
 }
 
+/* Ilustración completa, sin recortar: ancho del contenedor, alto
+   automático (proporción propia de cada <img>: escritorio 1920x1520,
+   celular 780x1520), tope de 75vh y centrada. Con el tope, object-fit
+   contain deja franjas a los lados dentro del mismo borde y fondo. */
 .guia-paso__imagen {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-height: 75vh;
+  margin-inline: auto;
   object-fit: contain;
+  border-radius: var(--radio-md);
+  border: 1px solid var(--color-borde);
+  background-color: var(--color-superficie-baja);
 }
 
 .guia-paso__por-que {
@@ -16539,47 +16980,269 @@ button.badge-estado {
   margin: 0;
 }
 
-.guia-wizard__controles {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 0.5rem;
-}
-
-.guia-bienvenida__acciones,
-.guia-cierre__acciones {
+/* Selector "Ver los pasos en:" (guia.html). Segmentado de 2 opciones con
+   aria-pressed; mismos pares de color que .control-vista-secuencias
+   (turquesa + texto de acento; en modo claro, primario + su texto). */
+body[data-pagina="guia"] .guia-vista {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+body[data-pagina="guia"] .guia-vista[hidden] {
+  display: none;
+}
+
+body[data-pagina="guia"] .guia-vista__etiqueta {
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+body[data-pagina="guia"] .guia-vista__control {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background-color: var(--color-superficie-baja);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+}
+
+body[data-pagina="guia"] .guia-vista__boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 1rem;
+  background: none;
+  border: none;
+  border-radius: var(--radio-full);
+  font-family: var(--font-cuerpo);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body[data-pagina="guia"] .guia-vista__boton:hover {
+    color: var(--color-texto);
+  }
+}
+
+body[data-pagina="guia"] .guia-vista__boton:focus-visible {
+  outline: 3px solid var(--color-focus-outline);
+  outline-offset: 2px;
+}
+
+body[data-pagina="guia"] .guia-vista__boton[aria-pressed="true"] {
+  background-color: var(--color-turquesa);
+  color: var(--color-acento-texto);
+}
+
+:root[data-theme="claro"] body[data-pagina="guia"] .guia-vista__boton[aria-pressed="true"] {
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+}
+
+/* Imagen de celular elegida en pantalla ancha: angosta y centrada. La de
+   escritorio en pantalla angosta ya se contiene con width:100% (sin scroll
+   horizontal). */
+body[data-pagina="guia"] .guia-paso__imagen {
+  max-width: 100%;
+}
+
+body[data-pagina="guia"][data-guia-vista="cel"] .guia-paso__imagen {
+  max-width: min(100%, 420px);
+}
+
+@media print {
+  body[data-pagina="guia"] .guia-vista {
+    display: none;
+  }
+}
+
+/* Estructura de la página (encabezado-pagina + bloques de 720px). */
+.guia-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.guia-bloque {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+}
+
+.guia-importante {
+  border-top: 3px solid var(--color-turquesa);
+  padding: 1rem 1.2rem 0.5rem;
+}
+
+.guia-bloque__titulo {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  color: var(--color-texto);
+}
+
+/* "Todos los temas": el título va fuera de la tarjeta, la tarjeta es la lista. */
+.guia-bloque:has(> .guia-temas) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.guia-bloque__titulo--externo {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.guia-importante__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.guia-enlace-fila {
+  display: flex;
+  align-items: center;
   gap: 0.75rem;
-  margin-top: 1.5rem;
+  min-height: 56px;
+  color: var(--color-texto);
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.guia-cierre__enlace-completa {
-  margin-top: 1rem;
-  font-size: var(--tamano-fuente-accion);
+.guia-enlace-fila > span {
+  flex: 1;
+  min-width: 0;
 }
 
-/* ---------- Vista de una sola página (pantalla + impresión) ----------
-   Mismo botón/enlace activa esta clase en pantalla (ver
-   activarGuiaAlumno() en js/main.js) y @media print de abajo la fuerza
-   de todas formas, sin importar el estado del wizard — así imprimir con
-   Ctrl+P directo, sin haber tocado "Ver guía completa", también produce
-   las 9 pantallas completas en vez de solo el paso visible en ese
-   momento. */
-.guia-wizard--vista-completa .guia-wizard__progreso,
-.guia-wizard--vista-completa .guia-wizard__controles {
-  display: none !important;
+.guia-enlace-fila svg:first-child {
+  color: var(--color-texto-suave);
 }
 
-.guia-wizard--vista-completa .guia-pantalla {
-  display: block !important;
-  margin-bottom: 2.5rem;
-  padding-bottom: 2.5rem;
-  border-bottom: 1px solid var(--color-borde);
+.guia-importante__lista li + li {
+  border-top: 1px solid var(--color-borde);
 }
 
-.guia-wizard--vista-completa .guia-pantalla:last-child {
-  border-bottom: none;
+.guia-enlace-fila:hover > span,
+.guia-enlace-faq:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guia-enlace-fila:focus-visible,
+.guia-enlace-faq:focus-visible,
+.guia-tema__resumen:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: -4px;
+}
+
+.guia-temas {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+.guia-tema + .guia-tema {
+  border-top: 1px solid var(--color-borde);
+}
+
+/* scroll-margin: al llegar por #paso-N el tema no queda pegado al borde. */
+.guia-tema {
+  scroll-margin-top: 1rem;
+}
+
+.guia-tema__resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.75rem 1.2rem;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-encabezados);
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.guia-tema__resumen::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .guia-tema__resumen:hover {
+    background-color: var(--color-superficie-baja);
+  }
+}
+
+.guia-tema__chevron {
+  flex: none;
+  color: var(--color-texto-suave);
+  transition: transform 0.2s ease;
+}
+
+.guia-tema[open] > .guia-tema__resumen .guia-tema__chevron {
+  transform: rotate(180deg);
+}
+
+.guia-tema__cuerpo {
+  padding: 0.25rem 1.2rem 1.4rem;
+}
+
+.guia-estado {
+  display: inline-flex;
+  vertical-align: middle;
+  color: var(--color-texto-suave);
+}
+
+.guia-enlace-faq {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.75rem 1.2rem;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.guia-enlace-faq__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.guia-enlace-faq__texto > span {
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-fuente-secundario);
+}
+
+.guia-tema__cuerpo a {
+  color: var(--color-texto);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guia-tema__chevron {
+    transition: none;
+  }
 }
 
 @media print {
@@ -16591,30 +17254,43 @@ button.badge-estado {
   #contenedor-toast,
   #boton-imprimir-progreso,
   #progreso-detalle-trimestres,
-  .guia-wizard__utilidades,
-  .guia-wizard__progreso,
-  .guia-wizard__controles,
-  .guia-bienvenida__acciones,
-  .guia-cierre__acciones,
-  .guia-cierre__enlace-completa,
+  .guia-enlace-faq,
+  .guia-tema__chevron,
   footer.pie {
     display: none !important;
   }
 
-  body:has(#guia-wizard) {
+  body[data-pagina="guia"] {
     padding: 0 !important;
   }
 
-  .guia-wizard.seccion--alterna,
-  .guia-wizard.seccion--alterna > * {
-    max-width: none !important;
-    background: none !important;
+  /* Todos los temas se ven abiertos en papel. guia-temas abre los <details>
+     con beforeprint; este ::details-content cubre los navegadores que
+     ocultan el contenido de un <details> cerrado. */
+  .guia-tema::details-content {
+    content-visibility: visible;
+    display: block;
   }
 
-  .guia-pantalla {
-    display: block !important;
-    margin-bottom: 2rem;
+  .guia-tema,
+  .guia-temas {
+    break-inside: auto;
+    box-shadow: none;
+  }
+
+  /* Ilustraciones completas en papel: nunca más altas que ~15 cm y sin
+     partirse entre páginas. */
+  .guia-paso__imagen-marco {
     break-inside: avoid;
+  }
+
+  .guia-paso__imagen {
+    max-height: 15cm;
+    break-inside: avoid;
+  }
+
+  .guia-tema__resumen {
+    break-after: avoid;
   }
 
   /* ---------- Vista de impresión del progreso (progreso.html) ----------
@@ -16628,6 +17304,7 @@ button.badge-estado {
      ver renderizarProgreso() en main.js — así que un id suelto también
      afectaría la impresión de index.html). */
   body:has(#progreso-detalle-trimestres) #progreso-intro,
+  body:has(#progreso-detalle-trimestres) .encabezado-pagina,
   body:has(#progreso-detalle-trimestres) #progreso-detalle {
     display: none !important;
   }
@@ -17328,7 +18005,7 @@ button.badge-estado {
 
 /* Compensación para que la franja (fixed, fuera del flujo) nunca tape
    contenido — NO en <body>: body ya carga padding-left condicional para
-   el ancho del riel (ver "body:has(.riel)" en la media query de
+   el ancho del riel (80px; ver "body:has(.riel--plano)" en la media query de
    escritorio) y mezclar ahí un padding-top de evento habría acoplado
    dos cosas sin relación entre sí. El elemento realmente PRIMERO en el
    flujo del documento (el que de verdad queda pegado al borde superior)
@@ -18098,5 +18775,269 @@ body.modo-demo-toast-visible {
 @media print {
   .barra-grupo {
     display: none;
+  }
+}
+
+/* ==========================================================================
+   progreso.html — rediseño (commit 1: estructura y estilo)
+   Todo escopado a body[data-pagina="progreso"]: index.html comparte los ids
+   y clases del resumen (#progreso-resumen-general, .panel-progreso__*,
+   .insignia-racha...) y no debe cambiar. El JS inyecta los hijos de
+   #progreso-resumen-general en su orden de siempre; aquí solo se reordenan
+   con flex + order. Tokens del tema, sin hex.
+   ========================================================================== */
+body[data-pagina="progreso"] .encabezado-pagina__alumno {
+  margin: 0 0 0.25rem;
+  color: var(--color-primario-texto-suave);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+}
+
+body[data-pagina="progreso"] .progreso-bloques {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 2rem;
+}
+
+body[data-pagina="progreso"] .panel-progreso {
+  gap: 16px;
+}
+
+body[data-pagina="progreso"] .panel-progreso__mensaje {
+  font-size: var(--tamano-fuente-cuerpo);
+}
+
+body[data-pagina="progreso"] .progreso-titulo-bloque {
+  margin: 0.5rem 0 -0.25rem;
+  font-family: var(--font-encabezados);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--color-texto);
+}
+
+/* ---- Resumen: nivel, rachas, resumen general, asistencia, semáforo ---- */
+body[data-pagina="progreso"] #progreso-resumen-general {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+
+body[data-pagina="progreso"] #progreso-resumen-general > * {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Tu nivel: tarjeta con borde superior turquesa (acento decorativo; el
+   nivel va en texto). La etiqueta "Tu nivel" es contenido generado. */
+body[data-pagina="progreso"] #progreso-resumen-general > .etiqueta-nivel {
+  order: 1;
+  display: block;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--color-borde);
+  border-top: 4px solid var(--color-turquesa);
+  border-radius: var(--radio-lg);
+  background-color: var(--color-superficie);
+  box-shadow: var(--sombra);
+  color: var(--color-texto);
+  font-family: var(--font-encabezados);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+body[data-pagina="progreso"] #progreso-resumen-general > .etiqueta-nivel::before {
+  content: "Tu nivel";
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--color-texto-suave);
+  font-family: var(--font-cuerpo);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+}
+
+/* Rachas: dos tarjetas lado a lado (una sola ocupa todo el ancho). */
+body[data-pagina="progreso"] #progreso-resumen-general > .insignia-racha {
+  order: 2;
+  flex: 1 1 calc(50% - 6px);
+  padding: 0.85rem 1rem;
+  border-radius: var(--radio-lg);
+  background-color: var(--color-superficie);
+  box-shadow: var(--sombra);
+}
+
+body[data-pagina="progreso"] #progreso-resumen-general > .resumen-progreso__texto {
+  order: 3;
+  font-size: var(--tamano-fuente-cuerpo);
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+body[data-pagina="progreso"] #progreso-resumen-general > .barra-progreso {
+  order: 4;
+}
+
+body[data-pagina="progreso"] #progreso-resumen-general > .panel-progreso__lista {
+  order: 5;
+}
+
+body[data-pagina="progreso"] #progreso-resumen-general > .resumen-asistencia {
+  order: 6;
+  padding: 1rem 1.2rem;
+  border-radius: var(--radio-lg);
+  background-color: var(--color-superficie);
+  box-shadow: var(--sombra);
+}
+
+body[data-pagina="progreso"] #progreso-resumen-general > .semaforo-progreso {
+  order: 7;
+}
+
+/* ---- Trimestres: fila de tarjeta con barra, conteo y chevron ---- */
+body[data-pagina="progreso"] .panel-progreso__detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+body[data-pagina="progreso"] .panel-progreso__trimestre-resumen {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "titulo icono"
+    "conteo icono"
+    "barra barra";
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.35rem;
+  min-height: 56px;
+  padding-right: 0;
+}
+
+body[data-pagina="progreso"] .panel-progreso__trimestre-resumen h3 {
+  grid-area: titulo;
+  font-family: var(--font-encabezados);
+}
+
+body[data-pagina="progreso"] .panel-progreso__trimestre-resumen p {
+  grid-area: conteo;
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-fuente-secundario);
+}
+
+body[data-pagina="progreso"] .panel-progreso__trimestre-resumen .barra-progreso {
+  grid-area: barra;
+}
+
+body[data-pagina="progreso"] .panel-progreso__trimestre-icono {
+  grid-area: icono;
+  position: static;
+  color: var(--color-texto-suave);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+body[data-pagina="progreso"] .panel-progreso__trimestre-resumen:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+body[data-pagina="progreso"] .panel-progreso__trimestre h4 {
+  margin: 1rem 0 0;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+/* Filas de tareas/actividades/proyectos: título + badge arriba, fecha y
+   enlace debajo, retroalimentación a todo el ancho. Mismo fondo que antes
+   (--color-superficie-alterna), para no cambiar los pares de contraste
+   del enlace y la retroalimentación. */
+body[data-pagina="progreso"] .panel-progreso__lista {
+  gap: 8px;
+}
+
+body[data-pagina="progreso"] .panel-progreso__item {
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "titulo badge"
+    "fecha enlace"
+    "retro retro";
+  padding: 0.7rem 0.85rem;
+}
+
+body[data-pagina="progreso"] .panel-progreso__item-enlace:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+body[data-pagina="progreso"] #progreso-con-perfil > #boton-imprimir-progreso {
+  align-self: stretch;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-pagina="progreso"] .panel-progreso__trimestre-icono,
+  body[data-pagina="progreso"] .progreso-leyenda__chevron {
+    transition: none;
+  }
+}
+
+/* ---- Leyenda plegable "¿Qué significan los íconos?" (cerrada) ---- */
+body[data-pagina="progreso"] .progreso-leyenda {
+  margin: 0;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+}
+
+body[data-pagina="progreso"] .progreso-leyenda__resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.75rem 1.2rem;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-encabezados);
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+body[data-pagina="progreso"] .progreso-leyenda__resumen::-webkit-details-marker {
+  display: none;
+}
+
+body[data-pagina="progreso"] .progreso-leyenda__resumen:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: -4px;
+  border-radius: var(--radio-lg);
+}
+
+body[data-pagina="progreso"] .progreso-leyenda__chevron {
+  flex: none;
+  color: var(--color-texto-suave);
+  transition: transform 0.2s ease;
+}
+
+body[data-pagina="progreso"] .progreso-leyenda[open] .progreso-leyenda__chevron {
+  transform: rotate(180deg);
+}
+
+body[data-pagina="progreso"] .progreso-leyenda__cuerpo {
+  padding: 0 1.2rem 1.2rem;
+}
+
+@media (min-width: 1024px) {
+  body[data-pagina="progreso"] .progreso-bloques {
+    padding-top: 24px;
   }
 }

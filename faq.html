@@ -41,199 +41,11 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/vendor/supabase.min.js" defer></script>
 </head>
-<body>
+<body data-pagina="faq">
   <a href="#main-content" class="enlace-saltar">Saltar al contenido principal</a>
 
-  <!-- ===================== RIEL DE NAVEGACIÓN (desktop ≥1024px) ===================== -->
-  <aside class="riel" aria-label="Navegación principal">
-    <a href="index.html" class="riel__logo" aria-label="Ir a la portada">
-      <img
-        src="assets/logo-10mixta.jpg"
-        alt="Logo institucional de la Escuela Secundaria No. 10 Mixta Fernando Hernández Alcalá"
-        class="riel__logo-img">
-    </a>
-    <h1 class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</h1>
-
-    <nav class="riel__nav" aria-label="Secciones">
-      <button type="button" id="riel-boton-inicio" class="riel__boton" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-inicio" aria-label="Inicio">
-        <span aria-hidden="true">🏠</span>
-      </button>
-
-      <button type="button" id="riel-boton-trimestre" class="riel__boton" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-trimestre" aria-label="Trimestre">
-        <span aria-hidden="true">📘</span>
-        <span id="riel-badge-trimestre" class="riel__badge trimestre-badge" aria-hidden="true">1</span>
-      </button>
-
-      <a href="glosario.html" class="riel__boton" aria-label="Glosario">
-        <span aria-hidden="true">📚</span>
-      </a>
-
-      <a href="faq.html" class="riel__boton" aria-label="FAQ">
-        <span aria-hidden="true">❓</span>
-      </a>
-
-      <a href="padres.html" class="riel__boton" aria-label="Para Padres">
-        <span aria-hidden="true">👨‍👩‍👧‍👦</span>
-      </a>
-
-      <button type="button" id="riel-boton-ajustes" class="riel__boton" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-ajustes" aria-label="Ajustes">
-        <span aria-hidden="true">⚙️</span>
-      </button>
-    </nav>
-
-    <div class="riel__divisor"></div>
-
-    <button type="button" id="riel-boton-perfil" class="riel__boton riel__boton--perfil" aria-haspopup="true" aria-expanded="false" aria-controls="flyout-perfil" aria-label="Perfil">
-      <span aria-hidden="true">👤</span>
-    </button>
-  </aside>
-
-  <div id="flyout-inicio" class="riel-flyout" role="group" aria-label="Inicio" hidden>
-    <p class="riel-flyout__titulo">Inicio</p>
-    <div id="submenu-inicio" class="riel-flyout__lista nav-anclas">
-      <a href="index.html#avisos" class="riel-flyout__enlace">
-        <span aria-hidden="true">📢</span><span>Avisos</span>
-      </a>
-      <a href="index.html#calendario" class="riel-flyout__enlace">
-        <span aria-hidden="true">📅</span><span>Calendario</span>
-      </a>
-      <a href="index.html#perfil-docente" class="riel-flyout__enlace">
-        <span aria-hidden="true">👤</span><span>Conoce a tu profesor</span>
-      </a>
-      <a href="index.html#horario-clases" class="riel-flyout__enlace">
-        <span aria-hidden="true">🕐</span><span>Horario de clases</span>
-      </a>
-      <a href="index.html#criterios-evaluacion" class="riel-flyout__enlace">
-        <span aria-hidden="true">📊</span><span>Criterios de evaluación</span>
-      </a>
-      <a href="index.html#reglamento-taller" class="riel-flyout__enlace">
-        <span aria-hidden="true">📋</span><span>Reglamento</span>
-      </a>
-      <a href="index.html#lista-materiales" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎒</span><span>Materiales</span>
-      </a>
-      <a href="index.html#contacto" class="riel-flyout__enlace">
-        <span aria-hidden="true">📧</span><span>Contacto</span>
-      </a>
-    </div>
-  </div>
-
-  <!-- Los enlaces a Temario/Rúbricas/Tareas/Actividades/Proyectos/Videos/
-       Entrega apuntan por defecto al Trimestre 1; JS los reescribe al
-       último trimestre visto (ver actualizarEnlacesTrimestreEnSidebar
-       en js/main.js), porque esas secciones no existen en esta página. -->
-  <div id="flyout-trimestre" class="riel-flyout" role="group" aria-label="Trimestre" hidden>
-    <div class="riel-flyout__titulo-fila">
-      <p class="riel-flyout__titulo" data-texto-trimestre>Trimestre 1</p>
-      <span class="riel-flyout__pill-activo pill-activo-trimestre" hidden>Activo</span>
-    </div>
-    <div class="riel-flyout__trimestre-tabs" role="tablist" aria-label="Selector de trimestre">
-      <a href="trimestre-1.html" class="riel-flyout__trimestre-tab riel-flyout__trimestre-tab--activo" role="tab" aria-selected="true" data-trimestre-tab="1">1°</a>
-      <a href="trimestre-2.html" class="riel-flyout__trimestre-tab" role="tab" aria-selected="false" data-trimestre-tab="2">2°</a>
-      <a href="trimestre-3.html" class="riel-flyout__trimestre-tab" role="tab" aria-selected="false" data-trimestre-tab="3">3°</a>
-    </div>
-    <div class="riel-flyout__modo-selector" role="group" aria-label="Elige Teoría o Práctica" data-modo-defecto="practica">
-      <button type="button" class="riel-flyout__modo-tarjeta" data-modo-tarjeta="teoria" aria-pressed="false">
-        <span class="riel-flyout__modo-tarjeta__icono" aria-hidden="true">📖</span>
-        <span class="riel-flyout__modo-tarjeta__titulo">Teoría</span>
-        <span class="riel-flyout__modo-tarjeta__conteo">4 secciones</span>
-      </button>
-      <button type="button" class="riel-flyout__modo-tarjeta" data-modo-tarjeta="practica" aria-pressed="false">
-        <span class="riel-flyout__modo-tarjeta__icono" aria-hidden="true">✍️</span>
-        <span class="riel-flyout__modo-tarjeta__titulo">Práctica</span>
-        <span class="riel-flyout__modo-tarjeta__conteo">6 secciones</span>
-      </button>
-    </div>
-    <div class="riel-flyout__lista nav-anclas" data-modo-lista="teoria" hidden>
-      <a href="trimestre-1.html#temario" data-enlace="temario" class="riel-flyout__enlace">
-        <span aria-hidden="true">📘</span><span>Temario</span>
-      </a>
-      <a href="trimestre-1.html#infografias" data-enlace="infografias" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎨</span><span>Infografías</span>
-      </a>
-      <a href="trimestre-1.html#presentaciones" data-enlace="presentaciones" class="riel-flyout__enlace">
-        <span aria-hidden="true">📽️</span><span>Presentaciones</span>
-      </a>
-      <a href="trimestre-1.html#videos" data-enlace="videos" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎬</span><span>Videos</span>
-      </a>
-    </div>
-    <div id="submenu-trimestre" class="riel-flyout__lista nav-anclas" data-modo-lista="practica">
-      <a href="trimestre-1-practica.html#proximas-fechas-trimestre" data-enlace="proximas-fechas-trimestre" class="riel-flyout__enlace">
-        <span aria-hidden="true">📅</span><span>Próximas fechas</span>
-      </a>
-      <a href="trimestre-1-practica.html#tareas" data-enlace="tareas" class="riel-flyout__enlace">
-        <span aria-hidden="true">📝</span><span>Tareas</span>
-      </a>
-      <a href="trimestre-1-practica.html#entrega" data-enlace="entrega" class="riel-flyout__enlace">
-        <span aria-hidden="true">📤</span><span>Entrega de trabajos</span>
-      </a>
-      <a href="trimestre-1-practica.html#rubricas" data-enlace="rubricas" class="riel-flyout__enlace">
-        <span aria-hidden="true">📋</span><span>Rúbricas</span>
-      </a>
-      <a href="trimestre-1-practica.html#actividades" data-enlace="actividades" class="riel-flyout__enlace">
-        <span aria-hidden="true">🎯</span><span>Actividades</span>
-      </a>
-      <a href="trimestre-1-practica.html#proyectos" data-enlace="proyectos" class="riel-flyout__enlace">
-        <span aria-hidden="true">🚀</span><span>Proyectos</span>
-      </a>
-    </div>
-  </div>
-
-  <div id="flyout-ajustes" class="riel-flyout" role="group" aria-label="Ajustes" hidden>
-    <p class="riel-flyout__titulo">Ajustes</p>
-    <div id="campo-grupo-selector" class="campo-grupo riel-flyout__campo campo-grupo-selector-slot">
-      <label for="selector-grupo">Grupo</label>
-      <select id="selector-grupo" class="selector-grupo-control" aria-label="Filtrar contenido por grupo">
-        <option value="todos">Todos los grupos</option>
-        <option value="3C">3°C</option>
-        <option value="3E">3°E</option>
-      </select>
-    </div>
-    <p id="texto-grupo-alumno" class="riel-flyout__texto-grupo texto-grupo-alumno-slot" hidden></p>
-    <!-- Botón de cambio de tema claro/oscuro. La preferencia se guarda en localStorage para que no se pierda al navegar entre páginas. -->
-    <button id="boton-tema" class="boton-tema riel-flyout__tema" type="button" aria-haspopup="dialog" aria-label="Elegir tema">
-      <span class="boton-tema__icono" aria-hidden="true">🌙</span>
-      <span class="boton-tema__texto">Elegir tema</span>
-    </button>
-  </div>
-
-  <div id="flyout-perfil" class="riel-flyout" role="group" aria-label="Perfil" hidden>
-    <p class="riel-flyout__titulo">Perfil</p>
-    <span class="etiqueta-nivel riel-flyout__nivel perfil-nivel-pill" hidden></span>
-    <a href="progreso.html" class="riel-flyout__enlace">
-      <span aria-hidden="true">📊</span><span>Mi progreso</span>
-    </a>
-    <a href="cuenta.html" class="riel-flyout__enlace">
-      <span aria-hidden="true">🧑‍🎓</span><span>Mi cuenta</span>
-    </a>
-    <a href="guia.html" class="riel-flyout__enlace">
-      <span aria-hidden="true">📖</span><span>Guía del alumno</span>
-    </a>
-  </div>
-
-  <!-- ===================== BARRA INFERIOR (móvil <1024px) ===================== -->
-  <nav class="barra-inferior" aria-label="Navegación móvil">
-    <a href="index.html" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">🏠</span>
-      <span class="barra-inferior__texto">Inicio</span>
-    </a>
-
-    <a href="trimestre-1.html" data-enlace="estudiar" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">📘</span>
-      <span class="barra-inferior__texto">Estudiar</span>
-    </a>
-
-    <a href="trimestre-1-practica.html" data-enlace="trabajos" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">📝</span>
-      <span class="barra-inferior__texto">Trabajos</span>
-    </a>
-
-    <a href="cuenta.html" id="boton-inferior-perfil" aria-label="Perfil" class="barra-inferior__item">
-      <span class="barra-inferior__icono" aria-hidden="true">👤</span>
-      <span class="barra-inferior__texto">Perfil</span>
-    </a>
-  </nav>
+  <!-- ===================== RIEL DE NAVEGACIÓN (desktop ≥1024px) (y menú de Ajustes): lo genera montarMenuAlumno() en js/main.js ===================== -->
+  <p class="sr-only">Escuela Secundaria No. 10 Mixta &ldquo;Fernando Hernández Alcalá&rdquo; — Educación Tecnológica</p>
 
 <!-- ===================== MIGAS DE PAN ===================== -->
   <nav aria-label="breadcrumb" class="migas-de-pan">
@@ -244,70 +56,71 @@
     </ol>
   </nav>
 
-  <main id="main-content">
-    <!-- ===================== INTRODUCCIÓN ===================== -->
-    <section id="faq-intro" class="seccion">
-      <div class="seccion__encabezado">
-        <h2>❓ Preguntas frecuentes</h2>
-        <p>Resuelve tus dudas más comunes sobre el curso, organizadas por tema.</p>
-      </div>
-    </section>
+  <header class="encabezado-pagina">
+    <div class="encabezado-pagina__texto">
+      <p class="encabezado-pagina__contexto">Ayuda</p>
+      <h1 class="encabezado-pagina__titulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8"/><path d="M12 17h.01"/></svg>Preguntas frecuentes</h1>
+      <p class="encabezado-pagina__descripcion">Resuelve tus dudas más comunes sobre el curso, organizadas por tema.</p>
+    </div>
+    <img class="encabezado-pagina__logo" src="assets/logo-10mixta.jpg" alt="" width="64" height="64">
+  </header>
 
+  <main id="main-content">
     <!-- ===================== USO DEL CELULAR ===================== -->
     <!-- Primera sección del FAQ (enlazada desde el aviso de index.html y la
          franja de los trimestres). Sin --alterna para que la alternancia de
          fondos de las secciones de abajo no cambie. -->
     <section id="celulares" class="seccion" aria-labelledby="celulares-titulo">
       <div class="seccion__encabezado">
-        <h2 id="celulares-titulo"><span aria-hidden="true">📵</span> Uso del celular en la escuela</h2>
+        <h2 id="celulares-titulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2M3 3l18 18"/></svg> Uso del celular en la escuela</h2>
         <p>Aquí encuentras la información completa. Si algo no te queda claro, pregunta a tu docente o al prefecto.</p>
       </div>
       <div class="faq-lista">
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Qué cambió desde el 3 de noviembre?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Por el Acuerdo 09/09/26 de la SEP, en primaria y secundaria se restringe el uso de celulares, relojes inteligentes y otros dispositivos electrónicos personales durante toda la jornada escolar, es decir, en clases y en recreos. El Acuerdo se publicó en el Diario Oficial de la Federación el 22 de septiembre de 2026 y entró en vigor el 3 de noviembre de 2026.</p>
         </details>
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Tengo que dejar el celular en casa?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">La escuela pidió a las familias que el celular se quede en casa. Si por alguna razón lo traes, debe permanecer apagado y guardado durante toda la jornada escolar, incluido el recreo.</p>
         </details>
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Hay excepciones?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Sí, en casos justificados: emergencias personales, motivos de salud, discapacidad, accesibilidad o inclusión, y actividades educativas programadas con anticipación y guiadas por el docente.</p>
         </details>
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Qué hago si tengo una emergencia?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Avisa de inmediato a tu docente o al prefecto. Puedes llamar a tu familia desde el teléfono de la escuela.</p>
         </details>
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Voy a usar el celular en la clase de Tecnología?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Por ahora no. Si en algún momento una actividad lo necesitara, se avisará con anticipación y se acordará con la escuela. Este sitio está pensado para consultarse en casa, fuera del horario de clase.</p>
         </details>
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Por qué se tomó esta medida?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Para tener más concentración en clase, mejor convivencia entre compañeros y más bienestar. El propio Acuerdo indica que se aplica con un enfoque formativo y preventivo, no solo de castigo.</p>
         </details>
       </div>
       <div class="faq-fuentes">
-        <h3><span aria-hidden="true">📚</span> Fuentes oficiales</h3>
+        <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg> Fuentes oficiales</h3>
         <ul class="padres-lista-enlaces">
           <li><a href="https://sidof.segob.gob.mx/notas/5799247" target="_blank" rel="noopener noreferrer">Acuerdo 09/09/26, texto completo (DOF, vía SIDOF)<span class="sr-only"> (se abre en una pestaña nueva)</span> <span aria-hidden="true">↗</span></a></li>
           <li><a href="https://www.gob.mx/sep" target="_blank" rel="noopener noreferrer">Secretaría de Educación Pública<span class="sr-only"> (se abre en una pestaña nueva)</span> <span aria-hidden="true">↗</span></a></li>        </ul>
@@ -318,13 +131,13 @@
     <!-- ===================== ENTREGA DE TRABAJOS ===================== -->
     <section id="entrega-trabajos" class="seccion seccion--alterna">
       <div class="seccion__encabezado">
-        <h2>📤 Entrega de trabajos</h2>
+        <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg> Entrega de trabajos</h2>
       </div>
       <div class="faq-lista">
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Qué es el carnet de entregas y para qué sirve?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Es una hoja carta horizontal, impresa por ambos lados, con un recuadro para cada uno de los 22 trabajos del Trimestre 2 y 3 recuadros extra. Cada vez que entregas un trabajo a tiempo y en forma, tu profesor estampa un sello en su recuadro. El sello no sustituye el formulario: los trabajos digitales también se suben al formulario de entrega. Imprímelo al 100 %, sin "ajustar a página" (si el reverso sale al revés, cambia a "voltear por el borde corto"), guárdalo todo el trimestre y llévalo a clase. Si lo pierdes, avísale a tu profesor y vuelve a descargarlo desde la sección Entrega de trabajos del Trimestre 2.</p>
         </details>
@@ -332,7 +145,7 @@
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Cómo se califica si entrego a tiempo o tarde?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Toda actividad entregada en tiempo y forma tendrá el valor máximo de la rúbrica correspondiente. Si se entrega fuera de tiempo, el valor máximo se reduce a la mitad, ya que en muchas ocasiones el trabajo tardío corresponde a una copia de un compañero que sí cumplió en tiempo.</p>
         </details>
@@ -340,7 +153,7 @@
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Puedo reentregar un trabajo si me fue mal o no entregué?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Solo se aceptan reentregas por situación médica justificada (enfermedad), y debe acompañarse del justificante médico correspondiente. Fuera de este caso, no se reciben reentregas.</p>
         </details>
@@ -348,7 +161,7 @@
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿En qué formato debo entregar mis trabajos?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Los formatos aceptados son PDF, Word, Excel o PowerPoint. Los trabajos digitales se suben como el archivo original (.xlsx, .docx o .pdf). No se aceptan fotos ni capturas de pantalla de la computadora, salvo que el profesor lo indique expresamente (por ejemplo, en trabajos hechos en cartulina que no se puedan subir como archivo digital). Si te piden una foto, asegúrate de que tenga buena iluminación, la letra se lea con claridad, y que tu nombre esté escrito con pluma en la parte superior de la hoja.</p>
           <img src="assets/faq/ejemplo-foto-cuaderno.png" alt="Ejemplo de cómo fotografiar tu cuaderno: arriba con buena iluminación y letra clara (correcto), abajo oscuro y borroso (incorrecto)" class="faq-item__imagen-ejemplo" loading="lazy">
@@ -357,7 +170,7 @@
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Qué pasa si no llevo mi USB al laboratorio de cómputo?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">El laboratorio de cómputo no cuenta con acceso a internet, así que los trabajos que realices ahí deberás subirlos a la página después de la clase, para su revisión. Si no llevaste tu USB, puedes pedirle a un compañero que te guarde tu archivo, para hacer la entrega en el sitio más tarde.</p>
         </details>
@@ -367,13 +180,13 @@
     <!-- ===================== CALIFICACIÓN ===================== -->
     <section id="calificacion" class="seccion">
       <div class="seccion__encabezado">
-        <h2>📊 Calificación</h2>
+        <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Calificación</h2>
       </div>
       <div class="faq-lista">
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Cómo se calcula mi calificación del trimestre?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Tu calificación de cada trimestre se calcula así: 30% Tareas + 30% Actividades + 40% Proyectos. Primero se promedia tu desempeño por secuencia, y luego se promedian las secuencias del trimestre. La rúbrica no es una categoría aparte con su propio peso — es la guía que usa el profesor para calificar cada tarea, actividad o proyecto según los niveles de desempeño (Excelente, Bueno, Regular, Deficiente). Cada rúbrica indica su total de puntos (por ejemplo, 24 o 10); el proyecto de la Secuencia 5 vale 10 puntos, que pasan directo a tu calificación.</p>
         </details>
@@ -381,7 +194,7 @@
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Cómo se calcula mi calificación final del año?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Se obtiene sumando las calificaciones de los 3 trimestres. La calificación mínima aprobatoria en cada trimestre es 6.</p>
         </details>
@@ -389,7 +202,7 @@
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Qué pasa si repruebo algún trimestre?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Si repruebas 2 trimestres, deberás presentar examen extraordinario, a menos que en el último trimestre obtengas una calificación de 8 o superior. La calificación mínima para acreditar la materia es 6 por trimestre.</p>
           <p class="faq-item__respuesta"><strong>⚠️ Importante:</strong> ya estás en 3er grado, y quedarte en extraordinario en cualquier materia (no solo en esta) puede impedirte obtener tu certificado y afectar tu inscripción a bachillerato. Esfuérzate en todas tus materias desde ahora — no dejes todo para el final.</p>
@@ -398,7 +211,7 @@
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Qué significa cada nivel de la rúbrica (Excelente/Bueno/Regular/Deficiente)?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Cada rúbrica dentro del sitio se puede desplegar dando clic para ver el detalle de puntos y descripción de cada nivel.</p>
         </details>
@@ -408,13 +221,13 @@
     <!-- ===================== USO DEL SITIO ===================== -->
     <section id="uso-del-sitio" class="seccion seccion--alterna">
       <div class="seccion__encabezado">
-        <h2>🧭 Uso del sitio</h2>
+        <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg> Uso del sitio</h2>
       </div>
       <div class="faq-lista">
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Qué significa el checklist de "Marcar como completada"?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Es una herramienta personal para que organices tu propio avance — te ayuda a llevar control visual de qué tareas ya trabajaste. Marcarla no significa que la tarea fue entregada ni evaluada; la entrega real siempre es a través del medio que indique el profesor.</p>
         </details>
@@ -422,7 +235,7 @@
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Por qué no veo la misma información que mi compañero de otro grupo?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">El sitio filtra el contenido según el grupo seleccionado (3°C o 3°E), ya que algunas tareas, rúbricas o fechas pueden variar entre grupos.</p>
         </details>
@@ -430,7 +243,7 @@
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Cómo cambio entre trimestres?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Usa el selector "Trimestre 1 / 2 / 3" ubicado en la barra lateral del sitio (o al desplegarla en el celular), junto al selector de grupo.</p>
         </details>
@@ -438,7 +251,7 @@
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿El sitio funciona en el celular?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Sí, el sitio está diseñado para verse bien tanto en computadora como en celular o tablet.</p>
         </details>
@@ -446,7 +259,7 @@
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Qué pasa si falté el día que se explicó un tema nuevo?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">La responsabilidad de ponerte al corriente es tuya. Puedes apoyarte revisando el Temario del trimestre en el sitio y consultando con un compañero lo que se vio en clase.</p>
         </details>
@@ -454,7 +267,7 @@
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Dónde puedo consultar el reglamento completo del taller?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Puedes consultarlo directamente en la portada del sitio, en la sección "📋 Reglamento", o solicitarlo al profesor por el formulario de Contacto si lo necesitas en otro formato.</p>
         </details>
@@ -464,13 +277,13 @@
     <!-- ===================== CONTACTO Y DUDAS ===================== -->
     <section id="contacto-dudas" class="seccion">
       <div class="seccion__encabezado">
-        <h2>✉️ Contacto y dudas</h2>
+        <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg> Contacto y dudas</h2>
       </div>
       <div class="faq-lista">
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Cómo le hago si tengo una duda sobre una tarea?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Usa el formulario de "Contacto" al final de la página de inicio, describiendo tu duda con claridad.</p>
         </details>
@@ -479,41 +292,41 @@
 
     <section id="aviso-privacidad" class="seccion seccion--alterna">
       <div class="seccion__encabezado">
-        <h2>🛡️ Aviso de privacidad</h2>
+        <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/></svg> Aviso de privacidad</h2>
       </div>
       <div class="faq-lista">
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Qué información recopila este sitio?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">El correo y la contraseña que tú mismo creas para tu cuenta (no es tu correo institucional), tu grupo y número de lista tomados del registro oficial del profesor, los archivos y respuestas que envías al entregar tus trabajos (Google Forms), y tu registro de asistencia (presente, falta, retardo, justificada o salida anticipada) que el profesor toma como parte de la evaluación de la materia.</p>
         </details>
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Para qué se usa mi información?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Únicamente para llevar el registro de tu avance y calificaciones en la materia de Educación Tecnológica. Nadie más que tú y tu profesor puede ver tu progreso — no es público ni visible para tus compañeros.</p>
         </details>
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Dónde se guarda mi información?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Tu cuenta y tu progreso se guardan en Supabase (el proveedor de base de datos que usa el sitio); tus entregas se guardan en Google Forms/Drive, dentro de la cuenta institucional del profesor. Ninguno de estos servicios vende tu información ni la usa con fines distintos a los educativos.</p>
         </details>
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Tengo que dar mi correo real?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">No es obligatorio usar tu correo personal — puedes crear una cuenta con cualquier correo al que tengas acceso, solo para poder iniciar sesión.</p>
         </details>
         <details class="tarjeta tarjeta-rubrica">
           <summary class="tarjeta-rubrica__resumen">
             <p class="faq-item__pregunta">¿Qué pasa con mis datos al terminar el ciclo escolar?</p>
-            <span class="tarjeta-rubrica__icono" aria-hidden="true">▾</span>
+            <span class="tarjeta-rubrica__icono" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
           </summary>
           <p class="faq-item__respuesta">Tu cuenta y tu progreso se conservan mientras estés inscrito en el ciclo escolar activo, para que puedas seguir consultando tus tareas, actividades y calificaciones sin perder tu historial. Al terminar el ciclo, el profesor evaluará si tu información se archiva o se elimina, según lo que en ese momento determine la escuela — este sitio no fija por sí solo un plazo exacto de borrado. Si en algún momento quieres pedir que se elimine tu cuenta antes de eso, puedes solicitarlo directamente con tu profesor.</p>
         </details>
