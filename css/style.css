@@ -7722,7 +7722,8 @@ body[data-pagina="faq"] .seccion__encabezado p {
 }
 
 .modal-detalle__cerrar,
-.modal-demo__cerrar {
+.modal-demo__cerrar,
+.panel-entrega__cerrar {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
@@ -7744,7 +7745,9 @@ body[data-pagina="faq"] .seccion__encabezado p {
 .modal-detalle__cerrar:hover,
 .modal-detalle__cerrar:focus-visible,
 .modal-demo__cerrar:hover,
-.modal-demo__cerrar:focus-visible {
+.modal-demo__cerrar:focus-visible,
+.panel-entrega__cerrar:hover,
+.panel-entrega__cerrar:focus-visible {
   background-color: var(--color-superficie-alterna);
   color: var(--color-texto);
 }
@@ -7754,6 +7757,139 @@ body[data-pagina="faq"] .seccion__encabezado p {
   #modal-demo {
     width: 100%;
     padding: 1.6rem 1.8rem;
+  }
+}
+
+/* ---------- Panel "Entregar" (#panel-entrega) ----------
+   <dialog> estático de las páginas de Trabajos (ver abrirPanelEntrega() en
+   js/main.js). Mobile-first: en celular es una hoja pegada al borde inferior;
+   desde 640px, una ventana centrada. Sin "position" (ver nota de
+   #modal-detalle): dialog:modal ya es fixed + inset:0, y margin-top:auto lo
+   baja al borde. Solo usa pares ya validados (texto y texto-suave sobre
+   superficie); el estado se distingue por ícono + palabra, sin color nuevo. */
+#panel-entrega {
+  width: 100%;
+  max-width: 100%;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  margin: auto 0 0;
+  padding: 1.4rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--color-borde);
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra);
+}
+
+#panel-entrega::backdrop {
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+.panel-entrega__rotulo {
+  margin: 0 2.25rem 0.25rem 0;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 700;
+  color: var(--color-texto-suave);
+}
+
+#panel-entrega-titulo {
+  margin: 0 2.25rem 0.6rem 0;
+  font-size: var(--tamano-fuente-titulo-modal);
+  color: var(--color-texto);
+}
+
+.panel-entrega__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.panel-entrega__fecha {
+  margin: 0;
+  font-size: var(--tamano-fuente-secundario);
+  color: var(--color-texto-suave);
+}
+
+.panel-entrega__pasos {
+  margin: 0 0 1.25rem;
+  padding-left: 1.25rem;
+  font-size: var(--tamano-fuente-accion);
+  line-height: 1.6;
+  color: var(--color-texto);
+}
+
+.panel-entrega__pasos li {
+  margin-bottom: 0.35rem;
+}
+
+.panel-entrega__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Mismas medidas táctiles que .boton-secundario (44px) para el enlace. */
+.panel-entrega__abrir {
+  align-self: auto;
+  margin-top: 0;
+  min-height: 44px;
+  padding-inline: 1.25rem;
+  font-size: var(--tamano-fuente-accion);
+}
+
+.panel-entrega__enviado {
+  align-self: auto;
+}
+
+.panel-entrega__estado {
+  margin: 1rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  font-size: var(--tamano-fuente-accion);
+  line-height: 1.5;
+  color: var(--color-texto);
+}
+
+.panel-entrega__estado-detalle {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: var(--tamano-fuente-secundario);
+  color: var(--color-texto-suave);
+}
+
+@media (min-width: 640px) {
+  #panel-entrega {
+    width: 100%;
+    max-width: 520px;
+    max-height: 85vh;
+    margin: auto;
+    padding: 1.6rem 1.8rem;
+    border-bottom: 1px solid var(--color-borde);
+    border-radius: 12px;
+  }
+}
+
+/* Hoja inferior: entra y sale deslizándose (solo celular y solo con
+   movimiento permitido; la ventana de escritorio usa el escalado común de
+   dialog, arriba). Sin movimiento, aparece y desaparece directo. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 639.98px) {
+  #panel-entrega {
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    #panel-entrega[open] {
+      transform: translateY(100%);
+    }
+  }
+
+  #panel-entrega.dialog--cerrando {
+    transform: translateY(100%);
   }
 }
 

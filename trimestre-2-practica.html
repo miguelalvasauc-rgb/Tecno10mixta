@@ -443,6 +443,31 @@
     </div>
   </dialog>
 
+  <!-- Panel "Entregar" (Trabajos): vive aquí, fuera de las tarjetas, para
+       sobrevivir a renderizarTodo(). Todavía sin conectar: lo abre
+       abrirPanelEntrega(tipo, id) en js/main.js. Su enlace conserva la clase
+       .enlace-instrucciones (la que intercepta el Modo Demo) y su href se
+       copia del enlace de #entrega al abrir. -->
+  <dialog id="panel-entrega" aria-labelledby="panel-entrega-titulo">
+    <button type="button" class="panel-entrega__cerrar" aria-label="Cerrar">✕</button>
+    <p class="panel-entrega__rotulo">Entregar trabajo</p>
+    <h3 id="panel-entrega-titulo"></h3>
+    <div class="panel-entrega__meta">
+      <p class="panel-entrega__fecha"></p>
+      <span class="panel-entrega__etiqueta"></span>
+    </div>
+    <ol class="panel-entrega__pasos">
+      <li>Abre el formulario (se abre Google Forms en otra pestaña).</li>
+      <li>Elige tu Grupo, tu Número de Lista y este trabajo, y envía tu archivo.</li>
+      <li>Vuelve aquí y toca «Ya lo envié» para comprobarlo.</li>
+    </ol>
+    <div class="panel-entrega__acciones">
+      <a href="#entrega" class="enlace-instrucciones panel-entrega__abrir" target="_blank" rel="noopener noreferrer">Abrir formulario</a>
+      <button type="button" class="boton-secundario panel-entrega__enviado">Ya lo envié</button>
+    </div>
+    <p class="panel-entrega__estado" role="status" hidden></p>
+  </dialog>
+
   <!-- Toast de confirmación visual genérico (no modal, no bloquea nada,
        se autodesaparece solo) — ver mostrarToast() en js/main.js. -->
   <!-- Selector de tema (10 opciones): grid armado por construirGridTemas()
