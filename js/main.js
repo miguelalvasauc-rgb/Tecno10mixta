@@ -14688,6 +14688,11 @@ function mostrarDestinoEnVistaTrabajos(hash, { anunciar = true } = {}) {
    ya está en su sitio no se toca el DOM (así no se pierde el foco). Clases
    propias, nunca [hidden].
    --------------------------------------------------------- */
+// Estado elegido en las pestañas "Por hacer | Entregado" de cada lista (solo se
+// ven cuando las columnas no van lado a lado, ver css). Sin persistencia: abre
+// siempre en "Por hacer"; rotar la pantalla o un renderizarTodo() lo conservan.
+const estadoPestanaTrabajos = { tarea: "por-hacer", actividad: "por-hacer", proyecto: "por-hacer" };
+
 const COLUMNAS_ESTADO_TRABAJOS = [
   { clave: "por-hacer", titulo: "Por hacer", vacia: "Estás al día." },
   { clave: "entregado", titulo: "Entregado", vacia: "Aún no hay entregas." },
@@ -14758,6 +14763,42 @@ function repartirColumnasTrabajos() {
   actualizarColumnasTrabajos();
 }
 
+// Barra "Por hacer | Entregado" de una lista (variante simple de pestañas:
+// flechas, Inicio y Fin, tabindex rotativo). Elegir una pestaña solo cambia
+// qué columna se ve en el modo de una columna (clase propia, nunca [hidden]).
+function crearPestanasEstadoTrabajos(tipo) {
+  const barra = document.createElement("div");
+  barra.className = "estado-tabs";
+  barra.setAttribute("role", "tablist");
+  barra.setAttribute("aria-label", "Estado de los trabajos");
+  COLUMNAS_ESTADO_TRABAJOS.forEach(({ clave }) => {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.className = "estado-tabs__tab";
+    tab.dataset.estado = clave;
+    tab.setAttribute("role", "tab");
+    tab.addEventListener("click", () => {
+      estadoPestanaTrabajos[tipo] = clave;
+      actualizarColumnasTrabajos();
+    });
+    barra.appendChild(tab);
+  });
+  barra.addEventListener("keydown", (evento) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(evento.key)) return;
+    evento.preventDefault();
+    const claves = COLUMNAS_ESTADO_TRABAJOS.map((columna) => columna.clave);
+    const actual = claves.indexOf(estadoPestanaTrabajos[tipo]);
+    const siguiente = evento.key === "Home" ? 0
+      : evento.key === "End" ? claves.length - 1
+      : evento.key === "ArrowRight" ? (actual + 1) % claves.length
+      : (actual + claves.length - 1) % claves.length;
+    estadoPestanaTrabajos[tipo] = claves[siguiente];
+    actualizarColumnasTrabajos();
+    barra.querySelector('[data-estado="' + claves[siguiente] + '"]').focus();
+  });
+  return barra;
+}
+
 // Títulos con conteo, columnas sin tarjetas o vacías por el filtro de A2 (clase
 // propia, sin mensaje extra) y la cabecera única de la pestaña activa. Se llama
 // tras repartir, tras cada filtro y tras cada cambio de pestaña o chip.
@@ -14770,10 +14811,19 @@ function actualizarColumnasTrabajos() {
   LISTAS_TRABAJOS.forEach(({ contenedor }) => {
     const lista = document.getElementById(contenedor);
     if (!lista) return;
+    const tipoLista = LISTAS_TRABAJOS.find((entrada) => entrada.contenedor === contenedor).tipo;
     lista.querySelectorAll(".columna-estado").forEach((columna) => {
       const todas = columna.querySelectorAll(":scope > .tarjeta");
       const visibles = columna.querySelectorAll(":scope > .tarjeta:not([hidden])");
-      columna.classList.toggle("columna-estado--sin-tarjetas", todas.length === 0);
+      // "Estás al día" solo si hay entregas; "Aún no hay entregas" si no hay ninguna.
+      const hermana = columna.parentElement.querySelector(
+        ':scope > .columna-estado[data-columna="' + (columna.dataset.columna === "por-hacer" ? "entregado" : "por-hacer") + '"]'
+      );
+      const hayEntregadas = columna.dataset.columna === "por-hacer"
+        ? Boolean(hermana && hermana.querySelector(":scope > .tarjeta"))
+        : true;
+      columna.classList.toggle("columna-estado--sin-tarjetas", todas.length === 0 && hayEntregadas);
+      columna.classList.toggle("columna-estado--oculta-por-estado", columna.dataset.columna !== estadoPestanaTrabajos[tipoLista]);
       columna.classList.toggle("columna-estado--vacia-por-filtro", Boolean(filtro) && visibles.length === 0);
       const titulo = columna.querySelector(".columna-estado__titulo");
       if (titulo) titulo.textContent = titulo.dataset.titulo + " · " + todas.length;
@@ -14782,13 +14832,19 @@ function actualizarColumnasTrabajos() {
 
   // Cabecera única por lista (escritorio), pegada encima de los grupos de esa
   // lista: conteos de todos los grupos que deja ver el chip elegido.
-  LISTAS_TRABAJOS.forEach(({ contenedor: idContenedor }) => {
+  LISTAS_TRABAJOS.forEach(({ tipo, contenedor: idContenedor }) => {
     const contenedor = document.getElementById(idContenedor);
     if (!contenedor) return;
     let cabecera = contenedor.querySelector(":scope > .columnas-trabajos__cabecera");
+    let pestanas = contenedor.querySelector(":scope > .estado-tabs");
     if (!conEstados) {
       if (cabecera) cabecera.remove();
+      if (pestanas) pestanas.remove();
       return;
+    }
+    if (!pestanas) {
+      pestanas = crearPestanasEstadoTrabajos(tipo);
+      contenedor.prepend(pestanas);
     }
     if (!cabecera) {
       cabecera = document.createElement("div");
@@ -14818,6 +14874,15 @@ function actualizarColumnasTrabajos() {
     celdaHacer.textContent =
       "Por hacer · " + porHacer + (vencidas ? " (" + vencidas + (vencidas === 1 ? " vencida)" : " vencidas)") : "");
     celdaEntregado.textContent = "Entregado · " + contar("entregado");
+    // Las mismas cifras en las pestañas de estado (modo de una columna).
+    pestanas.querySelector('[data-estado="por-hacer"]').textContent = celdaHacer.textContent;
+    pestanas.querySelector('[data-estado="entregado"]').textContent = celdaEntregado.textContent;
+    pestanas.querySelectorAll('[role="tab"]').forEach((tab) => {
+      const activa = tab.dataset.estado === estadoPestanaTrabajos[tipo];
+      tab.setAttribute("aria-selected", String(activa));
+      tab.tabIndex = activa ? 0 : -1;
+      tab.classList.toggle("estado-tabs__tab--activo", activa);
+    });
     // El filtro de A2 oculta una columna entera: su título también.
     celdaHacer.classList.toggle("columnas-trabajos__titulo--oculta", filtro === "entregado");
     celdaEntregado.classList.toggle("columnas-trabajos__titulo--oculta", filtro === "por-hacer" || filtro === "vencido");

@@ -2348,6 +2348,7 @@ a {
 }
 
 .columna-estado__titulo {
+  display: none; /* lo reemplazan la cabecera (2 columnas) o las pestañas de estado; en impresión se muestra */
   margin: 0;
   padding-bottom: 0.4rem;
   border-bottom: 1px solid var(--color-borde);
@@ -2384,10 +2385,6 @@ a {
 
   .cuadricula.cuadricula--columnas:has(> .columna-estado--vacia-por-filtro) {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .columna-estado__titulo {
-    display: none;
   }
 
   .columnas-trabajos__cabecera {
@@ -2432,6 +2429,57 @@ a {
   .columna-estado__titulo {
     display: block;
   }
+
+  .estado-tabs {
+    display: none;
+  }
+}
+
+/* Pestañas "Por hacer | Entregado": solo cuando las columnas no van lado a
+   lado (<900px y 1100–1239px, el criterio de las 2 columnas de arriba). La
+   columna que no es la elegida se oculta con clase propia, solo en este modo y
+   solo en pantalla: en escritorio (2 columnas) y en impresión se ven ambas. */
+.estado-tabs {
+  display: none;
+}
+
+@media screen and (max-width: 899px), screen and (min-width: 1100px) and (max-width: 1239px) {
+  .estado-tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--color-borde);
+  }
+
+  .columna-estado--oculta-por-estado {
+    display: none;
+  }
+}
+
+.estado-tabs__tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5rem 0.4rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.estado-tabs__tab--activo {
+  border-bottom-color: var(--color-borde-activo);
+  background-color: var(--secuencia-fondo);
+}
+
+.estado-tabs__tab:focus-visible {
+  outline: 3px solid var(--color-borde-activo);
+  outline-offset: -3px;
 }
 
 /* Solo una sección de Trabajos a la vez. Clase propia, no [hidden]: el filtro
