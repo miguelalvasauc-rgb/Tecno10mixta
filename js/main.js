@@ -5810,6 +5810,24 @@ function activarPanelEntrega() {
     cerrarDialogoAnimado(panel);
   });
   panel.addEventListener("close", devolverFocoPanelEntrega);
+
+  // Botones "Entregar" de las tarjetas (data-panel-entrega="tipo:id"). Un solo
+  // listener en el documento: las tarjetas se reconstruyen en cada
+  // renderizarTodo(). Solo se frena el enlace si el panel se abrió; si
+  // abrirPanelEntrega() devuelve false, el href="#entrega" sigue su curso.
+  document.addEventListener("click", (evento) => {
+    if (evento.defaultPrevented || evento.button !== 0) return;
+    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+    const boton = evento.target instanceof Element ? evento.target.closest("[data-panel-entrega]") : null;
+    if (!boton) return;
+    const valor = boton.dataset.panelEntrega;
+    const corte = valor.indexOf(":");
+    if (corte === -1) return;
+    const tipo = valor.slice(0, corte);
+    const id = valor.slice(corte + 1);
+    const selectorFoco = '[data-panel-entrega="' + valor.replace(/"/g, '\\"') + '"]';
+    if (abrirPanelEntrega(tipo, id, { selectorFoco })) evento.preventDefault();
+  });
 }
 
 /* =========================================================
@@ -14425,7 +14443,11 @@ function abrirTrabajoProximo() {
 
     const entregar = document.createElement("a");
     entregar.className = "boton-primario boton-primario--principal tarjeta__entregar";
-    entregar.href = "#entrega";
+    entregar.href = "#entrega"; // respaldo: sin JS o sin panel, baja al formulario
+    // Panel Entregar (ver activarPanelEntrega()): "tipo:id" del trabajo. Solo
+    // hay panel en las páginas que lo traen (hoy trimestre-2-practica.html).
+    entregar.dataset.panelEntrega = tipo + ":" + item.id;
+    entregar.setAttribute("aria-haspopup", "dialog");
     entregar.textContent = "Entregar";
     // Arriba de los botones que ya tiene la tarjeta (instrucciones,
     // material, hojas, Ver detalles); sin ninguno, al final.
