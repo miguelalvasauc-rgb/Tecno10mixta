@@ -3615,12 +3615,24 @@ summary {
 /* ---------- Secuencia activa de Estudiar: línea "Secuencia N · nombre" +
    "Cambiar secuencia" sobre Infografías, Presentaciones y Videos. Solo tokens
    ya validados (texto / texto-suave sobre la superficie de la sección). ---------- */
+/* Franja de la secuencia activa (Estudiar): ícono, "Secuencia N: nombre",
+   "N temas · estás aquí" y el estado con ícono + palabra (nunca solo color).
+   Borde izquierdo de 6px en --color-borde-activo (3:1 validado) y tinte del
+   tema: --secuencia-fondo mezcla ese mismo token con la superficie. */
+:root {
+  --secuencia-fondo: color-mix(in srgb, var(--color-borde-activo) 12%, var(--color-superficie));
+}
+
 .secuencia-activa {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 0.75rem;
+  gap: 0.25rem 0.75rem;
   margin: 0 0 0.75rem;
+  padding: 0.5rem 0.9rem;
+  border-left: 6px solid var(--color-borde-activo);
+  border-radius: 0 var(--radio-md) var(--radio-md) 0;
+  background-color: var(--secuencia-fondo);
   font-size: var(--tamano-fuente-secundario);
 }
 
@@ -3628,10 +3640,38 @@ summary {
   display: none;
 }
 
+.secuencia-activa__icono {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--color-texto);
+}
+
+.secuencia-activa__cuerpo {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
 .secuencia-activa__texto {
   margin: 0;
   font-weight: 700;
   color: var(--color-texto);
+}
+
+.secuencia-activa__detalle {
+  margin: 0;
+  color: var(--color-texto);
+}
+
+.secuencia-activa__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.secuencia-activa__estado[hidden] {
+  display: none;
 }
 
 .secuencia-activa__enlace {
