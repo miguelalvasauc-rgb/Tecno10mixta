@@ -2024,8 +2024,8 @@ a {
    1100px es una columna normal al final de <main>. Desde 1100px <main> pasa a
    rejilla de 2 columnas SIN envolver las secciones (así "#main-content >
    section[id]" sigue valiendo): todo lo demás va en la columna 1 y el aside
-   en la 2, abarcando las filas (span 40: las filas sobrantes miden 0) y
-   pegajoso. Las franjas .seccion--alterna terminan en la columna 1. Sin color
+   en la 2, abarcando las filas (span 40: las filas sobrantes miden 0), alineado
+   arriba y sin scroll propio (fluye con la página). Las franjas .seccion--alterna terminan en la columna 1. Sin color
    nuevo: superficie, borde, texto y texto-suave (pares ya validados). */
 .trabajos-lateral {
   display: flex;
@@ -2039,6 +2039,8 @@ a {
 
 .trabajos-lateral__tarjeta,
 .trabajos-lateral .atajos-trabajos {
+  min-width: 0;
+  overflow-wrap: anywhere;
   max-width: none;
   margin: 0;
   padding: 1rem;
@@ -2057,6 +2059,20 @@ a {
 
 .trabajos-lateral .seccion__encabezado {
   margin-bottom: 0;
+}
+
+/* La palabra de estado de Próximas fechas es nowrap en la lista del centro; aquí,
+   con ~200px de ancho, "🔑 Inicia sesión para ver tu progreso" haría salirse la
+   tarjeta: se deja saltar de línea. */
+.trabajos-lateral .proximas-fechas-trimestre__item .proximas-fechas-trimestre__estado {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.trabajos-lateral .proximas-fechas-trimestre__info {
+  min-width: 0;
 }
 
 .trabajos-lateral__fechas {
@@ -2134,10 +2150,7 @@ a {
   .trabajos-lateral {
     grid-column: 2;
     grid-row: 1 / span 40;
-    position: sticky;
-    top: calc(var(--alto-pila-fija, 0px) + 1rem);
-    max-height: calc(100vh - var(--alto-pila-fija, 0px) - 2rem);
-    overflow-y: auto;
+    min-width: 0;
     max-width: none;
     margin: 0;
     padding: 1.5rem 0 1rem;
