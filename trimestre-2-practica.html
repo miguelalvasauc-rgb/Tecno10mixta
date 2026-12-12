@@ -326,6 +326,47 @@
       <div id="aplica-conocimientos-reto" class="aplica-conocimientos-reto" aria-live="polite"></div>
     </section>
 
+    <!-- Barra lateral de Trabajos (opción G): ≥1100px va a la derecha (rejilla de
+         <main>, ver .trabajos-lateral en css/style.css); en celular queda al final
+         de <main>. Sin id ni data-indice en sus secciones: el índice lateral y
+         "#main-content > section[id]" solo ven las secciones del centro. Se oculta
+         al imprimir. -->
+    <aside class="trabajos-lateral" aria-label="Ayudas de Trabajos">
+      <!-- 1. Las 3 fechas más cercanas sin entregar: las llena
+           renderizarProximasFechasLateral() (js/main.js) con la misma fuente que
+           "Próximas fechas" del centro. Sin aria-live: esa sección ya anuncia. -->
+      <section class="trabajos-lateral__tarjeta" aria-labelledby="lateral-fechas-titulo">
+        <h2 id="lateral-fechas-titulo" class="trabajos-lateral__titulo">Próximas fechas</h2>
+        <div id="contenedor-proximas-lateral"></div>
+      </section>
+
+      <!-- 2. Mismos pasos y misma promesa que el panel Entregar (#panel-entrega). -->
+      <section class="trabajos-lateral__tarjeta" aria-labelledby="lateral-entregar-titulo">
+        <h2 id="lateral-entregar-titulo" class="trabajos-lateral__titulo">Cómo entregar</h2>
+        <ol class="trabajos-lateral__pasos">
+          <li>Toca «Entregar» en tu trabajo y abre el formulario (se abre Google Forms en otra pestaña).</li>
+          <li>Elige tu Grupo, tu Número de Lista y el trabajo, y envía tu archivo.</li>
+          <li>Vuelve aquí y toca «Ya lo envié». Tu trabajo pasa a Entregado cuando el sitio ve tu envío; puede no ser inmediato.</li>
+        </ol>
+        <a class="panel-progreso__enlace" href="#entrega">Ir a Entrega de trabajos →</a>
+      </section>
+
+      <!-- 3. Estática: el resumen de niveles no depende de ningún trabajo. -->
+      <details class="trabajos-lateral__tarjeta trabajos-lateral__plegable">
+        <summary class="trabajos-lateral__titulo">Rúbrica</summary>
+        <div class="trabajos-lateral__cuerpo">
+          <p>Cada criterio se califica en 4 niveles:</p>
+          <ul class="trabajos-lateral__niveles">
+            <li><strong>Excelente</strong></li>
+            <li><strong>Bueno</strong></li>
+            <li><strong>Regular</strong></li>
+            <li><strong>Deficiente</strong></li>
+          </ul>
+          <p>Cada nivel vale un número distinto de puntos; están en cada rúbrica.</p>
+          <a class="panel-progreso__enlace" href="#rubricas">Ver las rúbricas →</a>
+        </div>
+      </details>
+
     <!-- Más de esta secuencia: lista de atajos a otras secciones de la página (sin estado
          activo; se oculta con el índice lateral). Conserva .atajos-trabajos y los href:
          renderizarRecuperacion3C, renderizarProyectos3E y aplicarFiltroTrabajos (js/main.js)
@@ -362,6 +403,7 @@
       </a>
       </nav>
     </section>
+    </aside>
   </main>
 
   <!-- ===================== PIE DE PÁGINA ===================== -->

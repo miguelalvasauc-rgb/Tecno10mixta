@@ -8569,6 +8569,55 @@ async function renderizarProximasFechasTrimestre() {
   contenedor.appendChild(lista);
 }
 
+// Barra lateral de Trabajos (#contenedor-proximas-lateral, solo en las páginas
+// que la traen: hoy trimestre-2-practica.html): las 3 fechas más cercanas, con
+// la MISMA fuente que "Próximas fechas" del centro (obtenerProximasFechasTrimestre)
+// y el mismo badge de estado. Solo cuentan los trabajos sin entregar y con fecha
+// de hoy en adelante (los vencidos ya salen en la lista de Trabajos). Sin sesión
+// no se sabe qué está entregado: se muestran las 3 próximas y el badge invita a
+// iniciar sesión, igual que la lista del centro.
+async function renderizarProximasFechasLateral() {
+  const contenedor = document.getElementById("contenedor-proximas-lateral");
+  if (!contenedor) return;
+
+  const hoy = formatearClaveFecha(new Date());
+  const proximas = (await obtenerProximasFechasTrimestre(TRIMESTRE_ACTUAL))
+    .filter(({ tipo, item }) => {
+      const iso = fechaOrdenTrimestre(tipo, item);
+      return iso && iso >= hoy && !itemEstaCompletado(tipo, item.id);
+    })
+    .slice(0, 3);
+
+  if (proximas.length === 0) {
+    const vacio = document.createElement("p");
+    vacio.className = "trabajos-lateral__vacio";
+    vacio.textContent = "No tienes fechas próximas.";
+    contenedor.replaceChildren(vacio);
+    return;
+  }
+
+  const lista = document.createElement("ul");
+  lista.className = "trabajos-lateral__fechas";
+  proximas.forEach(({ tipo, item }) => {
+    const li = document.createElement("li");
+    li.className = "proximas-fechas-trimestre__item";
+
+    const info = document.createElement("div");
+    info.className = "proximas-fechas-trimestre__info";
+    const titulo = document.createElement("p");
+    titulo.className = "proximas-fechas-trimestre__titulo";
+    titulo.textContent = item.titulo;
+    const fecha = document.createElement("p");
+    fecha.className = "proximas-fechas-trimestre__fecha";
+    fecha.textContent = resolverFechaItem(tipo === "actividad" ? item.fecha : item.fechaEntrega);
+    info.append(titulo, fecha);
+
+    li.append(info, ...crearBadgeEstadoCompacto(tipo, item, tipo + "-" + item.id, li));
+    lista.appendChild(li);
+  });
+  contenedor.replaceChildren(lista);
+}
+
 async function renderizarVideos() {
   const contenedor = document.getElementById("contenedor-videos");
   if (!contenedor) return;
@@ -14501,6 +14550,7 @@ async function renderizarTodo() {
     renderizarActividades(),
     renderizarProyectos(),
     renderizarProximasFechasTrimestre(),
+    renderizarProximasFechasLateral(),
     renderizarVideos(),
     renderizarPresentaciones(),
     renderizarParaRepasar(),
