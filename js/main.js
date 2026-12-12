@@ -14203,12 +14203,18 @@ function pintarContadoresTrabajos() {
   const conteo = contarEstadosTrabajos(TRIMESTRE_ACTUAL, grupo, candidatos);
 
   // A2-2d: cada tarjeta lleva su estado con la misma regla que el conteo.
+  const conPanelEntrega = Boolean(document.getElementById("panel-entrega"));
   LISTAS_TRABAJOS.forEach(({ tipo, contenedor }) => {
     const lista = document.getElementById(contenedor);
     if (!lista) return;
     trabajosPintados[tipo].forEach((item) => {
       const tarjeta = lista.querySelector("#" + CSS.escape(tipo + "-" + item.id));
-      if (tarjeta) tarjeta.dataset.estadoFiltro = estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo);
+      if (!tarjeta) return;
+      const estado = estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo);
+      tarjeta.dataset.estadoFiltro = estado;
+      // Botón Entregar en toda tarjeta Por hacer o Vencida (no en Entregadas),
+      // solo en las páginas que traen el panel (hoy T2).
+      if (conPanelEntrega && estado !== "entregado") agregarBotonEntregar(tarjeta, tipo, item);
     });
   });
 
@@ -14408,6 +14414,24 @@ function liberarDestinoDelFiltro(destino) {
   return true;
 }
 
+// Botón "Entregar" en el cuerpo de una tarjeta de Trabajos (no en su
+// <summary>). Es un enlace a #entrega (respaldo: sin JS o sin panel baja al
+// formulario) que activarPanelEntrega() convierte en apertura del panel
+// (data-panel-entrega="tipo:id"). Idempotente: dos renderizarTodo()
+// solapados, o la tarjeta del trabajo más próximo (que ya lo trae), no
+// quedan con dos botones. Arriba de los botones que ya tiene la tarjeta
+// (instrucciones, material, hojas, Ver detalles); sin ninguno, al final.
+function agregarBotonEntregar(tarjeta, tipo, item) {
+  if (tarjeta.querySelector(":scope > .tarjeta__entregar")) return;
+  const entregar = document.createElement("a");
+  entregar.className = "boton-primario boton-primario--principal tarjeta__entregar";
+  entregar.href = "#entrega";
+  entregar.dataset.panelEntrega = tipo + ":" + item.id;
+  entregar.setAttribute("aria-haspopup", "dialog");
+  entregar.textContent = "Entregar";
+  tarjeta.insertBefore(entregar, tarjeta.querySelector(":scope > a, :scope > button"));
+}
+
 // A2-2e: en las prácticas solo se abre sola la tarjeta del trabajo más
 // próximo: elegirTrabajoProximo() con los mismos candidatos y grupo que los
 // contadores (la misma regla que "Lo que te toca ahora" de Inicio). Las
@@ -14441,17 +14465,7 @@ function abrirTrabajoProximo() {
   if (!tarjeta.dataset.trabajoProximo) {
     tarjeta.dataset.trabajoProximo = "true";
 
-    const entregar = document.createElement("a");
-    entregar.className = "boton-primario boton-primario--principal tarjeta__entregar";
-    entregar.href = "#entrega"; // respaldo: sin JS o sin panel, baja al formulario
-    // Panel Entregar (ver activarPanelEntrega()): "tipo:id" del trabajo. Solo
-    // hay panel en las páginas que lo traen (hoy trimestre-2-practica.html).
-    entregar.dataset.panelEntrega = tipo + ":" + item.id;
-    entregar.setAttribute("aria-haspopup", "dialog");
-    entregar.textContent = "Entregar";
-    // Arriba de los botones que ya tiene la tarjeta (instrucciones,
-    // material, hojas, Ver detalles); sin ninguno, al final.
-    tarjeta.insertBefore(entregar, tarjeta.querySelector(":scope > a, :scope > button"));
+    agregarBotonEntregar(tarjeta, tipo, item);
 
     if (estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo) === "vencido") {
       const nota = document.createElement("p");
