@@ -4102,6 +4102,13 @@ async function obtenerTrimestreDesbloqueado() {
 // cuando los patrones se activen visualmente.
 const CLAVE_CACHE_PATRONES_FONDO_ACTIVOS = "cache_patrones_fondo_activos";
 
+// Lectura cruda del último intento (para el módulo Apariencia del panel
+// docente, que NO debe confundir "error y se usó la caché" con el valor
+// real): { ok: true, valor: "true"|"false" } o { ok: false }. Se fija
+// antes de que obtenerPatronesFondoActivos() resuelva, así que quien
+// espere promesaPatronesFondoActivos ya la encuentra poblada.
+let lecturaCrudaPatronesFondo = null;
+
 async function obtenerPatronesFondoActivos() {
   try {
     const { data, error } = await clienteSupabase
@@ -4112,10 +4119,12 @@ async function obtenerPatronesFondoActivos() {
 
     if (error) throw error;
 
+    lecturaCrudaPatronesFondo = { ok: true, valor: data.valor };
     const valor = data.valor === "true";
     localStorage.setItem(CLAVE_CACHE_PATRONES_FONDO_ACTIVOS, String(valor));
     return valor;
   } catch (error) {
+    lecturaCrudaPatronesFondo = { ok: false };
     const cache = localStorage.getItem(CLAVE_CACHE_PATRONES_FONDO_ACTIVOS);
     return cache !== null ? cache === "true" : false;
   }
@@ -4149,13 +4158,22 @@ const promesaPatronesFondoActivos = obtenerPatronesFondoActivos();
 // acá, hay que cambiarla en las 11 páginas.
 const CLAVE_CACHE_TEMA_EVENTO_ACTIVO = "cache_tema_evento_activo";
 
+// Lectura cruda del último intento (mismo propósito que
+// lecturaCrudaPatronesFondo): { ok: true, valor } con el texto real de
+// config_sitio ("ninguno" incluido) o { ok: false } si la consulta falló.
+// El módulo Apariencia la lee tras esperar promesaTemaEventoActivo, porque
+// esa promesa devuelve null tanto para "ninguno" como para un error.
+let lecturaCrudaTemaEventoActivo = null;
+
 async function obtenerTemaEventoActivo() {
   try {
     const valor = await leerValorConfigSitio("tema_evento_activo");
+    lecturaCrudaTemaEventoActivo = { ok: true, valor };
     const resultado = valor && valor !== "ninguno" ? valor : null;
     localStorage.setItem(CLAVE_CACHE_TEMA_EVENTO_ACTIVO, resultado || "ninguno");
     return resultado;
   } catch {
+    lecturaCrudaTemaEventoActivo = { ok: false };
     return null;
   }
 }
@@ -21800,9 +21818,13 @@ async function inicializarSelectorEventoAdmin() {
 
   poblarSelectEventoAdmin(select);
 
+  // Reutiliza la lectura que ya arrancó al cargar el script (no repite la
+  // consulta). promesaTemaEventoActivo devuelve null tanto para "ninguno"
+  // como para un error, así que el valor real sale de la lectura cruda.
   let valorActual = "ninguno";
   try {
-    valorActual = (await leerValorConfigSitio("tema_evento_activo")) || "ninguno";
+    await promesaTemaEventoActivo;
+    if (lecturaCrudaTemaEventoActivo?.ok) valorActual = lecturaCrudaTemaEventoActivo.valor || "ninguno";
   } catch {
     valorActual = "ninguno";
   }
@@ -21825,9 +21847,39 @@ async function inicializarModuloApariencia() {
   // desde el panel docente protegido por RLS.
   await promesaGuardPanelDocente;
 
+  // Modo Demo no depende de config_sitio ni del guard de arriba (es
+  // localStorage puro), pero se inicializa aquí mismo por ser del mismo
+  // módulo/tab — así solo hay un punto de entrada para "Apariencia".
+  activarSwitchModoDemo();
+
+  // Las 3 lecturas corren en paralelo y cada una atrapa su propio error:
+  // si una falla, las otras dos terminan de pintarse y la que falló cae a
+  // su valor por defecto (patrones apagado, evento "ninguno", grupo sin
+  // temas desbloqueados) en vez de dejar controles en "Cargando…".
+  const alFallar = (nombre) => (error) => {
+    console.error("Apariencia: falló " + nombre + ":", error);
+  };
+  await Promise.all([
+    inicializarSwitchPatronesAdmin().catch(alFallar("patrones de fondo")),
+    inicializarSelectorEventoAdmin().catch(alFallar("tema de evento")),
+    // Ya cubierto por el "await promesaGuardPanelDocente" de arriba.
+    inicializarSeccionRecompensasAdmin().catch(alFallar("temas de recompensa")),
+  ]);
+}
+
+// Switch de "Patrones de fondo": reutiliza la lectura que arrancó al cargar
+// el script (promesaPatronesFondoActivos) en vez de pedir config_sitio otra
+// vez. Esa promesa cae a la caché de localStorage si la consulta falla, así
+// que el valor real sale de lecturaCrudaPatronesFondo; si la consulta
+// falló, queda apagado (mismo comportamiento que antes).
+async function inicializarSwitchPatronesAdmin() {
+  const switchPatrones = document.getElementById("apariencia-patrones-switch");
+  if (!switchPatrones) return;
+
   let activo = false;
   try {
-    activo = (await leerValorConfigSitio("patrones_fondo_activos")) === "true";
+    await promesaPatronesFondoActivos;
+    activo = lecturaCrudaPatronesFondo?.ok === true && lecturaCrudaPatronesFondo.valor === "true";
   } catch {
     activo = false;
   }
@@ -21835,17 +21887,6 @@ async function inicializarModuloApariencia() {
   actualizarUISwitchApariencia(activo);
   switchPatrones.disabled = false;
   activarSwitchApariencia();
-
-  await inicializarSelectorEventoAdmin();
-
-  // Modo Demo no depende de config_sitio ni del guard de arriba (es
-  // localStorage puro), pero se inicializa aquí mismo por ser del mismo
-  // módulo/tab — así solo hay un punto de entrada para "Apariencia".
-  activarSwitchModoDemo();
-
-  // Ya cubierto por el "await promesaGuardPanelDocente" de arriba —
-  // mismo guard, mismo módulo/tab, no necesita esperar la promesa otra vez.
-  await inicializarSeccionRecompensasAdmin();
 }
 
 /* ---------------------------------------------------------
@@ -28562,17 +28603,33 @@ document.addEventListener("DOMContentLoaded", async () => {
   activarEditorHtmlCss();
   activarTabsMateriales();
   activarFiltroTipoEventos();
-  await inicializarModuloCalificacion();
-  await inicializarModuloAlumnos();
-  await inicializarModuloAsistencia();
-  await inicializarModuloAvisos();
-  await inicializarModuloConsultas();
-  await inicializarModuloTrimestre();
-  await inicializarModuloFechas();
-  await inicializarModuloCalendarioAdmin();
-  await inicializarModuloEvaluacion();
-  await inicializarModuloDashboard();
-  await inicializarModuloApariencia();
+  // Los 11 módulos del panel son independientes entre sí: cada uno espera
+  // solo promesaGuardPanelDocente y trae sus propios datos (ninguno lee
+  // una caché que otro llene). Se lanzan todos a la vez, en el mismo
+  // orden de antes — la parte síncrona de cada uno y su continuación tras
+  // el guard salen en ese orden, así que Calificación (la pestaña
+  // visible) sigue arrancando primero. Se espera a que todos terminen
+  // antes de seguir, igual que antes, pero sin que uno bloquee a otro; un
+  // módulo que falle ya no impide que corra lo que sigue ni a los demás.
+  const modulosAdmin = [
+    ["Calificación", inicializarModuloCalificacion],
+    ["Alumnos", inicializarModuloAlumnos],
+    ["Asistencia", inicializarModuloAsistencia],
+    ["Avisos", inicializarModuloAvisos],
+    ["Consultas", inicializarModuloConsultas],
+    ["Trimestre", inicializarModuloTrimestre],
+    ["Fechas", inicializarModuloFechas],
+    ["Calendario", inicializarModuloCalendarioAdmin],
+    ["Evaluación", inicializarModuloEvaluacion],
+    ["Dashboard", inicializarModuloDashboard],
+    ["Apariencia", inicializarModuloApariencia],
+  ];
+  const resultadosModulosAdmin = await Promise.allSettled(modulosAdmin.map(([, iniciar]) => iniciar()));
+  resultadosModulosAdmin.forEach((resultado, indice) => {
+    if (resultado.status === "rejected") {
+      console.error("Módulo " + modulosAdmin[indice][0] + " no pudo iniciar:", resultado.reason);
+    }
+  });
 
   const botonMesAnterior = document.getElementById("calendario-mes-anterior");
   if (botonMesAnterior) botonMesAnterior.addEventListener("click", () => avanzarMesCalendario(-1));
