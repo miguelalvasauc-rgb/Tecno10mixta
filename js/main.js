@@ -6232,8 +6232,19 @@ function actualizarLineaSecuenciaEstudiar(contenedor) {
     if (!activa) return;
     linea = document.createElement("div");
     linea.className = "secuencia-activa";
+    const icono = document.createElement("span");
+    icono.className = "secuencia-activa__icono";
+    icono.setAttribute("aria-hidden", "true");
+    const cuerpo = document.createElement("div");
+    cuerpo.className = "secuencia-activa__cuerpo";
     const texto = document.createElement("p");
     texto.className = "secuencia-activa__texto";
+    const detalle = document.createElement("p");
+    detalle.className = "secuencia-activa__detalle";
+    cuerpo.append(texto, detalle);
+    const estado = document.createElement("span");
+    estado.className = "secuencia-activa__estado";
+    estado.hidden = true;
     // Botón con aspecto de enlace: un href "#temario" activaría el manejador
     // global de anclas, que mueve el foco a la sección.
     const enlace = document.createElement("button");
@@ -6249,14 +6260,57 @@ function actualizarLineaSecuenciaEstudiar(contenedor) {
       const tabActiva = tablist.querySelector('[aria-selected="true"]');
       if (tabActiva) tabActiva.focus({ preventScroll: true });
     });
-    linea.append(texto, enlace);
+    linea.append(icono, cuerpo, estado, enlace);
     contenedor.before(linea);
   }
   linea.hidden = !activa;
   if (!activa) return;
-  const corto = NOMBRE_CORTO_SECUENCIA[activa];
+  rellenarFranjaSecuencia(linea, activa);
+}
+
+// Contenido de la franja: ícono de la secuencia, "Secuencia N: nombre",
+// "3 temas · estás aquí" y el estado (Terminada / Actual / Próxima) con
+// ícono + palabra. Sin estadoSecuencias (sin sesión, otro trimestre…) el
+// estado no se muestra.
+const ESTADO_FRANJA_SECUENCIA = {
+  terminada: { icono: "check", palabra: "Terminada" },
+  actual: { icono: "diana", palabra: "Actual" },
+  proxima: { icono: "reloj", palabra: "Próxima" },
+};
+
+function rellenarFranjaSecuencia(linea, activa) {
+  const nombre = NOMBRE_COMPLETO_SECUENCIA[activa];
+  linea.querySelector(".secuencia-activa__icono").replaceChildren(
+    ...(ICONOS_SVG["seq-" + activa] ? [crearIconoSvg("seq-" + activa, 24)] : [])
+  );
   linea.querySelector(".secuencia-activa__texto").textContent =
-    "Secuencia " + activa + (corto ? " · " + corto : "");
+    "Secuencia " + activa + (nombre ? ": " + nombre : "");
+  const totalTemas = (DATOS_TEMARIO[TRIMESTRE_ACTUAL] || []).filter(
+    (tema) => numeroDeSecuencia(tema.unidad) === activa
+  ).length;
+  linea.querySelector(".secuencia-activa__detalle").textContent =
+    (totalTemas ? totalTemas + (totalTemas === 1 ? " tema" : " temas") + " · " : "") + "estás aquí";
+
+  const estadoDatos = estadoSecuencias ? ESTADO_FRANJA_SECUENCIA[estadoSecuencias[activa]] : null;
+  const estado = linea.querySelector(".secuencia-activa__estado");
+  estado.hidden = !estadoDatos;
+  if (estadoDatos) {
+    estado.replaceChildren(crearIconoSvg(estadoDatos.icono, 18), estadoDatos.palabra);
+    linea.dataset.estado = estadoSecuencias[activa];
+  } else {
+    estado.replaceChildren();
+    delete linea.dataset.estado;
+  }
+}
+
+// El estado llega después (renderizarTemaSemana es asíncrona): repinta las
+// franjas que ya existan sin volver a renderizar las secciones.
+function refrescarFranjasSecuenciaEstudiar() {
+  const lineas = document.querySelectorAll(".secuencia-activa");
+  if (lineas.length === 0) return; // aún no se pintan: nacerán con el estado ya puesto
+  const activa = asegurarSecuenciaEstudiar();
+  if (!activa) return;
+  lineas.forEach((linea) => rellenarFranjaSecuencia(linea, activa));
 }
 
 // Región aria-live propia (visualmente oculta, clase .sr-only existente).
@@ -8286,6 +8340,35 @@ async function renderizarParaRepasar() {
   });
 }
 
+// Contexto de progreso del trimestre de la página para decidir "qué toca
+// ahora": grupo del alumno (3C/3E) y los trabajos del trimestre como
+// candidatos [{ tipo, item }] (la misma lista que usa "Lo que te toca ahora"
+// de Inicio). Lo comparten Estudiar (renderizarTemaSemana) y Trabajos.
+// Devuelve null si no hay base: otro trimestre que el desbloqueado, sin
+// sesión, "Todos"/sin grupo, progreso cargando o con error, o cambio de
+// sesión mientras se esperaba. Es la misma secuencia de condiciones que antes
+// vivía dentro de renderizarTemaSemana.
+async function obtenerCandidatosTrimestreActual() {
+  if (Number(TRIMESTRE_ACTUAL) !== Number(trimestreDesbloqueado)) return null;
+
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  if (estadoCargaProgreso !== "listo" || !perfil || (grupo !== "3C" && grupo !== "3E")) return null;
+
+  const detalle = await calcularProgresoDetalladoPorTrimestre(perfil);
+  // Tras el await el estado pudo cambiar (cierre de sesión, error).
+  if (estadoCargaProgreso !== "listo" || obtenerPerfilActivo() !== perfil) return null;
+  const entrada = detalle.porTrimestre.find((p) => p.trimestre === String(TRIMESTRE_ACTUAL));
+  if (!entrada) return null;
+
+  const candidatos = [
+    ...entrada.tareas.map((item) => ({ tipo: "tarea", item })),
+    ...entrada.actividades.map((item) => ({ tipo: "actividad", item })),
+    ...entrada.proyectos.map((item) => ({ tipo: "proyecto", item })),
+  ];
+  return { grupo, candidatos };
+}
+
 // "Tema de esta semana" (trimestre-N.html, encima del Temario): el tema del
 // trabajo más próximo, con la MISMA regla y los MISMOS candidatos que la
 // tarjeta "Lo que te toca ahora" de Inicio (renderizarProgreso): ítems del
@@ -8308,30 +8391,18 @@ async function renderizarTemaSemana() {
   // Se oculta solo al salir sin tarjeta; al repintar con tarjeta no parpadea.
   const ocultar = () => {
     estadoSecuencias = null;
+    refrescarFranjasSecuenciaEstudiar();
     seccion.hidden = true;
   };
 
-  if (Number(TRIMESTRE_ACTUAL) !== Number(trimestreDesbloqueado)) return ocultar();
-
-  const perfil = obtenerPerfilActivo();
-  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
-  if (estadoCargaProgreso !== "listo" || !perfil || (grupo !== "3C" && grupo !== "3E")) return ocultar();
-
-  const detalle = await calcularProgresoDetalladoPorTrimestre(perfil);
-  // Tras el await el estado pudo cambiar (cierre de sesión, error).
-  if (estadoCargaProgreso !== "listo" || obtenerPerfilActivo() !== perfil) return ocultar();
-  const entrada = detalle.porTrimestre.find((p) => p.trimestre === String(TRIMESTRE_ACTUAL));
-  if (!entrada) return ocultar();
-
-  const candidatos = [
-    ...entrada.tareas.map((item) => ({ tipo: "tarea", item })),
-    ...entrada.actividades.map((item) => ({ tipo: "actividad", item })),
-    ...entrada.proyectos.map((item) => ({ tipo: "proyecto", item })),
-  ];
+  const contexto = await obtenerCandidatosTrimestreActual();
+  if (!contexto) return ocultar();
+  const { grupo, candidatos } = contexto;
   const proximo = elegirTrabajoProximo(TRIMESTRE_ACTUAL, grupo, candidatos);
   const hayPendientes = candidatos.some(({ tipo, item }) => !itemEstaCompletado(tipo, item.id, TRIMESTRE_ACTUAL));
   if (!proximo && hayPendientes) return ocultar(); // pendientes sin fecha: nada que destacar
   estadoSecuencias = estadoDeSecuencias(TRIMESTRE_ACTUAL, grupo, candidatos, numerosSecuenciaEstudiar());
+  refrescarFranjasSecuenciaEstudiar();
 
   const titulo = document.getElementById("tema-semana-titulo");
   const tarjeta = document.createElement("div");
