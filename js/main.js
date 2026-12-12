@@ -7603,7 +7603,7 @@ function activarAperturaPlegablesPorAncla() {
   // desplazar. En "navigate" sostenerAnclaEnCarga() coloca el destino; en
   // reload/back_forward el navegador restaura la posición guardada.
   if (window.location.hash.length > 1) {
-    mostrarDestinoEnVistaTrabajos(window.location.hash);
+    mostrarDestinoEnVistaTrabajos(window.location.hash, { anunciar: false });
     abrirPlegableDeAncla(window.location.hash);
   }
 
@@ -14411,6 +14411,7 @@ function aplicarFiltroTrabajos() {
     visiblesPorSeccion[idSeccion] = visiblesLista;
   });
   saltarPestanaVaciaPorFiltro(visiblesPorSeccion);
+  actualizarVacioVistaTrabajos();
 
   const vacio = document.getElementById("filtro-trabajos-vacio");
   if (vacio) {
@@ -14498,9 +14499,11 @@ let anclaInicialVistaAplicada = false;
 // progreso carga o falló: nunca un "0" falso). Pendientes = por hacer + vencidos
 // (la regla de los contadores de A2) con sesión de alumno y progreso listo; sin
 // sesión, o sin un grupo concreto (docente con "Todos"), el total.
-function conteoPestanaTrabajos(tipo) {
+function conteoPestanaTrabajos(tipo, secuencia = "todas") {
   if (estadoCargaProgreso === "cargando" || estadoCargaProgreso === "error") return null;
-  const items = trabajosPintados[tipo] || [];
+  const items = (trabajosPintados[tipo] || []).filter(
+    (item) => secuencia === "todas" || numeroDeSecuencia(item.secuencia) === secuencia
+  );
   const perfil = obtenerPerfilActivo();
   const grupo = perfil ? grupoEntregasInicio(perfil) : null;
   if (estadoCargaProgreso === "listo" && perfil && (grupo === "3C" || grupo === "3E")) {
@@ -14512,7 +14515,7 @@ function conteoPestanaTrabajos(tipo) {
   return { numero: items.length, palabra: "en total" };
 }
 
-function seleccionarTipoVistaTrabajos(tipo, { enfocar = false, manual = false } = {}) {
+function seleccionarTipoVistaTrabajos(tipo, { enfocar = false, manual = false, anunciar = false } = {}) {
   const vista = document.getElementById("vista-trabajos");
   if (!vista || !TIPOS_VISTA_TRABAJOS.some((entrada) => entrada.tipo === tipo)) return;
   tipoVistaTrabajos = tipo;
@@ -14530,6 +14533,8 @@ function seleccionarTipoVistaTrabajos(tipo, { enfocar = false, manual = false } 
     const nodo = document.getElementById(seccion);
     if (nodo) nodo.classList.toggle("seccion--oculta-por-tipo", tipoLista !== tipo);
   });
+  actualizarVacioVistaTrabajos();
+  if (anunciar || manual) anunciarVistaTrabajos();
 }
 
 // Chips de secuencia (Todas, S4, S5, S6) de la vista de Trabajos. Filtran los
@@ -14564,11 +14569,12 @@ function decidirSecuenciaInicialVistaTrabajos() {
   secuenciaVistaDecidida = true;
 }
 
-function seleccionarSecuenciaVistaTrabajos(numero) {
+function seleccionarSecuenciaVistaTrabajos(numero, { anunciar = true } = {}) {
   secuenciaVistaTrabajos = numero;
   secuenciaVistaDecidida = true; // la elección del alumno manda
   pintarChipsSecuenciaVistaTrabajos();
   aplicarSecuenciaVistaTrabajos();
+  if (anunciar) anunciarVistaTrabajos();
 }
 
 function pintarChipsSecuenciaVistaTrabajos() {
@@ -14629,6 +14635,7 @@ function aplicarSecuenciaVistaTrabajos() {
         );
       });
   });
+  actualizarVacioVistaTrabajos();
 }
 
 // Revela, en la vista de Trabajos con pestañas, el destino de un #ancla: activa
@@ -14639,7 +14646,7 @@ function aplicarSecuenciaVistaTrabajos() {
 // ANTES de los manejadores que abren plegables y desplazan, para revelar
 // primero y que ellos desplacen después. Devuelve si cambió algo (así quien
 // llama sabe que debe recolocar el scroll). Sin #vista-trabajos no hace nada.
-function mostrarDestinoEnVistaTrabajos(hash) {
+function mostrarDestinoEnVistaTrabajos(hash, { anunciar = true } = {}) {
   if (!document.getElementById("vista-trabajos")) return false;
   const destino = obtenerDestinoDeAncla(hash);
   const seccion = destino && destino.closest("#tareas, #actividades, #proyectos");
@@ -14661,11 +14668,95 @@ function mostrarDestinoEnVistaTrabajos(hash) {
     const item = (trabajosPintados[entrada.tipo] || []).find((candidato) => entrada.tipo + "-" + candidato.id === destino.id);
     const numero = item ? numeroDeSecuencia(item.secuencia) : null;
     if (numero && numero !== secuenciaVistaTrabajos) {
-      seleccionarSecuenciaVistaTrabajos(numero);
+      seleccionarSecuenciaVistaTrabajos(numero, { anunciar: false });
       cambio = true;
     }
   }
+  if (cambio && anunciar) anunciarVistaTrabajos();
   return cambio;
+}
+
+// Anuncio discreto (aria-live="polite", solo para lector de pantalla) al
+// cambiar de pestaña o de chip, p. ej. "Tareas, secuencia 5, 4 pendientes".
+// Solo se llama por acción del alumno o de un ancla, nunca en la carga inicial.
+function anunciarVistaTrabajos() {
+  const vista = document.getElementById("vista-trabajos");
+  if (!vista) return;
+  let aviso = document.getElementById("aviso-vista-trabajos");
+  if (!aviso) {
+    aviso = document.createElement("p");
+    aviso.id = "aviso-vista-trabajos";
+    aviso.className = "sr-only";
+    aviso.setAttribute("role", "status");
+    aviso.setAttribute("aria-live", "polite");
+    vista.appendChild(aviso);
+  }
+  const { etiqueta } = TIPOS_VISTA_TRABAJOS.find((entrada) => entrada.tipo === tipoVistaTrabajos);
+  const partes = [etiqueta];
+  if (secuenciaVistaTrabajos !== "todas") partes.push("secuencia " + secuenciaVistaTrabajos);
+  const datos = conteoPestanaTrabajos(tipoVistaTrabajos, secuenciaVistaTrabajos);
+  if (datos) partes.push(datos.numero + " " + datos.palabra);
+  const texto = partes.join(", ");
+  aviso.textContent = "";
+  setTimeout(() => {
+    aviso.textContent = texto;
+  }, 50);
+}
+
+// Estado vacío de la combinación pestaña + chip + filtro de estado: mensaje
+// corto con la acción que lo resuelve. Se recalcula tras cada cambio.
+function actualizarVacioVistaTrabajos() {
+  const vista = document.getElementById("vista-trabajos");
+  if (!vista) return;
+  let vacio = vista.querySelector(".tabs-trabajos__vacio");
+  if (!vacio) {
+    vacio = document.createElement("div");
+    vacio.className = "tabs-trabajos__vacio";
+    vacio.hidden = true;
+    const texto = document.createElement("p");
+    texto.className = "tabs-trabajos__vacio-texto";
+    const quitar = document.createElement("button");
+    quitar.type = "button";
+    quitar.className = "boton-secundario tabs-trabajos__vacio-accion";
+    quitar.dataset.accion = "filtro";
+    quitar.textContent = "Quitar filtro";
+    quitar.addEventListener("click", () => {
+      if (quitarFiltroTrabajos()) anunciarFiltroTrabajos();
+    });
+    const todas = document.createElement("button");
+    todas.type = "button";
+    todas.className = "boton-secundario tabs-trabajos__vacio-accion";
+    todas.dataset.accion = "secuencia";
+    todas.textContent = "Ver todas las secuencias";
+    todas.addEventListener("click", () => seleccionarSecuenciaVistaTrabajos("todas", { anunciar: true }));
+    vacio.append(texto, quitar, todas);
+    vista.appendChild(vacio);
+  }
+
+  const lista = LISTAS_TRABAJOS.find((entrada) => entrada.tipo === tipoVistaTrabajos);
+  const contenedor = lista && document.getElementById(lista.contenedor);
+  const sinResultadosGlobal = document.getElementById("filtro-trabajos-vacio");
+  let visibles = 0;
+  if (contenedor) {
+    contenedor.querySelectorAll(":scope > details:not(.grupo--oculto-por-secuencia):not([hidden]) > .cuadricula > .tarjeta:not([hidden])").forEach(() => {
+      visibles++;
+    });
+  }
+  // Con el filtro sin resultados en ninguna pestaña ya habla #filtro-trabajos-vacio.
+  const mostrar = Boolean(contenedor) && visibles === 0 && !(sinResultadosGlobal && !sinResultadosGlobal.hidden);
+  vacio.hidden = !mostrar;
+  if (!mostrar) return;
+
+  const porFiltro = Boolean(filtroTrabajosActivo);
+  const porSecuencia = secuenciaVistaTrabajos !== "todas";
+  const nombre = TIPOS_VISTA_TRABAJOS.find((entrada) => entrada.tipo === tipoVistaTrabajos).etiqueta.toLowerCase();
+  let texto = "No hay " + nombre + " para mostrar.";
+  if (porFiltro && porSecuencia) texto = "No tienes " + TEXTOS_FILTRO_TRABAJOS[filtroTrabajosActivo].plural + " de " + nombre + " en esta secuencia.";
+  else if (porFiltro) texto = "No tienes " + TEXTOS_FILTRO_TRABAJOS[filtroTrabajosActivo].plural + " en " + nombre + ".";
+  else if (porSecuencia) texto = "No hay " + nombre + " en esta secuencia.";
+  vacio.querySelector(".tabs-trabajos__vacio-texto").textContent = texto;
+  vacio.querySelector('[data-accion="filtro"]').hidden = !porFiltro;
+  vacio.querySelector('[data-accion="secuencia"]').hidden = !porSecuencia;
 }
 
 // Si el filtro de estado (A2) deja vacía la pestaña activa, pasa a la primera
@@ -14755,7 +14846,7 @@ function pintarVistaTrabajos() {
   // antes. Una sola vez; después manda lo que elija el alumno.
   if (!anclaInicialVistaAplicada && window.location.hash.length > 1) {
     anclaInicialVistaAplicada = true;
-    mostrarDestinoEnVistaTrabajos(window.location.hash);
+    mostrarDestinoEnVistaTrabajos(window.location.hash, { anunciar: false });
   }
   decidirSecuenciaInicialVistaTrabajos();
   pintarChipsSecuenciaVistaTrabajos();
