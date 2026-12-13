@@ -6890,14 +6890,18 @@ async function renderizarRubricas() {
 
   contenedor.innerHTML = "";
 
+  // Dentro de un plegable de sección (Trabajos T2) las secuencias son
+  // subtítulos fijos: así no queda un plegable dentro de otro.
+  const fijo = Boolean(contenedor.closest(".plegable"));
+
   let indiceGrupo = 0;
   grupos.forEach((itemsDelGrupo, nombreGrupo) => {
-    const bloqueGrupo = document.createElement("details");
+    const bloqueGrupo = document.createElement(fijo ? "div" : "details");
     bloqueGrupo.className = "rubricas-grupo";
-    if (indiceGrupo === 0) bloqueGrupo.open = true;
+    if (indiceGrupo === 0 && !fijo) bloqueGrupo.open = true;
     indiceGrupo++;
 
-    const resumenGrupo = document.createElement("summary");
+    const resumenGrupo = document.createElement(fijo ? "div" : "summary");
     resumenGrupo.className = "rubricas-grupo__resumen";
 
     const tituloGrupo = document.createElement("h3");
@@ -6914,7 +6918,8 @@ async function renderizarRubricas() {
     iconoGrupo.setAttribute("aria-hidden", "true");
     iconoGrupo.textContent = "▾";
 
-    resumenGrupo.append(tituloGrupo, conteoGrupo, iconoGrupo);
+    resumenGrupo.append(tituloGrupo, conteoGrupo);
+    if (!fijo) resumenGrupo.appendChild(iconoGrupo);
     bloqueGrupo.appendChild(resumenGrupo);
 
     // Wrapper dedicado para animar la altura del acordeón (grid-rows en
@@ -7484,6 +7489,21 @@ function abrirPlegableDeAncla(hash) {
     cerrado.open = true;
   }
   return destino;
+}
+
+// Al imprimir Trabajos, los plegables de sección y lo que llevan dentro
+// (rúbricas y niveles) se abren; después vuelven a como estaban.
+function activarImpresionPlegablesTrabajos() {
+  let abiertos = null;
+  window.addEventListener("beforeprint", () => {
+    const detalles = document.querySelectorAll("details.plegable--trabajos, details.plegable--trabajos details");
+    abiertos = Array.from(detalles, (detalle) => [detalle, detalle.open]);
+    abiertos.forEach(([detalle]) => (detalle.open = true));
+  });
+  window.addEventListener("afterprint", () => {
+    (abiertos || []).forEach(([detalle, abierto]) => (detalle.open = abierto));
+    abiertos = null;
+  });
 }
 
 // La animación de entrada de las tarjetas (aparecerTarjeta en css/style.css)
@@ -29512,6 +29532,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   crearBarraGrupo();
   activarPilaFija();
   activarAperturaPlegablesPorAncla();
+  activarImpresionPlegablesTrabajos();
   const marcarRenderInicialListo = sostenerAnclaEnCarga();
   // Destino del menú de Trimestre con lo que ya hay en localStorage, sin
   // esperar las consultas a Supabase de abajo (ver trimestreDestinoMenu).

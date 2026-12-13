@@ -2329,6 +2329,63 @@ a {
   }
 }
 
+/* ---------- Plegables de sección de Trabajos (Rúbricas, simulador, Reto):
+   título y una línea visibles sin abrir. Sin color nuevo. ---------- */
+.plegable--trabajos {
+  margin-top: 0;
+}
+
+.plegable--trabajos > .plegable__resumen {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.6rem;
+  width: 100%;
+}
+
+.plegable--trabajos > .plegable__resumen > h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.plegable--trabajos > .plegable__resumen > .plegable__linea {
+  grid-column: 2;
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-fuente-accion);
+  font-weight: 400;
+}
+
+.plegable--trabajos > .plegable__cuerpo {
+  padding-top: 1rem;
+}
+
+.plegable--trabajos > .plegable__cuerpo > .seccion__encabezado {
+  margin-bottom: 0;
+}
+
+/* Secuencias de Rúbricas como subtítulos fijos (div, sin <details>). */
+div.rubricas-grupo > .rubricas-grupo__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+div.rubricas-grupo > .rubricas-grupo__resumen {
+  cursor: auto;
+}
+
+/* Rúbrica cerrada: solo título, grupo y puntos; la vista previa "Excelente"
+   y la descripción aparecen al abrirla. */
+.plegable--trabajos .tarjeta-rubrica:not([open]) > .tarjeta-rubrica__resumen > p {
+  display: none;
+}
+
+@media print {
+  .plegable--trabajos :is(.rubricas-grupo__panel, .tarjeta-rubrica__panel, .nivel-item__panel) {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: none;
+  }
+}
+
 /* ---------- Columnas "Por hacer" | "Entregado" (cambio C, ver
    repartirColumnasTrabajos en js/main.js). Solo con progreso listo de un
    alumno: .cuadricula--columnas. Escritorio: dos columnas bajo una cabecera

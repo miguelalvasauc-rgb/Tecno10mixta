@@ -243,12 +243,19 @@
 
     <!-- ===================== RÚBRICAS ===================== -->
     <section id="rubricas" class="seccion seccion--alterna" data-indice="Rúbricas">
-      <div class="seccion__encabezado">
-        <h2>Rúbricas de evaluación</h2>
-        <p>📋 Guías de evaluación: cada rúbrica desglosa los criterios específicos que se calificarán, con hasta 4 niveles de desempeño (Excelente, Bueno, Regular, Deficiente) y su valor en puntos. Revísala antes de entregar tu trabajo para saber exactamente qué se espera y asegurar la máxima puntuación.</p>
-        <p>✍️💻 Cada trabajo se entrega en papel o en archivo digital: fíjate en su etiqueta ✍️ Físico o 💻 Digital.</p>
-      </div>
-      <div id="contenedor-rubricas" class="cuadricula" aria-live="polite"></div>
+      <details class="plegable plegable--trabajos">
+        <summary class="plegable__resumen">
+          <h2>Rúbricas de evaluación</h2>
+          <span class="plegable__linea">Criterios y puntos de cada trabajo, por secuencia.</span>
+        </summary>
+        <div class="plegable__cuerpo">
+          <div class="seccion__encabezado">
+            <p>📋 Guías de evaluación: cada rúbrica desglosa los criterios específicos que se calificarán, con hasta 4 niveles de desempeño (Excelente, Bueno, Regular, Deficiente) y su valor en puntos. Revísala antes de entregar tu trabajo para saber exactamente qué se espera y asegurar la máxima puntuación.</p>
+            <p>✍️💻 Cada trabajo se entrega en papel o en archivo digital: fíjate en su etiqueta ✍️ Físico o 💻 Digital.</p>
+          </div>
+          <div id="contenedor-rubricas" class="cuadricula" aria-live="polite"></div>
+        </div>
+      </details>
     </section>
 
     <!-- ===================== FILTRO BURBUJA (práctica, Secuencia 4) =====================
@@ -262,41 +269,48 @@
          por perfil viven SOLO en memoria de la página (ni Supabase ni
          localStorage) — se pierden al recargar, a propósito. -->
     <section id="filtro-burbuja" class="seccion" data-indice="Burbuja">
-      <div class="seccion__encabezado">
-        <h2>🫧 Practica: así ve cada quién su feed</h2>
-        <p>Simulación de la Secuencia 4 (Ciencia de Datos): elige un perfil de usuario y descubre qué le muestra el algoritmo — y qué NO le muestra — mismo concepto que el filtro burbuja de la Actividad 4.3 "El reclutador robot".</p>
-      </div>
+      <details class="plegable plegable--trabajos">
+        <summary class="plegable__resumen">
+          <h2>🫧 Practica: así ve cada quién su feed</h2>
+          <span class="plegable__linea">Elige un perfil y mira qué le muestra el algoritmo.</span>
+        </summary>
+        <div class="plegable__cuerpo">
+          <div class="seccion__encabezado">
+            <p>Simulación de la Secuencia 4 (Ciencia de Datos): elige un perfil de usuario y descubre qué le muestra el algoritmo — y qué NO le muestra — mismo concepto que el filtro burbuja de la Actividad 4.3 "El reclutador robot".</p>
+          </div>
 
-      <div class="filtro-burbuja-widget">
-        <div id="filtro-burbuja-perfiles" class="filtro-burbuja-widget__perfiles" role="group" aria-label="Elige un perfil de usuario"></div>
+          <div class="filtro-burbuja-widget">
+            <div id="filtro-burbuja-perfiles" class="filtro-burbuja-widget__perfiles" role="group" aria-label="Elige un perfil de usuario"></div>
 
-        <button type="button" id="filtro-burbuja-confirmar" class="boton-primario filtro-burbuja-widget__confirmar" disabled>▶️ Ver mi feed</button>
+            <button type="button" id="filtro-burbuja-confirmar" class="boton-primario filtro-burbuja-widget__confirmar" disabled>▶️ Ver mi feed</button>
 
-        <div id="filtro-burbuja-chips" class="filtro-burbuja-widget__chips" hidden></div>
+            <div id="filtro-burbuja-chips" class="filtro-burbuja-widget__chips" hidden></div>
 
-        <!-- aria-live="off" a propósito (no "polite"): 15 posts se
-             revelan uno por uno cada ~175ms, y anunciarlos todos sería
-             ruido inmanejable para un lector de pantalla. El resumen
-             final de abajo SÍ es aria-live="polite" — es el momento que
-             de verdad importa anunciar. -->
-        <div id="filtro-burbuja-feed" class="filtro-burbuja-widget__feed" aria-live="off"></div>
+            <!-- aria-live="off" a propósito (no "polite"): 15 posts se
+                 revelan uno por uno cada ~175ms, y anunciarlos todos sería
+                 ruido inmanejable para un lector de pantalla. El resumen
+                 final de abajo SÍ es aria-live="polite" — es el momento que
+                 de verdad importa anunciar. -->
+            <div id="filtro-burbuja-feed" class="filtro-burbuja-widget__feed" aria-live="off"></div>
 
-        <div id="filtro-burbuja-resumen" class="filtro-burbuja-widget__resumen" aria-live="polite" hidden></div>
+            <div id="filtro-burbuja-resumen" class="filtro-burbuja-widget__resumen" aria-live="polite" hidden></div>
 
-        <button type="button" id="filtro-burbuja-reiniciar" class="boton-secundario filtro-burbuja-widget__reiniciar" hidden>🔄 Probar con otro perfil</button>
+            <button type="button" id="filtro-burbuja-reiniciar" class="boton-secundario filtro-burbuja-widget__reiniciar" hidden>🔄 Probar con otro perfil</button>
 
-        <!-- Se muestra sola la primera vez que se completan los 15 posts
-             (no hace falta esperar a que pruebe varios perfiles, ver
-             activarFiltroBurbuja) — nunca se oculta de nuevo. -->
-        <div id="filtro-burbuja-reflexion" class="filtro-burbuja-widget__reflexion" hidden>
-          <p class="filtro-burbuja-widget__reflexion-emoji" aria-hidden="true">💡</p>
-          <p class="filtro-burbuja-widget__reflexion-pregunta">¿Qué posts NO vio tu usuario? ¿Qué información le faltó? ¿Eso es bueno o malo?</p>
-          <div class="campo-formulario">
-            <label for="filtro-burbuja-reflexion-texto">Tu respuesta (opcional — no se guarda, es solo para pensar)</label>
-            <textarea id="filtro-burbuja-reflexion-texto" rows="4" placeholder="Escribe tu reflexión aquí…"></textarea>
+            <!-- Se muestra sola la primera vez que se completan los 15 posts
+                 (no hace falta esperar a que pruebe varios perfiles, ver
+                 activarFiltroBurbuja) — nunca se oculta de nuevo. -->
+            <div id="filtro-burbuja-reflexion" class="filtro-burbuja-widget__reflexion" hidden>
+              <p class="filtro-burbuja-widget__reflexion-emoji" aria-hidden="true">💡</p>
+              <p class="filtro-burbuja-widget__reflexion-pregunta">¿Qué posts NO vio tu usuario? ¿Qué información le faltó? ¿Eso es bueno o malo?</p>
+              <div class="campo-formulario">
+                <label for="filtro-burbuja-reflexion-texto">Tu respuesta (opcional — no se guarda, es solo para pensar)</label>
+                <textarea id="filtro-burbuja-reflexion-texto" rows="4" placeholder="Escribe tu reflexión aquí…"></textarea>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </details>
     </section>
 
     <!-- ===================== APLICA TUS CONOCIMIENTOS ===================== -->
@@ -307,14 +321,21 @@
          Fase 12) y el reto en sí (gated por sesión+grupo, mismo componente
          que #progreso-sin-perfil de progreso.html). -->
     <section id="aplica-tus-conocimientos" class="seccion seccion--alterna" data-indice="Reto">
-      <div class="seccion__encabezado">
-        <h2>🏆 Aplica tus conocimientos</h2>
-        <p>Este trimestre hay un reto de 3 partes, una por cada secuencia que ya vieron en clase. Si todo el grupo lo resuelve correctamente, tu profesor desbloquea 3 temas visuales nuevos para todo el grupo. El reto se resuelve en persona con tu profesor — aquí solo se muestra el planteamiento, nunca la respuesta.</p>
-      </div>
+      <details class="plegable plegable--trabajos">
+        <summary class="plegable__resumen">
+          <h2>🏆 Aplica tus conocimientos</h2>
+          <span class="plegable__linea">Reto de 3 partes para desbloquear temas visuales.</span>
+        </summary>
+        <div class="plegable__cuerpo">
+          <div class="seccion__encabezado">
+            <p>Este trimestre hay un reto de 3 partes, una por cada secuencia que ya vieron en clase. Si todo el grupo lo resuelve correctamente, tu profesor desbloquea 3 temas visuales nuevos para todo el grupo. El reto se resuelve en persona con tu profesor — aquí solo se muestra el planteamiento, nunca la respuesta.</p>
+          </div>
 
-      <div id="aplica-conocimientos-temas" class="aplica-conocimientos-temas" aria-live="polite"></div>
+          <div id="aplica-conocimientos-temas" class="aplica-conocimientos-temas" aria-live="polite"></div>
 
-      <div id="aplica-conocimientos-reto" class="aplica-conocimientos-reto" aria-live="polite"></div>
+          <div id="aplica-conocimientos-reto" class="aplica-conocimientos-reto" aria-live="polite"></div>
+        </div>
+      </details>
     </section>
 
     <!-- Barra lateral de Trabajos (opción G): ≥1100px va a la derecha (rejilla de
