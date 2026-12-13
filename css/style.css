@@ -16932,7 +16932,8 @@ button.badge-estado {
    CSS que corre en paralelo sobre esos mismos elementos.
    ========================================================= */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  /* Solo pantalla: al imprimir, lo que no se haya visto saldría con opacidad 0. */
+  @media screen and (prefers-reduced-motion: no-preference) {
 
     /* Solo opacidad a propósito: con transform, los saltos a #ancla calculan
        la posición con la sección todavía desplazada y al llegar se pasan
