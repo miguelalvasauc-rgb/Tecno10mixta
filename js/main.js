@@ -7809,6 +7809,98 @@ function sostenerAnclaEnCarga() {
 // Proyectos 3°E (viven en sus propios renders).
 const trabajosPintados = { tarea: [], actividad: [], proyecto: [] };
 
+// Cambio E1 (solo la vista de Trabajos, hoy T2): reorganiza la tarjeta que
+// renderizarTareas/Actividades/Proyectos ya construyeron. Sin #vista-trabajos
+// (T1 y T3) no toca nada.
+const ETIQUETA_TIPO_TRABAJO = { tarea: "Tarea", actividad: "Actividad", proyecto: "Proyecto" };
+
+// "Vence lun 7 dic", "Vence hoy · mar 1 dic", "Venció mar 1 dic"; ya entregado,
+// "Fecha: lun 7 dic". Sin grupo definido se muestran las dos fechas.
+function textoFechaTarjeta(tipo, item) {
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : grupoActual;
+  const valor = tipo === "actividad" ? item.fecha : item.fechaEntrega;
+  const entregado = Boolean(perfil) && itemEstaCompletado(tipo, item.id);
+  if (typeof valor !== "string" && grupo !== "3C" && grupo !== "3E") {
+    return (entregado ? "Fecha: " : "Vence ") + resolverFechaItem(valor, grupo);
+  }
+  const iso = fechaLimiteISO(tipo, item, grupo);
+  if (!iso) return "Sin fecha";
+  const corta = new Date(iso + "T00:00:00")
+    .toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" })
+    .replace(",", "")
+    .replace(" de ", " ");
+  if (entregado) return "Fecha: " + corta;
+  if (iso === formatearClaveFecha(new Date())) return "Vence hoy · " + corta;
+  return (itemEstaVencido(tipo, item, grupo) ? "Venció " : "Vence ") + corta;
+}
+
+function armarTarjetaVistaTrabajos(tarjeta, tipo, item) {
+  if (!document.getElementById("vista-trabajos")) return;
+  tarjeta.classList.add("tarjeta--vista");
+
+  // Etiquetas: tipo y "S4 · Tema N". "Todos" sobra; el formato pasa a la fecha.
+  const cabecera = tarjeta.querySelector(".tarjeta__cabecera");
+  if (item.grupo === "todos") cabecera.querySelector(".badge-grupo")?.remove();
+  cabecera.querySelector(".badge-formato:not(.badge-tema)")?.remove();
+  const etiquetaTipo = document.createElement("span");
+  etiquetaTipo.className = "badge-formato";
+  etiquetaTipo.textContent = ETIQUETA_TIPO_TRABAJO[tipo];
+  cabecera.querySelector("h3").after(etiquetaTipo);
+
+  const digital = item.formatoEntrega === "digital";
+  const iconoFormato = document.createElement("span");
+  iconoFormato.setAttribute("aria-hidden", "true");
+  iconoFormato.textContent = digital ? "💻" : "✍️";
+  tarjeta
+    .querySelector(":scope > summary > .tarjeta__fecha")
+    .replaceChildren(textoFechaTarjeta(tipo, item) + " · ", iconoFormato, digital ? " Digital" : " Físico");
+
+  // Botones (Entregar lo agrega después agregarBotonEntregar).
+  const acciones = document.createElement("div");
+  acciones.className = "tarjeta__acciones";
+  const instruccionesUrl = tarjeta.querySelector(":scope > .enlace-instrucciones");
+  if (instruccionesUrl) acciones.appendChild(instruccionesUrl);
+  const detalle = tarjeta.querySelector(":scope > .boton-ver-detalle");
+  if (detalle) {
+    detalle.textContent = "Instrucciones";
+    acciones.appendChild(detalle);
+  }
+  const archivos = Array.from(tarjeta.querySelectorAll(":scope > .enlace-descarga"));
+  tarjeta.appendChild(acciones);
+
+  const tema = (DATOS_TEMARIO[TRIMESTRE_ACTUAL] || []).find((t) => t.id === item.temaId);
+  if (tema) {
+    const repaso = document.createElement("a");
+    repaso.className = "panel-progreso__enlace tarjeta__repaso";
+    repaso.href = "trimestre-" + TRIMESTRE_ACTUAL + ".html#" + tema.id;
+    repaso.textContent = "Repasa el tema: " + tema.titulo;
+    tarjeta.appendChild(repaso);
+  }
+
+  if (archivos.length) {
+    const material = document.createElement("div");
+    material.className = "tarjeta__material";
+    material.setAttribute("role", "group");
+    material.setAttribute("aria-label", "Material");
+    const titulo = document.createElement("p");
+    titulo.className = "tarjeta__material-titulo";
+    titulo.setAttribute("aria-hidden", "true");
+    titulo.textContent = "Material";
+    material.append(titulo, ...archivos);
+    tarjeta.appendChild(material);
+  }
+}
+
+// Nota de la tarjeta vencida; idempotente.
+function agregarAvisoVencido(tarjeta) {
+  if (tarjeta.querySelector(":scope > .tarjeta__aviso-vencido")) return;
+  const nota = document.createElement("p");
+  nota.className = "tarjeta__aviso-vencido";
+  nota.textContent = "Aunque haya vencido, todavía puedes entregarlo. Si ya enviaste, puede tardar en verse: recarga la página para comprobarlo.";
+  tarjeta.appendChild(nota);
+}
+
 async function renderizarTareas() {
   const contenedor = document.getElementById("contenedor-tareas");
   if (!contenedor) return;
@@ -7943,6 +8035,7 @@ async function renderizarTareas() {
       // completo del filtro de grupo. En el <summary> para que el estado se
       // vea también con la tarjeta cerrada (A2-2e).
       resumenTarjeta.appendChild(crearChecklistProgreso("tarea", item, tarjeta));
+      armarTarjetaVistaTrabajos(tarjeta, "tarea", item);
 
       cuadriculaGrupo.appendChild(tarjeta);
     });
@@ -8318,6 +8411,7 @@ async function renderizarActividades() {
       // Indicador de progreso personal, mismo patrón que en Tareas (ver
       // progresoCache): en el <summary> (A2-2e).
       resumenTarjeta.appendChild(crearChecklistProgreso("actividad", item, tarjeta));
+      armarTarjetaVistaTrabajos(tarjeta, "actividad", item);
 
       cuadriculaGrupo.appendChild(tarjeta);
     });
@@ -8498,6 +8592,7 @@ async function renderizarProyectos() {
       // general y no del alumno. En el <summary> para que el estado se vea
       // también con la tarjeta cerrada (A2-2e).
       resumenTarjeta.appendChild(crearChecklistProgreso("proyecto", item, tarjeta));
+      armarTarjetaVistaTrabajos(tarjeta, "proyecto", item);
 
       cuadriculaGrupo.appendChild(tarjeta);
     });
@@ -14292,6 +14387,7 @@ function pintarContadoresTrabajos() {
       // Botón Entregar en toda tarjeta Por hacer o Vencida (no en Entregadas),
       // solo en las páginas que traen el panel (hoy T2).
       if (conPanelEntrega && estado !== "entregado") agregarBotonEntregar(tarjeta, tipo, item);
+      if (tarjeta.classList.contains("tarjeta--vista") && estado === "vencido") agregarAvisoVencido(tarjeta);
     });
   });
 
@@ -15231,14 +15327,16 @@ function pintarVistaTrabajos() {
 // quedan con dos botones. Arriba de los botones que ya tiene la tarjeta
 // (instrucciones, material, hojas, Ver detalles); sin ninguno, al final.
 function agregarBotonEntregar(tarjeta, tipo, item) {
-  if (tarjeta.querySelector(":scope > .tarjeta__entregar")) return;
+  if (tarjeta.querySelector(".tarjeta__entregar")) return;
   const entregar = document.createElement("a");
   entregar.className = "boton-primario boton-primario--principal tarjeta__entregar";
   entregar.href = "#entrega";
   entregar.dataset.panelEntrega = tipo + ":" + item.id;
   entregar.setAttribute("aria-haspopup", "dialog");
   entregar.textContent = "Entregar";
-  tarjeta.insertBefore(entregar, tarjeta.querySelector(":scope > a, :scope > button"));
+  const acciones = tarjeta.querySelector(":scope > .tarjeta__acciones");
+  if (acciones) acciones.prepend(entregar);
+  else tarjeta.insertBefore(entregar, tarjeta.querySelector(":scope > a, :scope > button"));
 }
 
 // A2-2e: en las prácticas solo se abre sola la tarjeta del trabajo más
@@ -15276,12 +15374,7 @@ function abrirTrabajoProximo() {
 
     agregarBotonEntregar(tarjeta, tipo, item);
 
-    if (estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo) === "vencido") {
-      const nota = document.createElement("p");
-      nota.className = "tarjeta__aviso-vencido";
-      nota.textContent = "Aunque haya vencido, todavía puedes entregarlo. Si ya enviaste, puede tardar en verse: recarga la página para comprobarlo.";
-      tarjeta.appendChild(nota);
-    }
+    if (estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo) === "vencido") agregarAvisoVencido(tarjeta);
   }
 
   if (TRIMESTRE_ACTUAL === "1") {

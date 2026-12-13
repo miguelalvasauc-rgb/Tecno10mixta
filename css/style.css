@@ -6540,6 +6540,50 @@ summary {
   color: var(--color-texto-suave);
 }
 
+/* E1: tarjeta de la vista de Trabajos (.tarjeta--vista la pone
+   armarTarjetaVistaTrabajos(), así que T1 y T3 no cambian). Las etiquetas van
+   arriba del título; el título sigue primero en el DOM para el lector. */
+.tarjeta--vista .tarjeta__cabecera > h3 {
+  order: 1;
+}
+
+.tarjeta__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+
+.tarjeta__acciones > a,
+.tarjeta__acciones > button {
+  align-self: stretch;
+  justify-content: center;
+  margin-top: 0;
+  min-height: 44px;
+}
+
+.tarjeta__repaso {
+  align-self: flex-start;
+  min-height: 24px;
+}
+
+.tarjeta__material {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tarjeta p.tarjeta__material-titulo {
+  flex-basis: 100%;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.tarjeta__material > .enlace-descarga {
+  margin-top: 0;
+}
+
 /* ---------- Próximas fechas del trimestre (#proximas-fechas-trimestre
    en trimestre-1/2/3.html) ---------- */
 /* max-height/overflow-y: con los 21 items reales de un trimestre completo
