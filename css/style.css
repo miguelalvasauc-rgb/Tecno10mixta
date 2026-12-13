@@ -2392,6 +2392,23 @@ div.rubricas-grupo > .rubricas-grupo__resumen {
   display: none;
 }
 
+/* E3: el simulador va alineado a la izquierda, como Rúbricas y Reto (en el
+   resto del sitio .filtro-burbuja-widget va centrado). */
+.plegable--trabajos .filtro-burbuja-widget {
+  width: 100%;
+  margin-inline: 0;
+  align-items: flex-start;
+}
+
+/* E3: en la vista de Trabajos no se muestran barras ni conteos de avance (por
+   secuencia y por proyecto). El DOM se conserva: los grupos por secuencia, las
+   anclas, las columnas y la tarjeta próxima dependen de él. */
+#vista-trabajos ~ section :is(.tareas-grupo__resumen, .actividades-grupo__resumen, .proyectos-grupo__resumen) > :is([data-rol="conteo-grupo"], .barra-progreso),
+.tarjeta--vista > .barra-progreso,
+.tarjeta--vista > [data-rol="texto-avance-individual"] {
+  display: none;
+}
+
 @media print {
   .plegable--trabajos :is(.rubricas-grupo__panel, .tarjeta-rubrica__panel, .nivel-item__panel) {
     grid-template-rows: 1fr;
@@ -13614,6 +13631,10 @@ a.boton-secundario {
   max-width: 1180px;
   margin: 0 auto;
   padding: 1.5rem 1.5rem 0;
+}
+
+.aviso-progreso-trabajos:empty {
+  padding: 0;
 }
 
 /* Con <html data-estado-progreso> (cargando o error) lo que depende del

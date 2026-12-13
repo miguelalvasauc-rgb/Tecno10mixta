@@ -4763,6 +4763,17 @@ function pintarEstadoCargaProgreso() {
       avisoTrabajos.hidden = true;
     }
   }
+  // T2 no tiene resúmenes por sección: su "cargando" va en una región propia.
+  // En un reintento ya lo muestra el aviso de arriba.
+  const cargandoTrabajos = document.getElementById("cargando-progreso-trabajos");
+  if (cargandoTrabajos) {
+    if (estado === "cargando" && contenedorFocoReintento !== avisoTrabajos) {
+      mostrarEstadoCarga(cargandoTrabajos, "cargando");
+      cargandoTrabajos.firstElementChild.classList.add("estado-carga--compacto");
+    } else {
+      cargandoTrabajos.replaceChildren();
+    }
+  }
   if (enEspera) {
     ["tareas", "actividades", "proyectos"].forEach((sufijo) => {
       const resumen = document.getElementById("resumen-progreso-" + sufijo);
@@ -14285,6 +14296,48 @@ function activarBotonVolverArriba() {
 // calcular esto en cada pixel de desplazamiento. La marca visual (clase
 // .nav-link--activo) se aplica al enlace del menú aunque el menú esté
 // colapsado en móvil, así que ya aparece resaltado al abrirlo.
+// Deja la miga en "Trimestre N · Práctica", sin sección.
+function quitarMigaDeSeccion() {
+  const separador = document.getElementById("miga-separador-seccion");
+  const item = document.getElementById("miga-item-seccion");
+  if (!separador || !item) return;
+  separador.hidden = true;
+  item.hidden = true;
+  document.getElementById("miga-trimestre")?.setAttribute("aria-current", "page");
+}
+
+// La sección activa es la que contiene la línea de lectura, justo bajo las
+// barras fijas, medida en el momento. Fuera de toda sección, o sobre un
+// plegable de sección cerrado, no se nombra ninguna. El ResizeObserver cubre
+// abrir un plegable, cambiar de pestaña y los re-render.
+function activarMigaPorPosicion(secciones, marcarActivo) {
+  let pendiente = false;
+
+  function medir() {
+    pendiente = false;
+    const linea = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 16;
+    const actual = secciones.find((seccion) => {
+      if (seccion.offsetParent === null) return false;
+      const { top, bottom } = seccion.getBoundingClientRect();
+      return top <= linea && bottom > linea;
+    });
+    if (actual && !actual.querySelector(":scope > details.plegable:not([open])")) marcarActivo(actual);
+    else quitarMigaDeSeccion();
+  }
+
+  function programar() {
+    if (pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(medir);
+  }
+
+  window.addEventListener("scroll", programar, { passive: true });
+  window.addEventListener("resize", programar);
+  const main = document.getElementById("main-content");
+  if (main && typeof ResizeObserver !== "undefined") new ResizeObserver(programar).observe(main);
+  programar();
+}
+
 function activarResaltadoDeNavegacion() {
   if (typeof IntersectionObserver === "undefined") return;
 
@@ -14305,6 +14358,14 @@ function activarResaltadoDeNavegacion() {
       enlace.classList.toggle("nav-link--activo", enlace.getAttribute("href") === hrefActivo);
     });
     actualizarMigaDeSeccion(seccionActiva);
+  }
+
+  // E3: en Trabajos (T2) las secciones cerradas son tan bajas que el
+  // observador de abajo nombraba la vecina; ahí se mide la posición.
+  if (document.getElementById("vista-trabajos")) {
+    // Todas las secciones: la Burbuja y el Reto no están en las anclas de arriba.
+    activarMigaPorPosicion(Array.from(document.querySelectorAll("#main-content > section[id]")), marcarActivo);
+    return;
   }
 
   // La barra lateral y la barra inferior no ocupan espacio vertical en la

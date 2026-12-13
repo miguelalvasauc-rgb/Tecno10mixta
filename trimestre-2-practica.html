@@ -92,6 +92,9 @@
          regiones aria-live de abajo para que su role="alert" sea el único
          anuncio. -->
     <div id="aviso-progreso-trabajos" class="aviso-progreso-trabajos" hidden></div>
+    <!-- "Cargando tu progreso": región siempre presente (vacía no ocupa) para
+         que se anuncie al llenarse; la llena la misma función. -->
+    <div id="cargando-progreso-trabajos" class="aviso-progreso-trabajos" aria-live="polite"></div>
 
     <!-- Contadores de Trabajos (A2-2): Por hacer (incluye Vence hoy y los
          trabajos sin fecha), Entregado y Vencido de Tareas + Actividades +
@@ -131,38 +134,28 @@
 
     <!-- ===================== TAREAS ===================== -->
     <section id="tareas" class="seccion seccion--alterna" data-indice="Tareas">
-      <div class="seccion__encabezado">
+      <div class="seccion__encabezado sr-only">
         <h2 class="sr-only">Tareas</h2>
         <p>Trabajos individuales o en equipo con fecha de entrega.</p>
       </div>
-      <!-- Progreso personal: se calcula a partir de las marcas de "completada"
-           guardadas en localStorage en este navegador (ver checklist-tarea). -->
-      <div id="resumen-progreso-tareas" class="resumen-progreso" aria-live="polite"></div>
       <div id="contenedor-tareas" class="cuadricula" aria-live="polite"></div>
     </section>
 
     <!-- ===================== ACTIVIDADES ===================== -->
     <section id="actividades" class="seccion" data-indice="Actividades">
-      <div class="seccion__encabezado">
+      <div class="seccion__encabezado sr-only">
         <h2 class="sr-only">Actividades de clase</h2>
         <p>Ejercicios y dinámicas que se realizan durante la sesión.</p>
       </div>
-      <!-- Progreso personal: mismo patrón que en Tareas (ver claveProgreso
-           en js/main.js). -->
-      <div id="resumen-progreso-actividades" class="resumen-progreso" aria-live="polite"></div>
       <div id="contenedor-actividades" class="cuadricula" aria-live="polite"></div>
     </section>
 
     <!-- ===================== PROYECTOS ===================== -->
     <section id="proyectos" class="seccion seccion--alterna" data-indice="Proyectos">
-      <div class="seccion__encabezado">
+      <div class="seccion__encabezado sr-only">
         <h2 class="sr-only">Proyectos</h2>
         <p>Proyectos en curso durante el trimestre.</p>
       </div>
-      <!-- Progreso personal: mismo patrón que en Tareas/Actividades (ver
-           claveProgreso en js/main.js). Es independiente del "avance"
-           estático de cada proyecto, que sigue viniendo de DATOS_PROYECTOS. -->
-      <div id="resumen-progreso-proyectos" class="resumen-progreso" aria-live="polite"></div>
       <div id="contenedor-proyectos" class="cuadricula" aria-live="polite"></div>
     </section>
 
