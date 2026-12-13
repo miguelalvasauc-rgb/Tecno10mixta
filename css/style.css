@@ -2193,6 +2193,20 @@ a {
   padding: 1.25rem 1.5rem 0;
 }
 
+/* E2: "Ver leyenda", enlace discreto bajo las pestañas de tipo (T2). */
+.trabajos-leyenda {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  text-align: right;
+  font-size: var(--tamano-fuente-secundario);
+}
+
+.trabajos-leyenda > a {
+  display: inline-block;
+  padding: 0.5rem 0; /* >= 24 px de objetivo táctil */
+}
+
 .tabs-trabajos__lista {
   display: flex;
   gap: 0.25rem;

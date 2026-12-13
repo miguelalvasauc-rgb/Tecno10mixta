@@ -127,52 +127,13 @@
          una sección a la vez (clase .seccion--oculta-por-tipo, no [hidden]: ese
          lo usa el filtro de estado de A2). -->
     <div id="vista-trabajos" class="tabs-trabajos"></div>
+    <p class="trabajos-leyenda"><a href="progreso.html#leyenda-estados" class="panel-progreso__enlace">Ver leyenda →</a></p>
 
     <!-- ===================== TAREAS ===================== -->
     <section id="tareas" class="seccion seccion--alterna" data-indice="Tareas">
-      <!-- Guía de bolsillo de S5: apartado ÚNICO (ya no va como botón en cada
-           tarea/actividad/proyecto de S5). Estático y fuera de
-           #contenedor-tareas: el re-render por grupo no lo duplica ni lo
-           oculta, y no depende de que el grupo de S5 esté abierto. Va arriba
-           del encabezado de Tareas, antes de cualquier pieza de S5. Reusa la
-           caja de .entrega__instrucciones y el botón .enlace-descarga. -->
-      <div class="entrega__instrucciones guia-bolsillo-s5">
-        <h3>📘 Guía de bolsillo de Excel</h3>
-        <p>Es la misma guía para todos, con 6 hojas y lo que más vas a usar en la Secuencia 5: las partes de la pantalla de Excel, cómo guardar y encontrar tu archivo, dar formato, ordenar y filtrar datos, fórmulas y funciones, gráficas, qué hacer si sale un error y qué revisar antes de entregar. No cambia de una actividad a otra.</p>
-        <p>Ya no se puede usar el celular en la escuela, así que ten la guía a la mano de una de estas dos formas:</p>
-        <ul>
-          <li>🖨️ <strong>Impresa:</strong> puedes imprimir solo las hojas que necesites o copiarlas en tu cuaderno.</li>
-          <li>💾 <strong>En tu USB:</strong> llévala junto con el libro de Excel de la actividad (los descargas en esta misma página) y ábrela en la computadora mientras trabajas.</li>
-        </ul>
-        <p>Elige la que te resulte más cómoda. Al terminar en el taller, guarda tu archivo en la USB y súbelo al formulario de entrega.</p>
-        <a href="assets/Trabajos/Alumno/Guia_de_bolsillo_Excel_S5.pdf" class="enlace-descarga" target="_blank" rel="noopener noreferrer" aria-label="Descargar guía de bolsillo (PDF), 6 hojas">📘 Descargar guía de bolsillo (PDF)</a>
-      </div>
-      <!-- Materiales de S6: apartado ÚNICO, mismo criterio que la guía de S5
-           (estático, fuera de #contenedor-tareas, mismas clases). El
-           simulador, las tarjetas y el anexo NO van como botón en cada
-           pieza de S6; la hoja de cada pieza sí (hojaAlumno en main.js).
-           "materiales-s6" solo identifica el bloque: no tiene CSS. -->
-      <div class="entrega__instrucciones materiales-s6">
-        <h3>🛡️ Materiales de la Secuencia 6</h3>
-        <p>Son los mismos para todos y se usan en varias piezas de la Secuencia 6:</p>
-        <ul>
-          <li>📧 <strong>Simulador "Detective de phishing":</strong> 8 correos ficticios para decidir si son phishing o reales. Es para la Actividad 6.1 y funciona sin conexión. Al terminar, tu maestro revisa tu hoja o tu pantalla y te da un código del día que anotas en tu hoja.</li>
-          <li>🖨️ <strong>Tarjetas de correos:</strong> los mismos 8 correos para imprimir, por si no usas el simulador en la Actividad 6.1.</li>
-          <li>📊 <strong>Laboratorio de contraseñas:</strong> libro de Excel para la Actividad 6.2 y la Tarea T6.2.</li>
-          <li>📚 <strong>Anexo de hallazgos y casos:</strong> las Hojas de hallazgos y la Hoja de casos del proyecto; la Hoja de casos también se usa en la Tarea T6.3.</li>
-        </ul>
-        <p>El taller no tiene internet: tu maestro copia los archivos a las computadoras. Para trabajar en casa, descárgalos aquí. Recuerda que los celulares no se pueden usar en la escuela.</p>
-        <p>⚠️ <strong>Regla de la Secuencia 6:</strong> nunca escribas una contraseña real. Usa solo contraseñas de ejemplo.</p>
-        <a href="assets/Trabajos/Alumno/Detective_de_phishing.html" class="enlace-descarga" download aria-label="Descargar el simulador Detective de phishing (archivo HTML que funciona sin conexión), para la Actividad 6.1">📧 Simulador "Detective de phishing" (.html)</a>
-        <a href="assets/Trabajos/Alumno/6.1_Tarjetas_de_correos_impresas.pdf" class="enlace-descarga" target="_blank" rel="noopener noreferrer" aria-label="Descargar las tarjetas de correos para imprimir (PDF), para la Actividad 6.1">🖨️ Tarjetas de correos para imprimir (.pdf)</a>
-        <a href="assets/Trabajos/Alumno/6.2_Laboratorio_de_contrasenas_Alumno.xlsx" class="enlace-descarga" target="_blank" rel="noopener noreferrer" aria-label="Descargar el laboratorio de contraseñas (libro de Excel), para la Actividad 6.2 y la Tarea T6.2">📊 Laboratorio de contraseñas (.xlsx)</a>
-        <a href="assets/Trabajos/Alumno/P6_Anexo_Hallazgos_y_Casos.pdf" class="enlace-descarga" target="_blank" rel="noopener noreferrer" aria-label="Descargar el anexo de hallazgos y casos (PDF), para el proyecto y la Tarea T6.3">📚 Anexo de hallazgos y casos (.pdf)</a>
-        <a href="assets/Trabajos/Alumno/P6_Anexo_Hallazgos_y_Casos.docx" class="enlace-descarga" target="_blank" rel="noopener noreferrer" aria-label="Descargar el anexo de hallazgos y casos (Word), para el proyecto y la Tarea T6.3">📚 Anexo de hallazgos y casos (.docx)</a>
-      </div>
       <div class="seccion__encabezado">
-        <h2>Tareas</h2>
+        <h2 class="sr-only">Tareas</h2>
         <p>Trabajos individuales o en equipo con fecha de entrega.</p>
-        <p class="seccion__nota-leyenda">¿No sabes qué significan los íconos de tu progreso? <a href="progreso.html#leyenda-estados" class="panel-progreso__enlace">Ver leyenda →</a></p>
       </div>
       <!-- Progreso personal: se calcula a partir de las marcas de "completada"
            guardadas en localStorage en este navegador (ver checklist-tarea). -->
@@ -183,7 +144,7 @@
     <!-- ===================== ACTIVIDADES ===================== -->
     <section id="actividades" class="seccion" data-indice="Actividades">
       <div class="seccion__encabezado">
-        <h2>Actividades de clase</h2>
+        <h2 class="sr-only">Actividades de clase</h2>
         <p>Ejercicios y dinámicas que se realizan durante la sesión.</p>
       </div>
       <!-- Progreso personal: mismo patrón que en Tareas (ver claveProgreso
@@ -195,7 +156,7 @@
     <!-- ===================== PROYECTOS ===================== -->
     <section id="proyectos" class="seccion seccion--alterna" data-indice="Proyectos">
       <div class="seccion__encabezado">
-        <h2>Proyectos</h2>
+        <h2 class="sr-only">Proyectos</h2>
         <p>Proyectos en curso durante el trimestre.</p>
       </div>
       <!-- Progreso personal: mismo patrón que en Tareas/Actividades (ver
@@ -205,40 +166,106 @@
       <div id="contenedor-proyectos" class="cuadricula" aria-live="polite"></div>
     </section>
 
+    <!-- ===================== GUÍA DE BOLSILLO (S5) ===================== -->
+    <section id="guia-bolsillo" class="seccion" data-indice="Guía">
+      <details class="plegable plegable--trabajos">
+        <summary class="plegable__resumen">
+          <h2>📘 Guía de bolsillo de Excel</h2>
+          <span class="plegable__linea">La misma guía para todos, para la Secuencia 5.</span>
+        </summary>
+        <div class="plegable__cuerpo">
+          <!-- Guía de bolsillo de S5: apartado ÚNICO (ya no va como botón en cada
+               tarea/actividad/proyecto de S5). Estático y fuera de
+               #contenedor-tareas: el re-render por grupo no lo duplica ni lo
+               oculta, y no depende de que el grupo de S5 esté abierto. Va arriba
+               del encabezado de Tareas, antes de cualquier pieza de S5. Reusa la
+               caja de .entrega__instrucciones y el botón .enlace-descarga. -->
+          <div class="entrega__instrucciones guia-bolsillo-s5">
+            <p>Es la misma guía para todos, con 6 hojas y lo que más vas a usar en la Secuencia 5: las partes de la pantalla de Excel, cómo guardar y encontrar tu archivo, dar formato, ordenar y filtrar datos, fórmulas y funciones, gráficas, qué hacer si sale un error y qué revisar antes de entregar. No cambia de una actividad a otra.</p>
+            <p>Ya no se puede usar el celular en la escuela, así que ten la guía a la mano de una de estas dos formas:</p>
+            <ul>
+              <li>🖨️ <strong>Impresa:</strong> puedes imprimir solo las hojas que necesites o copiarlas en tu cuaderno.</li>
+              <li>💾 <strong>En tu USB:</strong> llévala junto con el libro de Excel de la actividad (los descargas en esta misma página) y ábrela en la computadora mientras trabajas.</li>
+            </ul>
+            <p>Elige la que te resulte más cómoda. Al terminar en el taller, guarda tu archivo en la USB y súbelo al formulario de entrega.</p>
+            <a href="assets/Trabajos/Alumno/Guia_de_bolsillo_Excel_S5.pdf" class="enlace-descarga" target="_blank" rel="noopener noreferrer" aria-label="Descargar guía de bolsillo (PDF), 6 hojas">📘 Descargar guía de bolsillo (PDF)</a>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ===================== MATERIALES DE LA SECUENCIA 6 ===================== -->
+    <section id="materiales-s6" class="seccion seccion--alterna" data-indice="Materiales S6">
+      <details class="plegable plegable--trabajos">
+        <summary class="plegable__resumen">
+          <h2>🛡️ Materiales de la Secuencia 6</h2>
+          <span class="plegable__linea">Simulador, tarjetas, laboratorio y anexos.</span>
+        </summary>
+        <div class="plegable__cuerpo">
+          <!-- Materiales de S6: apartado ÚNICO, mismo criterio que la guía de S5
+               (estático, fuera de #contenedor-tareas, mismas clases). El
+               simulador, las tarjetas y el anexo NO van como botón en cada
+               pieza de S6; la hoja de cada pieza sí (hojaAlumno en main.js).
+               "materiales-s6" solo identifica el bloque: no tiene CSS. -->
+          <div class="entrega__instrucciones materiales-s6">
+            <p>Son los mismos para todos y se usan en varias piezas de la Secuencia 6:</p>
+            <ul>
+              <li>📧 <strong>Simulador "Detective de phishing":</strong> 8 correos ficticios para decidir si son phishing o reales. Es para la Actividad 6.1 y funciona sin conexión. Al terminar, tu maestro revisa tu hoja o tu pantalla y te da un código del día que anotas en tu hoja.</li>
+              <li>🖨️ <strong>Tarjetas de correos:</strong> los mismos 8 correos para imprimir, por si no usas el simulador en la Actividad 6.1.</li>
+              <li>📊 <strong>Laboratorio de contraseñas:</strong> libro de Excel para la Actividad 6.2 y la Tarea T6.2.</li>
+              <li>📚 <strong>Anexo de hallazgos y casos:</strong> las Hojas de hallazgos y la Hoja de casos del proyecto; la Hoja de casos también se usa en la Tarea T6.3.</li>
+            </ul>
+            <p>El taller no tiene internet: tu maestro copia los archivos a las computadoras. Para trabajar en casa, descárgalos aquí. Recuerda que los celulares no se pueden usar en la escuela.</p>
+            <p>⚠️ <strong>Regla de la Secuencia 6:</strong> nunca escribas una contraseña real. Usa solo contraseñas de ejemplo.</p>
+            <a href="assets/Trabajos/Alumno/Detective_de_phishing.html" class="enlace-descarga" download aria-label="Descargar el simulador Detective de phishing (archivo HTML que funciona sin conexión), para la Actividad 6.1">📧 Simulador "Detective de phishing" (.html)</a>
+            <a href="assets/Trabajos/Alumno/6.1_Tarjetas_de_correos_impresas.pdf" class="enlace-descarga" target="_blank" rel="noopener noreferrer" aria-label="Descargar las tarjetas de correos para imprimir (PDF), para la Actividad 6.1">🖨️ Tarjetas de correos para imprimir (.pdf)</a>
+            <a href="assets/Trabajos/Alumno/6.2_Laboratorio_de_contrasenas_Alumno.xlsx" class="enlace-descarga" target="_blank" rel="noopener noreferrer" aria-label="Descargar el laboratorio de contraseñas (libro de Excel), para la Actividad 6.2 y la Tarea T6.2">📊 Laboratorio de contraseñas (.xlsx)</a>
+            <a href="assets/Trabajos/Alumno/P6_Anexo_Hallazgos_y_Casos.pdf" class="enlace-descarga" target="_blank" rel="noopener noreferrer" aria-label="Descargar el anexo de hallazgos y casos (PDF), para el proyecto y la Tarea T6.3">📚 Anexo de hallazgos y casos (.pdf)</a>
+            <a href="assets/Trabajos/Alumno/P6_Anexo_Hallazgos_y_Casos.docx" class="enlace-descarga" target="_blank" rel="noopener noreferrer" aria-label="Descargar el anexo de hallazgos y casos (Word), para el proyecto y la Tarea T6.3">📚 Anexo de hallazgos y casos (.docx)</a>
+          </div>
+        </div>
+      </details>
+    </section>
+
     <!-- ===================== ENTREGA DE TRABAJOS ===================== -->
     <section id="entrega" class="seccion" data-indice="Entrega">
-      <div class="seccion__encabezado">
-        <h2>Entrega de trabajos</h2>
-      </div>
-      <!-- Carnet de entregas T2: apartado ÚNICO, estático (mismo criterio
-           que la guía de S5 y los materiales de S6: fuera de
-           #contenedor-tareas, mismas clases). "carnet-entregas" solo
-           identifica el bloque: no tiene CSS. -->
-      <div id="carnet-entregas" class="entrega__instrucciones carnet-entregas">
-        <h3>🪪 Carnet de entregas</h3>
-        <p>Imprímelo al 100 % por ambos lados. El sello no sustituye el formulario.</p>
-        <a href="assets/Trabajos/Alumno/Carnet_de_entregas_T2.pdf" class="enlace-descarga" download aria-label="Descargar carnet de entregas del Trimestre 2 (PDF, 115 KB)">🪪 Descargar carnet (PDF, 115 KB)</a>
-        <a href="assets/Trabajos/Alumno/Carnet_de_entregas_T2.docx" class="enlace-descarga" download aria-label="Descargar carnet de entregas del Trimestre 2 (Word, 11 KB)">🪪 Descargar carnet (Word, 11 KB)</a>
-      </div>
-      <div class="entrega__formulario">
-        <div class="entrega__instrucciones">
-          <h3>📤 Antes de enviar, verifica:</h3>
-          <ol>
-            <li><strong>Inicia sesión</strong> en el sitio (botón Perfil) para ver tu progreso.</li>
-            <li><strong>Formatos:</strong> PDF, Word, Excel, PowerPoint o foto de tu cuaderno (si el profesor lo indica).</li>
-            <li>Si ya enviaste, <strong>recarga la página para comprobarlo</strong>; puede no ser inmediato.</li>
-          </ol>
+      <details class="plegable plegable--trabajos">
+        <summary class="plegable__resumen">
+          <h2>Entrega de trabajos</h2>
+          <span class="plegable__linea">Carnet de entregas y formulario para enviar tu trabajo.</span>
+        </summary>
+        <div class="plegable__cuerpo">
+          <!-- Carnet de entregas T2: apartado ÚNICO, estático (mismo criterio
+               que la guía de S5 y los materiales de S6: fuera de
+               #contenedor-tareas, mismas clases). "carnet-entregas" solo
+               identifica el bloque: no tiene CSS. -->
+          <div id="carnet-entregas" class="entrega__instrucciones carnet-entregas">
+            <h3>🪪 Carnet de entregas</h3>
+            <p>Imprímelo al 100 % por ambos lados. El sello no sustituye el formulario.</p>
+            <a href="assets/Trabajos/Alumno/Carnet_de_entregas_T2.pdf" class="enlace-descarga" download aria-label="Descargar carnet de entregas del Trimestre 2 (PDF, 115 KB)">🪪 Descargar carnet (PDF, 115 KB)</a>
+            <a href="assets/Trabajos/Alumno/Carnet_de_entregas_T2.docx" class="enlace-descarga" download aria-label="Descargar carnet de entregas del Trimestre 2 (Word, 11 KB)">🪪 Descargar carnet (Word, 11 KB)</a>
+          </div>
+          <div class="entrega__formulario">
+            <div class="entrega__instrucciones">
+              <h3>📤 Antes de enviar, verifica:</h3>
+              <ol>
+                <li><strong>Inicia sesión</strong> en el sitio (botón Perfil) para ver tu progreso.</li>
+                <li><strong>Formatos:</strong> PDF, Word, Excel, PowerPoint o foto de tu cuaderno (si el profesor lo indica).</li>
+                <li>Si ya enviaste, <strong>recarga la página para comprobarlo</strong>; puede no ser inmediato.</li>
+              </ol>
+            </div>
+            <a
+              href="https://forms.gle/KiRgS6gvhHJvenTK8"
+              class="enlace-instrucciones"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-describedby="entrega-ayuda"
+            >Entregar mi trabajo</a>
+            <p class="entrega__nota" id="entrega-ayuda">Se abre Google Forms en otra pestaña.</p>
+            <p class="entrega__nota">Necesitas iniciar sesión con tu cuenta de Google para poder subir tu archivo.</p>
+          </div>
         </div>
-        <a
-          href="https://forms.gle/KiRgS6gvhHJvenTK8"
-          class="enlace-instrucciones"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-describedby="entrega-ayuda"
-        >Entregar mi trabajo</a>
-        <p class="entrega__nota" id="entrega-ayuda">Se abre Google Forms en otra pestaña.</p>
-        <p class="entrega__nota">Necesitas iniciar sesión con tu cuenta de Google para poder subir tu archivo.</p>
-      </div>
+      </details>
     </section>
 
     <!-- ===================== RÚBRICAS ===================== -->
@@ -411,6 +438,21 @@
       <a class="atajo-fila" href="#aplica-tus-conocimientos">
         <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/></svg></span>
         <span class="atajo-fila__nombre">Reto</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#guia-bolsillo">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/></svg></span>
+        <span class="atajo-fila__nombre">Guía de bolsillo</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#materiales-s6">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3 4 6v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <span class="atajo-fila__nombre">Materiales S6</span>
+        <span class="atajo-fila__flecha" aria-hidden="true">›</span>
+      </a>
+      <a class="atajo-fila" href="#entrega">
+        <span class="atajo-fila__icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.5-1.5 1.600-2.200 3-2.200s2.500.700 3 2.200M14 10h4M14 14h4"/></svg></span>
+        <span class="atajo-fila__nombre">Carnet y entrega</span>
         <span class="atajo-fila__flecha" aria-hidden="true">›</span>
       </a>
       </nav>

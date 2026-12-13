@@ -7591,6 +7591,9 @@ function activarAperturaPlegablesPorAncla() {
         ? evento.target.closest('a[href^="#"], a[href*="index.html#"]')
         : null;
       if (!enlace) return;
+      // "Entregar" de una tarjeta abre el panel, no baja a #entrega: no se abre
+      // su plegable por detrás. Si el panel fallara, lo abre el hashchange.
+      if (enlace.dataset.panelEntrega) return;
       let url;
       try {
         url = new URL(enlace.href, window.location.href);
@@ -13626,6 +13629,8 @@ const ANCLAS_TEORIA = ["temario", "infografias", "presentaciones", "videos"];
 const ANCLAS_PRACTICA = [
   "proximas-fechas-trimestre",
   "tareas",
+  "guia-bolsillo",
+  "materiales-s6",
   "entrega",
   "rubricas",
   "actividades",
