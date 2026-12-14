@@ -6235,6 +6235,11 @@ async function renderizarTemario() {
   const tabActiva = contenedor.querySelector(':scope > [role="tablist"] [aria-selected="true"]');
   const indiceConservado = tabActiva ? Number(tabActiva.dataset.indice) : undefined;
 
+  // Ruta por secuencia en lugar de tarjetas cuando los temas tienen página
+  // propia (hoy, los de T2); T1 y T3 siguen con la cuadrícula.
+  const conRuta = datos.every((tema) => tienePaginaDeTema(tema.id));
+  contenedor.classList.toggle("temario--ruta", conRuta);
+
   contenedor.innerHTML = "";
   let indiceGlobal = 0;
   let indiceGrupo = 0;
@@ -6265,6 +6270,12 @@ async function renderizarTemario() {
 
     resumenGrupo.append(tituloGrupo, conteoGrupo, iconoGrupo);
     bloqueGrupo.appendChild(resumenGrupo);
+
+    if (conRuta) {
+      bloqueGrupo.appendChild(crearRutaSecuencia(itemsDelGrupo, numeroDeSecuencia(nombreGrupo)));
+      contenedor.appendChild(bloqueGrupo);
+      return;
+    }
 
     const cuadriculaGrupo = document.createElement("div");
     cuadriculaGrupo.className = "cuadricula-temario";
@@ -6331,12 +6342,170 @@ async function renderizarTemario() {
     (nombre) => numeroDeSecuencia(nombre) === secuenciaActiva
   );
   aplicarVistaTemario(contenedor, indiceSecuencia !== -1 ? indiceSecuencia : indiceConservado);
+  if (conRuta) {
+    orientarPestanasRuta();
+    renderizarEstadosRuta(); // sin await: la ruta ya está a la vista
+  }
   if (!temarioHashActivado) {
     temarioHashActivado = true;
     window.addEventListener("hashchange", activarPestanaTemarioDesdeHash);
     activarPestanaTemarioDesdeHash();
   }
 }
+
+/* ---------- Ruta de temas de Estudiar (lecturas_tema) ----------
+   Un panel por secuencia: barra "N de 3 temas leídos" y los temas unidos por
+   una línea. Nace sin estados; renderizarEstadosRuta() los pone cuando llega
+   obtenerLecturasTema(). Sin sesión, docente, demo o error se queda así. */
+const TEXTO_BOTON_LECTURA = {
+  pendiente: "Empezar a leer",
+  curso: "Seguir leyendo",
+  leido: "Volver a leer",
+};
+const TEXTO_BOTON_SIN_ESTADO = "Leer el tema";
+
+function crearRutaSecuencia(temas, numeroSecuencia) {
+  const ruta = crearNodoTema("div", "ruta");
+
+  const avance = crearNodoTema("div", "ruta__avance");
+  avance.hidden = true;
+  const barra = crearNodoTema("div", "ruta__barra");
+  barra.setAttribute("role", "progressbar");
+  barra.setAttribute("aria-label", "Temas leídos de la secuencia " + numeroSecuencia);
+  barra.setAttribute("aria-valuemin", "0");
+  barra.setAttribute("aria-valuemax", String(temas.length));
+  barra.appendChild(document.createElement("span"));
+  avance.append(crearNodoTema("p", "ruta__avance-texto"), barra);
+
+  const lista = crearNodoTema("ol", "ruta__lista");
+  temas.forEach((tema, indice) => {
+    const paso = crearNodoTema("li", "ruta__paso");
+    paso.dataset.temaId = tema.id;
+
+    const nodo = crearNodoTema("span", "ruta__nodo", String(indice + 1));
+    nodo.dataset.numero = String(indice + 1);
+    nodo.setAttribute("aria-hidden", "true");
+
+    const tarjeta = crearNodoTema("article", "ruta__tarjeta");
+    tarjeta.id = tema.id; // ancla al tema (#tm2-1), ver activarPestanaTemarioDesdeHash()
+
+    const datos = crearNodoTema("p", "ruta__datos");
+    const marca = crearNodoTema("span", "lectura-estado");
+    marca.hidden = true;
+    datos.append(crearNodoTema("span", "", tema.minutos + " min de lectura"), marca);
+
+    const boton = crearNodoTema("a", "ruta__boton boton-secundario", TEXTO_BOTON_SIN_ESTADO);
+    boton.href = "tema.html?t=" + tema.id;
+    boton.setAttribute("aria-label", TEXTO_BOTON_SIN_ESTADO + ": " + tema.titulo);
+
+    tarjeta.append(crearNodoTema("h4", "ruta__nombre", tema.titulo), datos, boton);
+
+    if (tema.detalleTemario) {
+      const detalle = crearNodoTema("details", "ruta__detalle");
+      const contenido = crearNodoTema("div", "ruta__detalle-contenido");
+      contenido.innerHTML = tema.detalleTemario; // HTML de confianza de DATOS_TEMARIO
+      detalle.append(crearNodoTema("summary", "", "Ver qué incluye"), contenido);
+      tarjeta.appendChild(detalle);
+    }
+
+    paso.append(nodo, tarjeta);
+    lista.appendChild(paso);
+  });
+
+  ruta.append(avance, lista);
+  return ruta;
+}
+
+// Pone (o quita, con mapa null) los estados de una ruta. Devuelve cuántos
+// temas van leídos.
+function pintarRuta(ruta, mapa) {
+  let leidos = 0;
+  const pasos = ruta.querySelectorAll(".ruta__paso");
+  pasos.forEach((paso) => {
+    const estado = mapa ? estadoDeLectura(mapa.get(paso.dataset.temaId)) : null;
+    if (estado) paso.dataset.estado = estado;
+    else delete paso.dataset.estado;
+    if (estado === "leido") leidos++;
+
+    const nodo = paso.querySelector(".ruta__nodo");
+    if (estado === "leido") nodo.replaceChildren(crearIconoSvg("check", 18));
+    else nodo.textContent = nodo.dataset.numero;
+
+    pintarMarcaLectura(paso.querySelector(".lectura-estado"), estado);
+
+    const boton = paso.querySelector(".ruta__boton");
+    const texto = estado ? TEXTO_BOTON_LECTURA[estado] : TEXTO_BOTON_SIN_ESTADO;
+    boton.textContent = texto;
+    boton.setAttribute("aria-label", texto + ": " + paso.querySelector(".ruta__nombre").textContent);
+    boton.classList.toggle("boton-primario", estado === "curso");
+    boton.classList.toggle("boton-secundario", estado !== "curso");
+  });
+
+  ruta.querySelector(".ruta__avance").hidden = !mapa;
+  if (mapa) {
+    const frase = leidos + " de " + pasos.length + " temas leídos";
+    ruta.querySelector(".ruta__avance-texto").textContent = frase;
+    const barra = ruta.querySelector(".ruta__barra");
+    barra.setAttribute("aria-valuenow", String(leidos));
+    barra.setAttribute("aria-valuetext", frase);
+    barra.firstElementChild.style.width = (leidos / pasos.length) * 100 + "%";
+  }
+  return leidos;
+}
+
+// "1/3" en la pestaña de cada secuencia; sin estados se quita.
+function pintarConteoPestana(tab, leidos, total) {
+  let conteo = tab.querySelector(".tablist-secuencias__lectura");
+  if (leidos === null) {
+    conteo?.remove();
+    return;
+  }
+  if (!conteo) {
+    conteo = crearNodoTema("span", "tablist-secuencias__lectura");
+    tab.appendChild(conteo);
+  }
+  const visible = crearNodoTema("span", "", leidos + "/" + total);
+  visible.setAttribute("aria-hidden", "true");
+  conteo.replaceChildren(visible, crearNodoTema("span", "sr-only", leidos + " de " + total + " temas leídos"));
+}
+
+let turnoEstadosRuta = 0;
+
+async function renderizarEstadosRuta() {
+  const contenedor = document.getElementById("contenedor-temario");
+  if (!contenedor?.classList.contains("temario--ruta")) return;
+
+  const turno = ++turnoEstadosRuta;
+  const mapa = await obtenerLecturasTema();
+  if (turno !== turnoEstadosRuta) return; // ya hay un repintado más nuevo
+
+  contenedor.querySelectorAll(":scope > .temario-grupo").forEach((grupo) => {
+    const ruta = grupo.querySelector(".ruta");
+    if (!ruta) return;
+    const leidos = pintarRuta(ruta, mapa);
+    const tab = contenedor.querySelector('[role="tab"][aria-controls="' + grupo.id + '"]');
+    if (tab) pintarConteoPestana(tab, mapa ? leidos : null, ruta.querySelectorAll(".ruta__paso").length);
+  });
+}
+
+// Desde 1024px las pestañas de la ruta van en columna (css/style.css): el
+// lector de pantalla y las flechas arriba/abajo lo siguen.
+const CONSULTA_RUTA_EN_COLUMNAS = window.matchMedia("(min-width: 1024px)");
+
+function orientarPestanasRuta() {
+  const tablist = document.querySelector('#contenedor-temario.temario--ruta > [role="tablist"]');
+  if (tablist) tablist.setAttribute("aria-orientation", CONSULTA_RUTA_EN_COLUMNAS.matches ? "vertical" : "horizontal");
+}
+
+CONSULTA_RUTA_EN_COLUMNAS.addEventListener("change", orientarPestanasRuta);
+
+// Volver con "Atrás" desde un tema restaura la página tal cual (bfcache): se
+// vuelve a leer para no mostrar el estado de antes de leerlo.
+window.addEventListener("pageshow", (evento) => {
+  if (!evento.persisted) return;
+  lecturasTema = null;
+  renderizarEstadosRuta();
+});
 
 // El Temario va SIEMPRE en pestañas (tablero "Final · Estudiar celular"),
 // independiente de la preferencia Acordeón/Pestañas de Trabajos
@@ -7514,7 +7683,11 @@ function aplicarModoVistaSecuencia(idContenedor, opciones = {}) {
   // sin flechas el resto sería inalcanzable por teclado).
   tablist.addEventListener("keydown", (evento) => {
     const esInicioFin = opciones.tabpanel && (evento.key === "Home" || evento.key === "End");
-    if (evento.key !== "ArrowLeft" && evento.key !== "ArrowRight" && !esInicioFin) return;
+    // Con la lista en columna también valen arriba/abajo.
+    const vertical = tablist.getAttribute("aria-orientation") === "vertical";
+    const haciaAtras = evento.key === "ArrowLeft" || (vertical && evento.key === "ArrowUp");
+    const haciaDelante = evento.key === "ArrowRight" || (vertical && evento.key === "ArrowDown");
+    if (!haciaAtras && !haciaDelante && !esInicioFin) return;
     const tabs = Array.from(tablist.children);
     const indiceActual = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
     if (indiceActual === -1) return;
@@ -7522,7 +7695,7 @@ function aplicarModoVistaSecuencia(idContenedor, opciones = {}) {
     if (esInicioFin) {
       siguiente = evento.key === "Home" ? 0 : tabs.length - 1;
     } else {
-      const delta = evento.key === "ArrowRight" ? 1 : -1;
+      const delta = haciaDelante ? 1 : -1;
       // Salta las pestañas ocultas por el filtro de los contadores (A2-2d).
       do {
         siguiente = (siguiente + delta + tabs.length) % tabs.length;
@@ -30110,6 +30283,15 @@ function estadoDeLectura(fila) {
   return fila.leido_en ? "leido" : "curso";
 }
 
+// Píldora .lectura-estado; sin estado queda oculta.
+function pintarMarcaLectura(marca, estado) {
+  marca.hidden = !estado;
+  if (!estado) return;
+  const { texto, icono } = ESTADOS_LECTURA[estado];
+  marca.dataset.estado = estado;
+  marca.replaceChildren(crearIconoSvg(icono, 16), texto);
+}
+
 let turnoLecturaDelTema = 0;
 
 // Marcador junto a los minutos y botón del cierre. Se repinta con
@@ -30126,13 +30308,8 @@ async function renderizarLecturaDelTema() {
 
   const id = boton.dataset.temaId;
   const estado = mapa ? estadoDeLectura(mapa.get(id)) : null;
-  marca.hidden = !estado;
+  pintarMarcaLectura(marca, estado);
   boton.hidden = !estado && !demoModeActivo();
-  if (estado) {
-    const { texto, icono } = ESTADOS_LECTURA[estado];
-    marca.dataset.estado = estado;
-    marca.replaceChildren(crearIconoSvg(icono, 16), texto);
-  }
 
   const leido = estado === "leido";
   boton.setAttribute("aria-pressed", String(leido));
