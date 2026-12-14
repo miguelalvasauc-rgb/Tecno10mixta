@@ -19905,3 +19905,187 @@ body[data-pagina="progreso"] .progreso-leyenda__cuerpo {
     padding-top: 24px;
   }
 }
+
+/* =====================================================================
+   Tema escrito (tema.html). Fragmentos de contenido-temas/temas/.
+   ===================================================================== */
+
+/* Colores de las figuras SVG (class="ilu"): salen de los tokens del tema
+   activo. --ilu-borde es solo adorno. */
+:root {
+  --ilu-texto: var(--color-texto);
+  --ilu-suave: var(--color-texto-suave);
+  --ilu-fondo: var(--color-superficie);
+  --ilu-fondo2: var(--color-superficie-alterna);
+  --ilu-borde: var(--color-borde);
+  --ilu-primario: color-mix(in srgb, var(--color-foco) 70%, var(--color-texto));
+  --ilu-sobre-primario: var(--color-superficie);
+  --ilu-acento: var(--color-turquesa);
+  --ilu-sobre-acento: var(--color-acento-texto);
+  --ilu-alerta: var(--color-estado-progreso);
+  --ilu-sobre-alerta: #2A1D02; /* fijo: no hay token para texto sobre el naranja */
+  --ilu-error: color-mix(in srgb, var(--color-error-formulario) 80%, var(--color-texto));
+  --ilu-ok: color-mix(in srgb, var(--color-estado-cuenta-activa) 60%, var(--color-texto));
+  --ilu-alerta-texto: color-mix(in srgb, var(--color-estado-progreso) 50%, var(--color-texto));
+}
+
+.ilu {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-width: 720px;
+}
+
+/* El acento y la alerta son colores de relleno: como texto sobre fondo claro
+   no llegan a 4.5:1. La regla CSS gana al atributo fill del SVG. */
+.ilu text[fill^="var(--ilu-acento,"] {
+  fill: var(--ilu-primario);
+}
+
+.ilu text[fill^="var(--ilu-alerta,"] {
+  fill: var(--ilu-alerta-texto);
+}
+
+.tema {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.tema h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.tema p,
+.tema ul,
+.tema ol {
+  margin: 0 0 1rem;
+}
+
+.tema ul,
+.tema ol {
+  padding-left: 1.25rem;
+}
+
+.tema ul {
+  list-style: disc;
+}
+
+.tema ol {
+  list-style: decimal;
+}
+
+.tema li {
+  margin-bottom: 0.4rem;
+}
+
+.tema code {
+  padding: 0 0.25em;
+  border-radius: 4px;
+  background: var(--color-superficie-alterna);
+  overflow-wrap: anywhere;
+}
+
+.tema blockquote {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--color-superficie-alterna);
+}
+
+.tema-portada,
+.tema-figura {
+  margin: 0 0 1.25rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background: var(--ilu-fondo);
+}
+
+.tema-portada .ilu,
+.tema-figura .ilu {
+  margin: 0 auto;
+}
+
+.tema-idea,
+.tema-recordar,
+.tema-piensa,
+.tema-errores,
+.tema-ejemplo {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background: var(--color-superficie);
+}
+
+.tema-idea,
+.tema-parte {
+  margin: 0 0 2rem;
+}
+
+.tema-idea,
+.tema-recordar {
+  border: 2px solid var(--color-foco);
+}
+
+.tema-piensa {
+  border: 2px dashed var(--color-foco);
+}
+
+.tema-errores {
+  border: 2px solid var(--color-error-formulario);
+}
+
+.tema-ejemplo {
+  background: var(--color-superficie-alterna);
+}
+
+/* El último párrafo de una caja no agrega aire extra. */
+.tema-idea > :last-child,
+.tema-parte > :last-child {
+  margin-bottom: 0;
+}
+
+.tema-tabla {
+  margin: 0 0 1.25rem;
+  overflow-x: auto;
+}
+
+.tema-tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--tamano-fuente-accion);
+}
+
+.tema-tabla th,
+.tema-tabla td {
+  padding: 0.5rem;
+  border: 1px solid var(--color-borde);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tema-tabla th {
+  background: var(--color-superficie-alterna);
+}
+
+/* La rejilla de la barra lateral de Trabajos (≥1100px) deja aquí una
+   columna vacía de 270px: el tema va centrado. */
+@media (min-width: 1100px) {
+  #main-content:has(> #tema-contenido) {
+    display: block;
+  }
+}
+
+/* Aviso de tema inexistente o sin conexión, y "Cargando…". */
+#tema-contenido > .sin-resultados,
+#tema-contenido > a {
+  display: block;
+  max-width: 68ch;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}

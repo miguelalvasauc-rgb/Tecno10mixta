@@ -29685,6 +29685,31 @@ function activarEditorHtmlCss() {
 montarMenuAlumno();
 montarPestanasTrimestre();
 
+// Tema escrito (tema.html?t=tm2-N): inserta el fragmento estático de
+// contenido-temas/temas/. innerHTML permitido: contenido autor-controlado.
+// La lista cerrada de ids evita pedir cualquier otra ruta.
+async function renderizarTema() {
+  const contenedor = document.getElementById("tema-contenido");
+  if (!contenedor) return;
+  const id = new URLSearchParams(window.location.search).get("t") || "";
+  const avisar = (mensaje) => {
+    mostrarSinResultados(contenedor, mensaje);
+    const enlace = document.createElement("a");
+    enlace.className = "panel-progreso__enlace";
+    enlace.href = "trimestre-2.html#temario";
+    enlace.textContent = "Ver el temario →";
+    contenedor.appendChild(enlace);
+  };
+  if (!/^tm2-[1-9]$/.test(id)) return avisar("Ese tema no existe. Elige uno en el temario.");
+  try {
+    const respuesta = await fetch("contenido-temas/temas/" + id + ".html");
+    if (!respuesta.ok) throw new Error(String(respuesta.status));
+    contenedor.innerHTML = await respuesta.text();
+  } catch (error) {
+    avisar("No se pudo cargar el tema. Revisa tu conexión y recarga la página.");
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   // Antes de cualquier await: la barra ocupa su lugar en estado neutro
   // desde el inicio, sin esperar a que se resuelva la sesión.
@@ -29693,6 +29718,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   activarAperturaPlegablesPorAncla();
   activarImpresionPlegablesTrabajos();
   const marcarRenderInicialListo = sostenerAnclaEnCarga();
+  // Sin await: el texto del tema no espera a la sesión.
+  const temaListo = renderizarTema();
   // Destino del menú de Trimestre con lo que ya hay en localStorage, sin
   // esperar las consultas a Supabase de abajo (ver trimestreDestinoMenu).
   reescribirEnlacesTrimestreMenu();
@@ -29777,6 +29804,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // vuelta en cada re-render sería sorprender al alumno si ya había
   // cambiado de pestaña él mismo.
   if (TRIMESTRE_ACTUAL === "1") activarPestanaDesdeHash();
+  await temaListo;
   marcarRenderInicialListo();
 
   activarSelectorTema();
