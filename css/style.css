@@ -2017,6 +2017,594 @@ a {
   }
 }
 
+/* ---------- Barra lateral de Trabajos (.trabajos-lateral) ----------
+   <aside> al final de <main> en trimestre-2-practica.html (opción G del
+   lienzo): Próximas fechas, Cómo entregar, Rúbrica y "Más de esta
+   secuencia" (.atajos-trabajos, movida aquí con sus href). Mobile-first: bajo
+   1100px es una columna normal al final de <main>. Desde 1100px <main> pasa a
+   rejilla de 2 columnas SIN envolver las secciones (así "#main-content >
+   section[id]" sigue valiendo): todo lo demás va en la columna 1 y el aside
+   en la 2, abarcando las filas (span 40: las filas sobrantes miden 0), alineado
+   arriba y sin scroll propio (fluye con la página). Las franjas .seccion--alterna terminan en la columna 1. Sin color
+   nuevo: superficie, borde, texto y texto-suave (pares ya validados). */
+.trabajos-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 2.75rem;
+  box-sizing: border-box;
+}
+
+.trabajos-lateral__tarjeta,
+.trabajos-lateral .atajos-trabajos {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-width: none;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+.trabajos-lateral__titulo,
+.trabajos-lateral .seccion__encabezado h2 {
+  margin: 0 0 0.6rem;
+  font-size: var(--tamano-fuente-subtitulo-tarjeta);
+  color: var(--color-texto);
+}
+
+.trabajos-lateral .seccion__encabezado {
+  margin-bottom: 0;
+}
+
+/* La palabra de estado de Próximas fechas es nowrap en la lista del centro; aquí,
+   con ~200px de ancho, "🔑 Inicia sesión para ver tu progreso" haría salirse la
+   tarjeta: se deja saltar de línea. */
+.trabajos-lateral .proximas-fechas-trimestre__item .proximas-fechas-trimestre__estado {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.trabajos-lateral .proximas-fechas-trimestre__info {
+  min-width: 0;
+}
+
+.trabajos-lateral__fechas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trabajos-lateral__vacio {
+  margin: 0;
+  font-size: var(--tamano-fuente-secundario);
+  color: var(--color-texto-suave);
+}
+
+.trabajos-lateral__pasos {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+  font-size: var(--tamano-fuente-secundario);
+  line-height: 1.5;
+}
+
+.trabajos-lateral__pasos li {
+  margin-bottom: 0.4rem;
+}
+
+/* Rúbrica plegable: el título es el <summary>. */
+.trabajos-lateral__plegable > summary {
+  margin: 0;
+  cursor: pointer;
+}
+
+.trabajos-lateral__plegable[open] > summary {
+  margin-bottom: 0.6rem;
+}
+
+.trabajos-lateral__cuerpo {
+  font-size: var(--tamano-fuente-secundario);
+  line-height: 1.5;
+}
+
+.trabajos-lateral__cuerpo p {
+  margin: 0 0 0.5rem;
+}
+
+.trabajos-lateral__niveles {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+}
+
+@media (max-width: 480px) {
+  .trabajos-lateral {
+    padding: 1rem 1rem 2rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  #main-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+
+  /* Un ítem de rejilla con margin:auto no se estira: width:100% mantiene el
+     ancho de siempre (max-width + márgenes automáticos siguen centrando). */
+  #main-content > :not(.trabajos-lateral):not(.sr-only) {
+    grid-column: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .trabajos-lateral {
+    grid-column: 2;
+    grid-row: 1 / span 40;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 1.5rem 0 1rem;
+  }
+}
+
+/* En esta página no se carga js/indice-scroll.js (tapaba la barra lateral), así
+   que "Más de esta secuencia" no sobra a ningún ancho: se anula, solo dentro de
+   la barra lateral, la regla de ≥1440px que oculta .atajos-trabajos. La regla de
+   "sin filas visibles" (más específica) sigue ocultando la tarjeta vacía. */
+@media (min-width: 1440px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .trabajos-lateral .atajos-trabajos {
+    display: block;
+  }
+}
+
+@media print {
+  .trabajos-lateral {
+    display: none;
+  }
+
+  #main-content {
+    display: block;
+  }
+}
+
+/* ---------- Pestañas de tipo de Trabajos (#vista-trabajos) ----------
+   Tareas | Actividades | Proyectos (ver pintarVistaTrabajos() en js/main.js).
+   Solo en páginas que traen el contenedor (T2). Mismo criterio que las pestañas
+   del Temario: todo el texto en --color-texto; la elegida lleva el tinte
+   --secuencia-fondo y la línea de --color-borde-activo (pares ya validados:
+   texto sobre fondo y sobre --secuencia-fondo). Sin color nuevo. */
+.tabs-trabajos:empty {
+  display: none;
+}
+
+.tabs-trabajos {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 0;
+}
+
+/* E2: "Ver leyenda", enlace discreto bajo las pestañas de tipo (T2). */
+.trabajos-leyenda {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  text-align: right;
+  font-size: var(--tamano-fuente-secundario);
+}
+
+.trabajos-leyenda > a {
+  display: inline-block;
+  padding: 0.5rem 0; /* >= 24 px de objetivo táctil */
+}
+
+.tabs-trabajos__lista {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.tabs-trabajos__tab {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: max-content;
+  min-height: 48px;
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabs-trabajos__tab:focus-visible {
+  outline: 3px solid var(--color-borde-activo);
+  outline-offset: -3px;
+}
+
+.tabs-trabajos__tab--activo {
+  border-bottom-color: var(--color-borde-activo);
+  background-color: var(--secuencia-fondo);
+}
+
+.tabs-trabajos__conteo {
+  min-width: 1.5rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 700;
+  text-align: center;
+}
+
+.tabs-trabajos__conteo[hidden] {
+  display: none;
+}
+
+/* Chips de secuencia (Todas, S4, S5, S6) bajo las pestañas de tipo. Botones con
+   aria-pressed, no pestañas. Texto --color-texto sobre el fondo (o sobre
+   --secuencia-fondo el elegido, con borde --color-borde-activo): pares ya
+   validados. */
+.tabs-trabajos__secuencias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.9rem;
+}
+
+.tabs-trabajos__chip {
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabs-trabajos__chip[aria-pressed="true"] {
+  border-color: var(--color-borde-activo);
+  background-color: var(--secuencia-fondo);
+}
+
+.tabs-trabajos__chip:focus-visible {
+  outline: 3px solid var(--color-borde-activo);
+  outline-offset: 2px;
+}
+
+/* Estado vacío de la combinación pestaña + chip + filtro. */
+.tabs-trabajos__vacio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md, 8px);
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+.tabs-trabajos__vacio[hidden] {
+  display: none;
+}
+
+.tabs-trabajos__vacio-texto {
+  margin: 0;
+  flex: 1 1 14rem;
+}
+
+/* Con la vista de Trabajos activa (main.vista-trabajos-activa, ver
+   aplicarSecuenciaVistaTrabajos) los chips reemplazan al acordeón por
+   secuencia: el <summary> de cada grupo se oculta (y con él su aria-expanded
+   implícito) y los grupos que no son de la secuencia elegida desaparecen. */
+.vista-trabajos-activa :is(.tareas-grupo, .actividades-grupo, .proyectos-grupo) > summary {
+  display: none;
+}
+
+.grupo--oculto-por-secuencia {
+  display: none;
+}
+
+@media print {
+  .tabs-trabajos__vacio {
+    display: none;
+  }
+
+  .tabs-trabajos__secuencias {
+    display: none;
+  }
+
+  .grupo--oculto-por-secuencia {
+    display: block;
+  }
+
+  .vista-trabajos-activa :is(.tareas-grupo, .actividades-grupo, .proyectos-grupo) > summary {
+    display: flex;
+  }
+}
+
+/* ---------- Plegables de sección de Trabajos (Rúbricas, simulador, Reto):
+   título y una línea visibles sin abrir. Sin color nuevo. ---------- */
+.plegable--trabajos {
+  margin-top: 0;
+}
+
+.plegable--trabajos > .plegable__resumen {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.6rem;
+  width: 100%;
+}
+
+.plegable--trabajos > .plegable__resumen > h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.plegable--trabajos > .plegable__resumen > .plegable__linea {
+  grid-column: 2;
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-fuente-accion);
+  font-weight: 400;
+}
+
+.plegable--trabajos > .plegable__cuerpo {
+  padding-top: 1rem;
+}
+
+.plegable--trabajos > .plegable__cuerpo > .seccion__encabezado {
+  margin-bottom: 0;
+}
+
+/* Secuencias de Rúbricas como subtítulos fijos (div, sin <details>). */
+div.rubricas-grupo > .rubricas-grupo__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+div.rubricas-grupo > .rubricas-grupo__resumen {
+  cursor: auto;
+}
+
+/* Rúbrica cerrada: solo título, grupo y puntos; la vista previa "Excelente"
+   y la descripción aparecen al abrirla. */
+.plegable--trabajos .tarjeta-rubrica:not([open]) > .tarjeta-rubrica__resumen > p {
+  display: none;
+}
+
+/* E3: el simulador va alineado a la izquierda, como Rúbricas y Reto (en el
+   resto del sitio .filtro-burbuja-widget va centrado). */
+.plegable--trabajos .filtro-burbuja-widget {
+  width: 100%;
+  margin-inline: 0;
+  align-items: flex-start;
+}
+
+/* E3: en la vista de Trabajos no se muestran barras ni conteos de avance (por
+   secuencia y por proyecto). El DOM se conserva: los grupos por secuencia, las
+   anclas, las columnas y la tarjeta próxima dependen de él. */
+#vista-trabajos ~ section :is(.tareas-grupo__resumen, .actividades-grupo__resumen, .proyectos-grupo__resumen) > :is([data-rol="conteo-grupo"], .barra-progreso),
+.tarjeta--vista > .barra-progreso,
+.tarjeta--vista > [data-rol="texto-avance-individual"] {
+  display: none;
+}
+
+@media print {
+  .plegable--trabajos :is(.rubricas-grupo__panel, .tarjeta-rubrica__panel, .nivel-item__panel) {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: none;
+  }
+}
+
+/* ---------- Columnas "Por hacer" | "Entregado" (cambio C, ver
+   repartirColumnasTrabajos en js/main.js). Solo con progreso listo de un
+   alumno: .cuadricula--columnas. Escritorio: dos columnas bajo una cabecera
+   única con conteos. Celular (provisional, sin pestañas de estado): apiladas,
+   cada una con su título. Sin color nuevo: texto y bordes ya validados. */
+.cuadricula.cuadricula--columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.columna-estado {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.columna-estado__titulo {
+  display: none; /* lo reemplazan la cabecera (2 columnas) o las pestañas de estado; en impresión se muestra */
+  margin: 0;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-borde);
+  color: var(--color-texto);
+  font-weight: 700;
+}
+
+.columna-estado__nada {
+  display: none;
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.columna-estado--sin-tarjetas:not(.columna-estado--vacia-por-filtro) .columna-estado__nada {
+  display: block;
+}
+
+.columna-estado--vacia-por-filtro {
+  display: none;
+}
+
+.columnas-trabajos__cabecera {
+  display: none;
+}
+
+/* Dos columnas desde 900px, salvo entre 1100 y 1239px: ahí la barra lateral
+   (270px) deja ~320px por columna y las tarjetas se aprietan; en ese rango se
+   usa el modo de una columna (como en celular). */
+@media (min-width: 900px) and (max-width: 1099px), (min-width: 1240px) {
+  .cuadricula.cuadricula--columnas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .cuadricula.cuadricula--columnas:has(> .columna-estado--vacia-por-filtro) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .columnas-trabajos__cabecera {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .columnas-trabajos__cabecera--una {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .columnas-trabajos__titulo {
+    margin: 0;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--color-borde);
+    color: var(--color-texto);
+    font-weight: 700;
+  }
+
+  .columnas-trabajos__titulo--oculta {
+    display: none;
+  }
+}
+
+@media print {
+  .columnas-trabajos__cabecera {
+    display: none;
+  }
+
+  .cuadricula.cuadricula--columnas {
+    display: block;
+  }
+
+  .columna-estado,
+  .columna-estado--vacia-por-filtro {
+    display: grid;
+    margin-bottom: 1rem;
+  }
+
+  .columna-estado__titulo {
+    display: block;
+  }
+
+  .estado-tabs {
+    display: none;
+  }
+}
+
+/* Pestañas "Por hacer | Entregado": solo cuando las columnas no van lado a
+   lado (<900px y 1100–1239px, el criterio de las 2 columnas de arriba). La
+   columna que no es la elegida se oculta con clase propia, solo en este modo y
+   solo en pantalla: en escritorio (2 columnas) y en impresión se ven ambas. */
+.estado-tabs {
+  display: none;
+}
+
+@media screen and (max-width: 899px), screen and (min-width: 1100px) and (max-width: 1239px) {
+  .estado-tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--color-borde);
+  }
+
+  .columna-estado--oculta-por-estado {
+    display: none;
+  }
+}
+
+.estado-tabs__tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5rem 0.4rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.estado-tabs__tab--activo {
+  border-bottom-color: var(--color-borde-activo);
+  background-color: var(--secuencia-fondo);
+}
+
+.estado-tabs__tab:focus-visible {
+  outline: 3px solid var(--color-borde-activo);
+  outline-offset: -3px;
+}
+
+/* Solo una sección de Trabajos a la vez. Clase propia, no [hidden]: el filtro
+   de estado (aplicarFiltroTrabajos) ya usa [hidden] en estas mismas secciones. */
+.seccion--oculta-por-tipo {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .tabs-trabajos {
+    padding: 1rem 1rem 0;
+  }
+
+  /* Las 3 pestañas caben en 360px sin barra horizontal. */
+  .tabs-trabajos__tab {
+    min-width: 0;
+    gap: 0.3rem;
+    padding: 0.5rem 0.3rem;
+    font-size: var(--tamano-fuente-secundario);
+  }
+
+  .tabs-trabajos__conteo {
+    min-width: 0;
+    padding: 0.05rem 0.35rem;
+  }
+}
+
+@media print {
+  .tabs-trabajos {
+    display: none;
+  }
+
+  .seccion--oculta-por-tipo {
+    display: block;
+  }
+}
+
 /* A2-2: contadores de Trabajos (#contadores-trabajos, trimestre-N-practica.html),
    dentro de <main> antes de Próximas fechas. Mismo ancho y márgenes que
    .aviso-progreso-trabajos. Ocultos con [data-oculto] (no con [hidden]: la
@@ -5981,6 +6569,50 @@ summary {
   margin: 0;
   font-size: var(--tamano-fuente-secundario);
   color: var(--color-texto-suave);
+}
+
+/* E1: tarjeta de la vista de Trabajos (.tarjeta--vista la pone
+   armarTarjetaVistaTrabajos(), así que T1 y T3 no cambian). Las etiquetas van
+   arriba del título; el título sigue primero en el DOM para el lector. */
+.tarjeta--vista .tarjeta__cabecera > h3 {
+  order: 1;
+}
+
+.tarjeta__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+
+.tarjeta__acciones > a,
+.tarjeta__acciones > button {
+  align-self: stretch;
+  justify-content: center;
+  margin-top: 0;
+  min-height: 44px;
+}
+
+.tarjeta__repaso {
+  align-self: flex-start;
+  min-height: 24px;
+}
+
+.tarjeta__material {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tarjeta p.tarjeta__material-titulo {
+  flex-basis: 100%;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.tarjeta__material > .enlace-descarga {
+  margin-top: 0;
 }
 
 /* ---------- Próximas fechas del trimestre (#proximas-fechas-trimestre
@@ -13001,6 +13633,10 @@ a.boton-secundario {
   padding: 1.5rem 1.5rem 0;
 }
 
+.aviso-progreso-trabajos:empty {
+  padding: 0;
+}
+
 /* Con <html data-estado-progreso> (cargando o error) lo que depende del
    progreso del alumno se oculta con su espacio reservado (visibility, no
    display), para que no aparezcan "Vencido"/"Por hacer" ni "0 de N" falsos
@@ -16432,7 +17068,8 @@ button.badge-estado {
    CSS que corre en paralelo sobre esos mismos elementos.
    ========================================================= */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  /* Solo pantalla: al imprimir, lo que no se haya visto saldría con opacidad 0. */
+  @media screen and (prefers-reduced-motion: no-preference) {
 
     /* Solo opacidad a propósito: con transform, los saltos a #ancla calculan
        la posición con la sección todavía desplazada y al llegar se pasan

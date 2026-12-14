@@ -4763,6 +4763,17 @@ function pintarEstadoCargaProgreso() {
       avisoTrabajos.hidden = true;
     }
   }
+  // T2 no tiene resúmenes por sección: su "cargando" va en una región propia.
+  // En un reintento ya lo muestra el aviso de arriba.
+  const cargandoTrabajos = document.getElementById("cargando-progreso-trabajos");
+  if (cargandoTrabajos) {
+    if (estado === "cargando" && contenedorFocoReintento !== avisoTrabajos) {
+      mostrarEstadoCarga(cargandoTrabajos, "cargando");
+      cargandoTrabajos.firstElementChild.classList.add("estado-carga--compacto");
+    } else {
+      cargandoTrabajos.replaceChildren();
+    }
+  }
   if (enEspera) {
     ["tareas", "actividades", "proyectos"].forEach((sufijo) => {
       const resumen = document.getElementById("resumen-progreso-" + sufijo);
@@ -4883,7 +4894,7 @@ function reintentarCargaProgreso() {
     // nodo nuevo. En ambos casos se limpia el contenedor recordado.
     if (estadoCargaProgreso === "listo" && contenedorFocoReintento && focoLibreEn(contenedorFocoReintento)) {
       const titulo = contenedorFocoReintento.id === "aviso-progreso-trabajos"
-        ? document.querySelector("#proximas-fechas-trimestre h2")
+        ? document.querySelector("#proximas-fechas-trimestre h2") || document.getElementById("lateral-fechas-titulo")
         : (contenedorFocoReintento.closest("section") || document).querySelector("h2") ||
           document.querySelector("main h2");
       enfocarTemporalmente(titulo);
@@ -6890,14 +6901,18 @@ async function renderizarRubricas() {
 
   contenedor.innerHTML = "";
 
+  // Dentro de un plegable de sección (Trabajos T2) las secuencias son
+  // subtítulos fijos: así no queda un plegable dentro de otro.
+  const fijo = Boolean(contenedor.closest(".plegable"));
+
   let indiceGrupo = 0;
   grupos.forEach((itemsDelGrupo, nombreGrupo) => {
-    const bloqueGrupo = document.createElement("details");
+    const bloqueGrupo = document.createElement(fijo ? "div" : "details");
     bloqueGrupo.className = "rubricas-grupo";
-    if (indiceGrupo === 0) bloqueGrupo.open = true;
+    if (indiceGrupo === 0 && !fijo) bloqueGrupo.open = true;
     indiceGrupo++;
 
-    const resumenGrupo = document.createElement("summary");
+    const resumenGrupo = document.createElement(fijo ? "div" : "summary");
     resumenGrupo.className = "rubricas-grupo__resumen";
 
     const tituloGrupo = document.createElement("h3");
@@ -6914,7 +6929,8 @@ async function renderizarRubricas() {
     iconoGrupo.setAttribute("aria-hidden", "true");
     iconoGrupo.textContent = "▾";
 
-    resumenGrupo.append(tituloGrupo, conteoGrupo, iconoGrupo);
+    resumenGrupo.append(tituloGrupo, conteoGrupo);
+    if (!fijo) resumenGrupo.appendChild(iconoGrupo);
     bloqueGrupo.appendChild(resumenGrupo);
 
     // Wrapper dedicado para animar la altura del acordeón (grid-rows en
@@ -7486,6 +7502,21 @@ function abrirPlegableDeAncla(hash) {
   return destino;
 }
 
+// Al imprimir Trabajos, los plegables de sección y lo que llevan dentro
+// (rúbricas y niveles) se abren; después vuelven a como estaban.
+function activarImpresionPlegablesTrabajos() {
+  let abiertos = null;
+  window.addEventListener("beforeprint", () => {
+    const detalles = document.querySelectorAll("details.plegable--trabajos, details.plegable--trabajos details");
+    abiertos = Array.from(detalles, (detalle) => [detalle, detalle.open]);
+    abiertos.forEach(([detalle]) => (detalle.open = true));
+  });
+  window.addEventListener("afterprint", () => {
+    (abiertos || []).forEach(([detalle, abierto]) => (detalle.open = abierto));
+    abiertos = null;
+  });
+}
+
 // La animación de entrada de las tarjetas (aparecerTarjeta en css/style.css)
 // va ligada al scroll y arranca con translateY(32px): una tarjeta que aún no
 // entró en pantalla (o que vive en un <details> recién abierto) sigue 32 px
@@ -7535,6 +7566,9 @@ function activarAperturaPlegablesPorAncla() {
   // sola vez. "instant" (como sostenerAnclaEnCarga) para no heredar el
   // scroll-behavior: smooth del CSS ni animar con movimiento reducido.
   window.addEventListener("hashchange", () => {
+    // Primero la vista de Trabajos (pestaña y chip del destino): el salto
+    // nativo ya pasó con el destino oculto, así que luego se recoloca.
+    const reveladoEnVista = mostrarDestinoEnVistaTrabajos(window.location.hash);
     const destino = obtenerDestinoDeAncla(window.location.hash);
     if (!destino) {
       // Un ítem de otra secuencia de Estudiar existe, solo no está pintado:
@@ -7548,7 +7582,7 @@ function activarAperturaPlegablesPorAncla() {
     const estabaCerrado = Boolean(plegableCerradoDeDestino(destino));
     if (estabaCerrado) abrirPlegableDeAncla(window.location.hash);
     const teniaEntrada = quitarEntradaDeDestino(destino);
-    if (liberado || estabaCerrado || teniaEntrada) {
+    if (reveladoEnVista || liberado || estabaCerrado || teniaEntrada) {
       destino.scrollIntoView({ behavior: "instant", block: "start" });
     }
     // El salto nativo mueve la vista pero no el foco: se lleva al destino
@@ -7568,6 +7602,9 @@ function activarAperturaPlegablesPorAncla() {
         ? evento.target.closest('a[href^="#"], a[href*="index.html#"]')
         : null;
       if (!enlace) return;
+      // "Entregar" de una tarjeta abre el panel, no baja a #entrega: no se abre
+      // su plegable por detrás. Si el panel fallara, lo abre el hashchange.
+      if (enlace.dataset.panelEntrega) return;
       let url;
       try {
         url = new URL(enlace.href, window.location.href);
@@ -7580,6 +7617,7 @@ function activarAperturaPlegablesPorAncla() {
       // Antes del salto nativo: así el desplazamiento (suave o no) ya se
       // calcula sin los 32 px de la animación de entrada y el hashchange de
       // después no tiene nada que corregir.
+      mostrarDestinoEnVistaTrabajos(url.hash);
       liberarDestinoDelFiltro(obtenerDestinoDeAncla(url.hash));
       const destinoClic = abrirPlegableDeAncla(url.hash);
       if (destinoClic) quitarEntradaDeDestino(destinoClic);
@@ -7598,15 +7636,19 @@ function activarAperturaPlegablesPorAncla() {
   // (c) Carga con #ancla (navigate, reload o back_forward): se abre ya, sin
   // desplazar. En "navigate" sostenerAnclaEnCarga() coloca el destino; en
   // reload/back_forward el navegador restaura la posición guardada.
-  if (window.location.hash.length > 1) abrirPlegableDeAncla(window.location.hash);
+  if (window.location.hash.length > 1) {
+    mostrarDestinoEnVistaTrabajos(window.location.hash, { anunciar: false });
+    abrirPlegableDeAncla(window.location.hash);
+  }
 
   // (d) "Atrás" desde otra página con la página restaurada de la bfcache: el
   // filtro de los contadores sigue como se dejó y no hay hashchange. Si
   // oculta la tarjeta del #ancla, se quita (A2-2f) y se lleva a ella.
   window.addEventListener("pageshow", (evento) => {
     if (!evento.persisted) return;
+    const reveladoEnVista = mostrarDestinoEnVistaTrabajos(window.location.hash);
     const destino = obtenerDestinoDeAncla(window.location.hash);
-    if (destino && liberarDestinoDelFiltro(destino)) {
+    if (destino && (liberarDestinoDelFiltro(destino) || reveladoEnVista)) {
       abrirPlegableDeAncla(window.location.hash);
       destino.scrollIntoView({ behavior: "instant", block: "start" });
     }
@@ -7781,6 +7823,98 @@ function sostenerAnclaEnCarga() {
 // Proyectos 3°E (viven en sus propios renders).
 const trabajosPintados = { tarea: [], actividad: [], proyecto: [] };
 
+// Cambio E1 (solo la vista de Trabajos, hoy T2): reorganiza la tarjeta que
+// renderizarTareas/Actividades/Proyectos ya construyeron. Sin #vista-trabajos
+// (T1 y T3) no toca nada.
+const ETIQUETA_TIPO_TRABAJO = { tarea: "Tarea", actividad: "Actividad", proyecto: "Proyecto" };
+
+// "Vence lun 7 dic", "Vence hoy · mar 1 dic", "Venció mar 1 dic"; ya entregado,
+// "Fecha: lun 7 dic". Sin grupo definido se muestran las dos fechas.
+function textoFechaTarjeta(tipo, item) {
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : grupoActual;
+  const valor = tipo === "actividad" ? item.fecha : item.fechaEntrega;
+  const entregado = Boolean(perfil) && itemEstaCompletado(tipo, item.id);
+  if (typeof valor !== "string" && grupo !== "3C" && grupo !== "3E") {
+    return (entregado ? "Fecha: " : "Vence ") + resolverFechaItem(valor, grupo);
+  }
+  const iso = fechaLimiteISO(tipo, item, grupo);
+  if (!iso) return "Sin fecha";
+  const corta = new Date(iso + "T00:00:00")
+    .toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" })
+    .replace(",", "")
+    .replace(" de ", " ");
+  if (entregado) return "Fecha: " + corta;
+  if (iso === formatearClaveFecha(new Date())) return "Vence hoy · " + corta;
+  return (itemEstaVencido(tipo, item, grupo) ? "Venció " : "Vence ") + corta;
+}
+
+function armarTarjetaVistaTrabajos(tarjeta, tipo, item) {
+  if (!document.getElementById("vista-trabajos")) return;
+  tarjeta.classList.add("tarjeta--vista");
+
+  // Etiquetas: tipo y "S4 · Tema N". "Todos" sobra; el formato pasa a la fecha.
+  const cabecera = tarjeta.querySelector(".tarjeta__cabecera");
+  if (item.grupo === "todos") cabecera.querySelector(".badge-grupo")?.remove();
+  cabecera.querySelector(".badge-formato:not(.badge-tema)")?.remove();
+  const etiquetaTipo = document.createElement("span");
+  etiquetaTipo.className = "badge-formato";
+  etiquetaTipo.textContent = ETIQUETA_TIPO_TRABAJO[tipo];
+  cabecera.querySelector("h3").after(etiquetaTipo);
+
+  const digital = item.formatoEntrega === "digital";
+  const iconoFormato = document.createElement("span");
+  iconoFormato.setAttribute("aria-hidden", "true");
+  iconoFormato.textContent = digital ? "💻" : "✍️";
+  tarjeta
+    .querySelector(":scope > summary > .tarjeta__fecha")
+    .replaceChildren(textoFechaTarjeta(tipo, item) + " · ", iconoFormato, digital ? " Digital" : " Físico");
+
+  // Botones (Entregar lo agrega después agregarBotonEntregar).
+  const acciones = document.createElement("div");
+  acciones.className = "tarjeta__acciones";
+  const instruccionesUrl = tarjeta.querySelector(":scope > .enlace-instrucciones");
+  if (instruccionesUrl) acciones.appendChild(instruccionesUrl);
+  const detalle = tarjeta.querySelector(":scope > .boton-ver-detalle");
+  if (detalle) {
+    detalle.textContent = "Instrucciones";
+    acciones.appendChild(detalle);
+  }
+  const archivos = Array.from(tarjeta.querySelectorAll(":scope > .enlace-descarga"));
+  tarjeta.appendChild(acciones);
+
+  const tema = (DATOS_TEMARIO[TRIMESTRE_ACTUAL] || []).find((t) => t.id === item.temaId);
+  if (tema) {
+    const repaso = document.createElement("a");
+    repaso.className = "panel-progreso__enlace tarjeta__repaso";
+    repaso.href = "trimestre-" + TRIMESTRE_ACTUAL + ".html#" + tema.id;
+    repaso.textContent = "Repasa el tema: " + tema.titulo;
+    tarjeta.appendChild(repaso);
+  }
+
+  if (archivos.length) {
+    const material = document.createElement("div");
+    material.className = "tarjeta__material";
+    material.setAttribute("role", "group");
+    material.setAttribute("aria-label", "Material");
+    const titulo = document.createElement("p");
+    titulo.className = "tarjeta__material-titulo";
+    titulo.setAttribute("aria-hidden", "true");
+    titulo.textContent = "Material";
+    material.append(titulo, ...archivos);
+    tarjeta.appendChild(material);
+  }
+}
+
+// Nota de la tarjeta vencida; idempotente.
+function agregarAvisoVencido(tarjeta) {
+  if (tarjeta.querySelector(":scope > .tarjeta__aviso-vencido")) return;
+  const nota = document.createElement("p");
+  nota.className = "tarjeta__aviso-vencido";
+  nota.textContent = "Aunque haya vencido, todavía puedes entregarlo. Si ya enviaste, puede tardar en verse: recarga la página para comprobarlo.";
+  tarjeta.appendChild(nota);
+}
+
 async function renderizarTareas() {
   const contenedor = document.getElementById("contenedor-tareas");
   if (!contenedor) return;
@@ -7915,6 +8049,7 @@ async function renderizarTareas() {
       // completo del filtro de grupo. En el <summary> para que el estado se
       // vea también con la tarjeta cerrada (A2-2e).
       resumenTarjeta.appendChild(crearChecklistProgreso("tarea", item, tarjeta));
+      armarTarjetaVistaTrabajos(tarjeta, "tarea", item);
 
       cuadriculaGrupo.appendChild(tarjeta);
     });
@@ -8290,6 +8425,7 @@ async function renderizarActividades() {
       // Indicador de progreso personal, mismo patrón que en Tareas (ver
       // progresoCache): en el <summary> (A2-2e).
       resumenTarjeta.appendChild(crearChecklistProgreso("actividad", item, tarjeta));
+      armarTarjetaVistaTrabajos(tarjeta, "actividad", item);
 
       cuadriculaGrupo.appendChild(tarjeta);
     });
@@ -8470,6 +8606,7 @@ async function renderizarProyectos() {
       // general y no del alumno. En el <summary> para que el estado se vea
       // también con la tarjeta cerrada (A2-2e).
       resumenTarjeta.appendChild(crearChecklistProgreso("proyecto", item, tarjeta));
+      armarTarjetaVistaTrabajos(tarjeta, "proyecto", item);
 
       cuadriculaGrupo.appendChild(tarjeta);
     });
@@ -8567,6 +8704,55 @@ async function renderizarProximasFechasTrimestre() {
   });
 
   contenedor.appendChild(lista);
+}
+
+// Barra lateral de Trabajos (#contenedor-proximas-lateral, solo en las páginas
+// que la traen: hoy trimestre-2-practica.html): las 3 fechas más cercanas, con
+// la MISMA fuente que "Próximas fechas" del centro (obtenerProximasFechasTrimestre)
+// y el mismo badge de estado. Solo cuentan los trabajos sin entregar y con fecha
+// de hoy en adelante (los vencidos ya salen en la lista de Trabajos). Sin sesión
+// no se sabe qué está entregado: se muestran las 3 próximas y el badge invita a
+// iniciar sesión, igual que la lista del centro.
+async function renderizarProximasFechasLateral() {
+  const contenedor = document.getElementById("contenedor-proximas-lateral");
+  if (!contenedor) return;
+
+  const hoy = formatearClaveFecha(new Date());
+  const proximas = (await obtenerProximasFechasTrimestre(TRIMESTRE_ACTUAL))
+    .filter(({ tipo, item }) => {
+      const iso = fechaOrdenTrimestre(tipo, item);
+      return iso && iso >= hoy && !itemEstaCompletado(tipo, item.id);
+    })
+    .slice(0, 3);
+
+  if (proximas.length === 0) {
+    const vacio = document.createElement("p");
+    vacio.className = "trabajos-lateral__vacio";
+    vacio.textContent = "No tienes fechas próximas.";
+    contenedor.replaceChildren(vacio);
+    return;
+  }
+
+  const lista = document.createElement("ul");
+  lista.className = "trabajos-lateral__fechas";
+  proximas.forEach(({ tipo, item }) => {
+    const li = document.createElement("li");
+    li.className = "proximas-fechas-trimestre__item";
+
+    const info = document.createElement("div");
+    info.className = "proximas-fechas-trimestre__info";
+    const titulo = document.createElement("p");
+    titulo.className = "proximas-fechas-trimestre__titulo";
+    titulo.textContent = item.titulo;
+    const fecha = document.createElement("p");
+    fecha.className = "proximas-fechas-trimestre__fecha";
+    fecha.textContent = resolverFechaItem(tipo === "actividad" ? item.fecha : item.fechaEntrega);
+    info.append(titulo, fecha);
+
+    li.append(info, ...crearBadgeEstadoCompacto(tipo, item, tipo + "-" + item.id, li));
+    lista.appendChild(li);
+  });
+  contenedor.replaceChildren(lista);
 }
 
 async function renderizarVideos() {
@@ -13454,6 +13640,8 @@ const ANCLAS_TEORIA = ["temario", "infografias", "presentaciones", "videos"];
 const ANCLAS_PRACTICA = [
   "proximas-fechas-trimestre",
   "tareas",
+  "guia-bolsillo",
+  "materiales-s6",
   "entrega",
   "rubricas",
   "actividades",
@@ -14108,6 +14296,48 @@ function activarBotonVolverArriba() {
 // calcular esto en cada pixel de desplazamiento. La marca visual (clase
 // .nav-link--activo) se aplica al enlace del menú aunque el menú esté
 // colapsado en móvil, así que ya aparece resaltado al abrirlo.
+// Deja la miga en "Trimestre N · Práctica", sin sección.
+function quitarMigaDeSeccion() {
+  const separador = document.getElementById("miga-separador-seccion");
+  const item = document.getElementById("miga-item-seccion");
+  if (!separador || !item) return;
+  separador.hidden = true;
+  item.hidden = true;
+  document.getElementById("miga-trimestre")?.setAttribute("aria-current", "page");
+}
+
+// La sección activa es la que contiene la línea de lectura, justo bajo las
+// barras fijas, medida en el momento. Fuera de toda sección, o sobre un
+// plegable de sección cerrado, no se nombra ninguna. El ResizeObserver cubre
+// abrir un plegable, cambiar de pestaña y los re-render.
+function activarMigaPorPosicion(secciones, marcarActivo) {
+  let pendiente = false;
+
+  function medir() {
+    pendiente = false;
+    const linea = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 16;
+    const actual = secciones.find((seccion) => {
+      if (seccion.offsetParent === null) return false;
+      const { top, bottom } = seccion.getBoundingClientRect();
+      return top <= linea && bottom > linea;
+    });
+    if (actual && !actual.querySelector(":scope > details.plegable:not([open])")) marcarActivo(actual);
+    else quitarMigaDeSeccion();
+  }
+
+  function programar() {
+    if (pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(medir);
+  }
+
+  window.addEventListener("scroll", programar, { passive: true });
+  window.addEventListener("resize", programar);
+  const main = document.getElementById("main-content");
+  if (main && typeof ResizeObserver !== "undefined") new ResizeObserver(programar).observe(main);
+  programar();
+}
+
 function activarResaltadoDeNavegacion() {
   if (typeof IntersectionObserver === "undefined") return;
 
@@ -14128,6 +14358,14 @@ function activarResaltadoDeNavegacion() {
       enlace.classList.toggle("nav-link--activo", enlace.getAttribute("href") === hrefActivo);
     });
     actualizarMigaDeSeccion(seccionActiva);
+  }
+
+  // E3: en Trabajos (T2) las secciones cerradas son tan bajas que el
+  // observador de abajo nombraba la vecina; ahí se mide la posición.
+  if (document.getElementById("vista-trabajos")) {
+    // Todas las secciones: la Burbuja y el Reto no están en las anclas de arriba.
+    activarMigaPorPosicion(Array.from(document.querySelectorAll("#main-content > section[id]")), marcarActivo);
+    return;
   }
 
   // La barra lateral y la barra inferior no ocupan espacio vertical en la
@@ -14215,6 +14453,7 @@ function pintarContadoresTrabajos() {
       // Botón Entregar en toda tarjeta Por hacer o Vencida (no en Entregadas),
       // solo en las páginas que traen el panel (hoy T2).
       if (conPanelEntrega && estado !== "entregado") agregarBotonEntregar(tarjeta, tipo, item);
+      if (tarjeta.classList.contains("tarjeta--vista") && estado === "vencido") agregarAvisoVencido(tarjeta);
     });
   });
 
@@ -14310,6 +14549,7 @@ function aplicarFiltroTrabajos() {
   if (filtro || filtroTrabajosAplicado) silenciarListasTrabajos();
 
   let visiblesTotal = 0;
+  const visiblesPorSeccion = {};
   LISTAS_TRABAJOS.forEach(({ contenedor: idContenedor, seccion: idSeccion }) => {
     const contenedor = document.getElementById(idContenedor);
     const seccion = document.getElementById(idSeccion);
@@ -14322,7 +14562,7 @@ function aplicarFiltroTrabajos() {
 
     grupos.forEach((grupo, indice) => {
       let visiblesGrupo = 0;
-      grupo.querySelectorAll(":scope > .cuadricula > .tarjeta").forEach((tarjeta) => {
+      grupo.querySelectorAll(":scope > .cuadricula .tarjeta").forEach((tarjeta) => {
         const visible = !filtro || tarjeta.dataset.estadoFiltro === filtro;
         tarjeta.hidden = !visible;
         if (visible) visiblesGrupo++;
@@ -14350,13 +14590,18 @@ function aplicarFiltroTrabajos() {
         enlace.hidden = seccionVacia;
       });
     visiblesTotal += visiblesLista;
+    visiblesPorSeccion[idSeccion] = visiblesLista;
   });
+  saltarPestanaVaciaPorFiltro(visiblesPorSeccion);
+  saltarEstadoVacioPorFiltro();
 
+  // Antes de la vista de Trabajos, que puede ocultarlo (mensaje de vencidos).
   const vacio = document.getElementById("filtro-trabajos-vacio");
   if (vacio) {
     vacio.hidden = !filtro || visiblesTotal > 0;
     if (filtro) vacio.textContent = "No tienes " + TEXTOS_FILTRO_TRABAJOS[filtro].plural;
   }
+  actualizarVacioVistaTrabajos();
   filtroTrabajosAplicado = filtro;
   return visiblesTotal;
 }
@@ -14376,6 +14621,8 @@ function anunciarFiltroTrabajos(visibles) {
       ? "No tienes " + textos.plural
       : "Mostrando " + visibles + " " + (visibles === 1 ? textos.singular : textos.plural);
   }
+  const conVencidos = document.querySelector("#vista-trabajos .tabs-trabajos__vacio[data-vencidos]:not([hidden]) p");
+  if (visibles === 0 && conVencidos) texto = conVencidos.textContent;
   aviso.textContent = "";
   setTimeout(() => {
     aviso.textContent = texto;
@@ -14414,6 +14661,730 @@ function liberarDestinoDelFiltro(destino) {
   return true;
 }
 
+/* ---------------------------------------------------------
+   Vista de Trabajos con pestañas (opción G, solo páginas con #vista-trabajos:
+   hoy trimestre-2-practica.html). Pestañas Tareas | Actividades | Proyectos con
+   conteo; solo se muestra una de las 3 secciones a la vez (clase
+   .seccion--oculta-por-tipo en #tareas/#actividades/#proyectos, que siguen
+   siendo secciones directas de <main>). No usa [hidden]: aplicarFiltroTrabajos()
+   lo usa para el filtro de estado. Sin persistencia: siempre abre en Tareas;
+   solo las anclas deciden otra cosa. Las tarjetas se reconstruyen en cada
+   renderizarTodo(), así que pintarVistaTrabajos() se vuelve a llamar tras cada
+   una y reaplica la selección.
+   --------------------------------------------------------- */
+const TIPOS_VISTA_TRABAJOS = [
+  { tipo: "tarea", etiqueta: "Tareas" },
+  { tipo: "actividad", etiqueta: "Actividades" },
+  { tipo: "proyecto", etiqueta: "Proyectos" },
+];
+let tipoVistaTrabajos = "tarea";
+let tipoElegidoAManoConFiltro = null;
+let anclaInicialVistaAplicada = false;
+
+// Número de la pestaña y su palabra, o null si todavía no se puede decir (el
+// progreso carga o falló: nunca un "0" falso). Pendientes = por hacer + vencidos
+// (la regla de los contadores de A2) con sesión de alumno y progreso listo; sin
+// sesión, o sin un grupo concreto (docente con "Todos"), el total.
+function conteoPestanaTrabajos(tipo, secuencia = "todas") {
+  if (estadoCargaProgreso === "cargando" || estadoCargaProgreso === "error") return null;
+  const items = (trabajosPintados[tipo] || []).filter(
+    (item) => secuencia === "todas" || numeroDeSecuencia(item.secuencia) === secuencia
+  );
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  if (estadoCargaProgreso === "listo" && perfil && (grupo === "3C" || grupo === "3E")) {
+    const pendientes = items.filter(
+      (item) => estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo) !== "entregado"
+    ).length;
+    return { numero: pendientes, palabra: pendientes === 1 ? "pendiente" : "pendientes" };
+  }
+  return { numero: items.length, palabra: "en total" };
+}
+
+function seleccionarTipoVistaTrabajos(tipo, { enfocar = false, manual = false, anunciar = false } = {}) {
+  const vista = document.getElementById("vista-trabajos");
+  if (!vista || !TIPOS_VISTA_TRABAJOS.some((entrada) => entrada.tipo === tipo)) return;
+  tipoVistaTrabajos = tipo;
+  // Elegida a mano con un filtro de estado activo: no se le quita (ver saltarPestanaVaciaPorFiltro).
+  if (manual) tipoElegidoAManoConFiltro = filtroTrabajosActivo;
+
+  vista.querySelectorAll('[role="tab"]').forEach((tab) => {
+    const activa = tab.dataset.tipo === tipo;
+    tab.setAttribute("aria-selected", String(activa));
+    tab.classList.toggle("tabs-trabajos__tab--activo", activa);
+    tab.tabIndex = activa ? 0 : -1;
+    if (activa && enfocar) tab.focus();
+  });
+  LISTAS_TRABAJOS.forEach(({ tipo: tipoLista, seccion }) => {
+    const nodo = document.getElementById(seccion);
+    if (nodo) nodo.classList.toggle("seccion--oculta-por-tipo", tipoLista !== tipo);
+  });
+  actualizarVacioVistaTrabajos();
+  if (anunciar || manual) anunciarVistaTrabajos();
+}
+
+// Chips de secuencia (Todas, S4, S5, S6) de la vista de Trabajos. Filtran los
+// <details> por secuencia que ya arman renderizarTareas/Actividades/Proyectos:
+// un chip deja visible solo ese grupo, "Todas" los deja todos. Se ocultan con
+// la clase .grupo--oculto-por-secuencia (no [hidden]: es del filtro de estado).
+// Sin persistencia. Valor inicial, decidido una sola vez: la secuencia del
+// trabajo próximo (elegirTrabajoProximo) si hay alumno con el progreso listo;
+// sin sesión o con docente en "Todos", "Todas". Lo que elija el alumno manda y
+// ya no se vuelve a decidir; al cerrar sesión se reinicia.
+let secuenciaVistaTrabajos = "todas"; // "todas" o el número de secuencia (texto)
+let secuenciaVistaDecidida = false;
+let vistaTrabajosConSesion = false;
+
+function decidirSecuenciaInicialVistaTrabajos() {
+  const conSesion = estadoCargaProgreso !== null;
+  if (vistaTrabajosConSesion && !conSesion) {
+    secuenciaVistaTrabajos = "todas";
+    secuenciaVistaDecidida = false;
+  }
+  vistaTrabajosConSesion = conSesion;
+  if (secuenciaVistaDecidida || estadoCargaProgreso !== "listo") return;
+
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  if (!perfil || (grupo !== "3C" && grupo !== "3E")) return; // docente en "Todos": Todas, sin fijar
+
+  const candidatos = LISTAS_TRABAJOS.flatMap(({ tipo }) => (trabajosPintados[tipo] || []).map((item) => ({ tipo, item })));
+  const proximo = elegirTrabajoProximo(TRIMESTRE_ACTUAL, grupo, candidatos);
+  const numero = proximo ? numeroDeSecuencia(proximo.item.secuencia) : null;
+  secuenciaVistaTrabajos = numero && numerosSecuenciaEstudiar().includes(numero) ? numero : "todas";
+  secuenciaVistaDecidida = true;
+}
+
+function seleccionarSecuenciaVistaTrabajos(numero, { anunciar = true } = {}) {
+  secuenciaVistaTrabajos = numero;
+  secuenciaVistaDecidida = true; // la elección del alumno manda
+  pintarChipsSecuenciaVistaTrabajos();
+  aplicarSecuenciaVistaTrabajos();
+  if (anunciar) anunciarVistaTrabajos();
+}
+
+function pintarChipsSecuenciaVistaTrabajos() {
+  const vista = document.getElementById("vista-trabajos");
+  if (!vista) return;
+  let grupo = vista.querySelector(".tabs-trabajos__secuencias");
+  const numeros = numerosSecuenciaEstudiar();
+  if (!grupo) {
+    grupo = document.createElement("div");
+    grupo.className = "tabs-trabajos__secuencias";
+    grupo.setAttribute("role", "group");
+    grupo.setAttribute("aria-label", "Filtrar por secuencia");
+    [
+      { valor: "todas", texto: "Todas", nombre: "Todas las secuencias" },
+      ...numeros.map((numero) => ({
+        valor: numero,
+        texto: "S" + numero + " · " + (NOMBRE_CORTO_SECUENCIA[numero] || ""),
+        nombre: "Secuencia " + numero + (NOMBRE_COMPLETO_SECUENCIA[numero] ? ": " + NOMBRE_COMPLETO_SECUENCIA[numero] : ""),
+      })),
+    ].forEach(({ valor, texto, nombre }) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "tabs-trabajos__chip";
+      chip.dataset.secuencia = valor;
+      chip.setAttribute("aria-label", nombre);
+      chip.textContent = texto;
+      chip.addEventListener("click", () => seleccionarSecuenciaVistaTrabajos(valor));
+      grupo.appendChild(chip);
+    });
+    vista.appendChild(grupo);
+  }
+  grupo.querySelectorAll(".tabs-trabajos__chip").forEach((chip) => {
+    chip.setAttribute("aria-pressed", String(chip.dataset.secuencia === secuenciaVistaTrabajos));
+  });
+}
+
+// Deja todos los grupos abiertos con su <summary> oculto por CSS (el chip
+// reemplaza al acordeón; un <summary> oculto no se anuncia, así que no queda
+// nada "colapsado" ni aria-expanded suelto) y oculta los que no son de la
+// secuencia elegida. Cada grupo lleva aria-label con su nombre. Se llama tras
+// cada render, porque abrirTrabajoProximo() y el filtro pueden tocar .open.
+function aplicarSecuenciaVistaTrabajos() {
+  const main = document.getElementById("main-content");
+  if (main) main.classList.add("vista-trabajos-activa");
+  LISTAS_TRABAJOS.forEach(({ contenedor }) => {
+    const lista = document.getElementById(contenedor);
+    if (!lista) return;
+    Array.from(lista.children)
+      .filter((hijo) => hijo.tagName === "DETAILS")
+      .forEach((grupo) => {
+        grupo.open = true;
+        const titulo = grupo.querySelector('[class$="__titulo"]');
+        const numero = numeroDeSecuencia(titulo ? titulo.textContent : "");
+        if (titulo) grupo.setAttribute("aria-label", titulo.textContent.trim());
+        grupo.classList.toggle(
+          "grupo--oculto-por-secuencia",
+          secuenciaVistaTrabajos !== "todas" && Boolean(numero) && numero !== secuenciaVistaTrabajos
+        );
+      });
+  });
+  actualizarVacioVistaTrabajos();
+}
+
+// Revela, en la vista de Trabajos con pestañas, el destino de un #ancla: activa
+// la pestaña de tipo (#tareas, #actividades, #proyectos o cualquier id dentro
+// de esas secciones) y, para #tarea-ID / #actividad-ID / #proyecto-ID, el chip
+// de la secuencia del propio ítem (trabajosPintados). Para #tareas,
+// #actividades y #proyectos solo cambia la pestaña, sin tocar el chip. Corre
+// ANTES de los manejadores que abren plegables y desplazan, para revelar
+// primero y que ellos desplacen después. Devuelve si cambió algo (así quien
+// llama sabe que debe recolocar el scroll). Sin #vista-trabajos no hace nada.
+function mostrarDestinoEnVistaTrabajos(hash, { anunciar = true } = {}) {
+  if (!document.getElementById("vista-trabajos")) return false;
+  const destino = obtenerDestinoDeAncla(hash);
+  const seccion = destino && destino.closest("#tareas, #actividades, #proyectos");
+  if (!seccion) return false;
+  const entrada = LISTAS_TRABAJOS.find((lista) => lista.seccion === seccion.id);
+  if (!entrada) return false;
+
+  let cambio = false;
+  if (tipoVistaTrabajos !== entrada.tipo) {
+    seleccionarTipoVistaTrabajos(entrada.tipo);
+    cambio = true;
+  }
+  if (destino.id !== seccion.id) {
+    // Ir a un ítem concreto cuenta como elección: la decisión inicial del chip
+    // ya no debe esconder ese ítem cuando llegue el progreso.
+    secuenciaVistaDecidida = true;
+  }
+  if (destino.id !== seccion.id && secuenciaVistaTrabajos !== "todas") {
+    const item = (trabajosPintados[entrada.tipo] || []).find((candidato) => entrada.tipo + "-" + candidato.id === destino.id);
+    const numero = item ? numeroDeSecuencia(item.secuencia) : null;
+    if (numero && numero !== secuenciaVistaTrabajos) {
+      seleccionarSecuenciaVistaTrabajos(numero, { anunciar: false });
+      cambio = true;
+    }
+  }
+  if (destino.id !== seccion.id && mostrarColumnaDeDestino(entrada.tipo, destino)) cambio = true;
+  if (cambio && anunciar) anunciarVistaTrabajos();
+  return cambio;
+}
+
+// En modo de una columna, activa la pestaña de estado del destino si está en la
+// columna oculta. En dos columnas no toca nada. Si las tarjetas todavía no se
+// pueden clasificar (progreso cargando), queda pendiente para el reparto.
+let anclaColumnaPendiente = null;
+
+function mostrarColumnaDeDestino(tipo, destino) {
+  const tarjeta = destino.closest(".tarjeta");
+  if (!tarjeta) return false;
+  if (!vistaConEstadosTrabajos()) {
+    anclaColumnaPendiente = { tipo, id: tarjeta.id };
+    return false;
+  }
+  anclaColumnaPendiente = null;
+  const columna = columnaDeTarjetaTrabajo(tarjeta);
+  if (!enUnaColumnaTrabajos() || estadoPestanaTrabajos[tipo] === columna) return false;
+  estadoPestanaTrabajos[tipo] = columna;
+  actualizarVacioVistaTrabajos();
+  return true;
+}
+
+/* ---------------------------------------------------------
+   Columnas "Por hacer" | "Entregado" dentro de cada grupo de la vista de
+   Trabajos (opción G, solo con #vista-trabajos y solo con el progreso listo de
+   un alumno 3°C/3°E: sin sesión, cargando o con error todo queda en una sola
+   columna, sin clasificar). Las vencidas van primero en "Por hacer". Las
+   tarjetas se MUEVEN (conservan nodo, id y botón Entregar) a dos contenedores
+   .columna-estado dentro de cada .cuadricula; los selectores de A2 y B4 usan
+   ".cuadricula .tarjeta" para no depender de ese nivel. Se reparte tras cada
+   renderizarTodo() (las tarjetas son nuevas) y es idempotente: si cada tarjeta
+   ya está en su sitio no se toca el DOM (así no se pierde el foco). Clases
+   propias, nunca [hidden].
+   --------------------------------------------------------- */
+// Estado elegido en las pestañas "Por hacer | Entregado" de cada lista (solo se
+// ven cuando las columnas no van lado a lado, ver css). Sin persistencia: abre
+// siempre en "Por hacer"; rotar la pantalla o un renderizarTodo() lo conservan.
+const estadoPestanaTrabajos = { tarea: "por-hacer", actividad: "por-hacer", proyecto: "por-hacer" };
+
+const COLUMNAS_ESTADO_TRABAJOS = [
+  { clave: "por-hacer", titulo: "Por hacer", vacia: "Estás al día." },
+  { clave: "entregado", titulo: "Entregado", vacia: "Aún no hay entregas." },
+];
+
+// Mismo criterio que las pestañas de estado en css/style.css: si cambia uno,
+// cambia el otro.
+const MEDIA_UNA_COLUMNA_TRABAJOS =
+  "screen and (max-width: 899px), screen and (min-width: 1100px) and (max-width: 1239px)";
+
+function enUnaColumnaTrabajos() {
+  return window.matchMedia(MEDIA_UNA_COLUMNA_TRABAJOS).matches;
+}
+
+function columnaDeTarjetaTrabajo(tarjeta) {
+  return tarjeta.dataset.estadoFiltro === "entregado" ? "entregado" : "por-hacer";
+}
+
+// Tarjetas de una lista en los grupos que deja ver el chip de secuencia.
+function tarjetasDeSecuenciaTrabajos(tipo) {
+  const lista = LISTAS_TRABAJOS.find((entrada) => entrada.tipo === tipo);
+  const contenedor = lista && document.getElementById(lista.contenedor);
+  if (!contenedor) return [];
+  return Array.from(
+    contenedor.querySelectorAll(":scope > details:not(.grupo--oculto-por-secuencia) > .cuadricula .tarjeta")
+  );
+}
+
+// Como saltarPestanaVaciaPorFiltro, para "Por hacer | Entregado" en modo de una
+// columna: si el filtro deja vacía la pestaña elegida y la otra tiene algo, pasa
+// a la otra, salvo que el alumno la eligiera a mano con este mismo filtro.
+const estadoElegidoAManoConFiltro = { tarea: null, actividad: null, proyecto: null };
+
+function saltarEstadoVacioPorFiltro() {
+  if (!document.getElementById("vista-trabajos")) return;
+  if (!filtroTrabajosActivo) {
+    Object.keys(estadoElegidoAManoConFiltro).forEach((tipo) => (estadoElegidoAManoConFiltro[tipo] = null));
+    return;
+  }
+  if (!vistaConEstadosTrabajos() || !enUnaColumnaTrabajos()) return;
+  LISTAS_TRABAJOS.forEach(({ tipo }) => {
+    if (estadoElegidoAManoConFiltro[tipo] === filtroTrabajosActivo) return;
+    const visibles = tarjetasDeSecuenciaTrabajos(tipo).filter((tarjeta) => !tarjeta.hidden);
+    if (!visibles.length || visibles.some((tarjeta) => columnaDeTarjetaTrabajo(tarjeta) === estadoPestanaTrabajos[tipo])) return;
+    estadoPestanaTrabajos[tipo] = columnaDeTarjetaTrabajo(visibles[0]);
+  });
+}
+
+// Elección del alumno en las pestañas de estado (clic o teclado).
+function elegirEstadoTrabajos(tipo, clave) {
+  estadoPestanaTrabajos[tipo] = clave;
+  estadoElegidoAManoConFiltro[tipo] = filtroTrabajosActivo;
+  anclaColumnaPendiente = null;
+  actualizarVacioVistaTrabajos();
+  anunciarVistaTrabajos();
+}
+
+function vistaConEstadosTrabajos() {
+  if (!document.getElementById("vista-trabajos") || estadoCargaProgreso !== "listo") return false;
+  const perfil = obtenerPerfilActivo();
+  const grupo = perfil ? grupoEntregasInicio(perfil) : null;
+  return grupo === "3C" || grupo === "3E";
+}
+
+function crearColumnaEstadoTrabajos({ clave, titulo, vacia }) {
+  const columna = document.createElement("div");
+  columna.className = "columna-estado";
+  columna.dataset.columna = clave;
+  const encabezado = document.createElement("p");
+  encabezado.className = "columna-estado__titulo";
+  encabezado.dataset.titulo = titulo;
+  const nada = document.createElement("p");
+  nada.className = "columna-estado__nada";
+  nada.textContent = vacia;
+  columna.append(encabezado, nada);
+  return columna;
+}
+
+function colocarTarjetasEnColumna(columna, tarjetas) {
+  const actuales = Array.from(columna.querySelectorAll(":scope > .tarjeta"));
+  if (actuales.length === tarjetas.length && actuales.every((tarjeta, i) => tarjeta === tarjetas[i])) return;
+  columna.append(...tarjetas);
+}
+
+function repartirColumnasTrabajos() {
+  if (!document.getElementById("vista-trabajos")) return;
+  const conEstados = vistaConEstadosTrabajos();
+  LISTAS_TRABAJOS.forEach(({ contenedor }) => {
+    const lista = document.getElementById(contenedor);
+    if (!lista) return;
+    lista.querySelectorAll(".cuadricula").forEach((cuadricula) => {
+      const tarjetas = Array.from(cuadricula.querySelectorAll(".tarjeta"));
+      tarjetas.forEach((tarjeta, indice) => {
+        if (tarjeta.dataset.orden === undefined) tarjeta.dataset.orden = String(indice);
+      });
+      tarjetas.sort((a, b) => Number(a.dataset.orden) - Number(b.dataset.orden));
+
+      if (!conEstados) {
+        if (cuadricula.classList.contains("cuadricula--columnas")) {
+          cuadricula.replaceChildren(...tarjetas);
+          cuadricula.classList.remove("cuadricula--columnas");
+        }
+        return;
+      }
+
+      cuadricula.classList.add("cuadricula--columnas");
+      let columnas = Array.from(cuadricula.querySelectorAll(":scope > .columna-estado"));
+      if (columnas.length !== COLUMNAS_ESTADO_TRABAJOS.length) {
+        columnas = COLUMNAS_ESTADO_TRABAJOS.map(crearColumnaEstadoTrabajos);
+        cuadricula.replaceChildren(...columnas);
+      }
+      const entregadas = tarjetas.filter((tarjeta) => tarjeta.dataset.estadoFiltro === "entregado");
+      const pendientes = tarjetas.filter((tarjeta) => tarjeta.dataset.estadoFiltro !== "entregado");
+      const vencidas = pendientes.filter((tarjeta) => tarjeta.dataset.estadoFiltro === "vencido");
+      const resto = pendientes.filter((tarjeta) => tarjeta.dataset.estadoFiltro !== "vencido");
+      colocarTarjetasEnColumna(columnas[0], [...vencidas, ...resto]);
+      colocarTarjetasEnColumna(columnas[1], entregadas);
+    });
+  });
+  if (conEstados && anclaColumnaPendiente) {
+    const tarjeta = document.getElementById(anclaColumnaPendiente.id);
+    if (tarjeta) {
+      if (enUnaColumnaTrabajos()) estadoPestanaTrabajos[anclaColumnaPendiente.tipo] = columnaDeTarjetaTrabajo(tarjeta);
+      anclaColumnaPendiente = null;
+    }
+  }
+  actualizarColumnasTrabajos();
+}
+
+// Barra "Por hacer | Entregado" de una lista (variante simple de pestañas:
+// flechas, Inicio y Fin, tabindex rotativo). Elegir una pestaña solo cambia
+// qué columna se ve en el modo de una columna (clase propia, nunca [hidden]).
+function crearPestanasEstadoTrabajos(tipo) {
+  const barra = document.createElement("div");
+  barra.className = "estado-tabs";
+  barra.setAttribute("role", "tablist");
+  barra.setAttribute("aria-label", "Estado de los trabajos");
+  COLUMNAS_ESTADO_TRABAJOS.forEach(({ clave }) => {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.className = "estado-tabs__tab";
+    tab.dataset.estado = clave;
+    tab.setAttribute("role", "tab");
+    tab.addEventListener("click", () => elegirEstadoTrabajos(tipo, clave));
+    barra.appendChild(tab);
+  });
+  barra.addEventListener("keydown", (evento) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(evento.key)) return;
+    evento.preventDefault();
+    const claves = COLUMNAS_ESTADO_TRABAJOS.map((columna) => columna.clave);
+    const actual = claves.indexOf(estadoPestanaTrabajos[tipo]);
+    const siguiente = evento.key === "Home" ? 0
+      : evento.key === "End" ? claves.length - 1
+      : evento.key === "ArrowRight" ? (actual + 1) % claves.length
+      : (actual + claves.length - 1) % claves.length;
+    elegirEstadoTrabajos(tipo, claves[siguiente]);
+    barra.querySelector('[data-estado="' + claves[siguiente] + '"]').focus();
+  });
+  return barra;
+}
+
+// Títulos con conteo, columnas sin tarjetas o vacías por el filtro de A2 (clase
+// propia, sin mensaje extra) y la cabecera única de la pestaña activa. Se llama
+// tras repartir, tras cada filtro y tras cada cambio de pestaña o chip.
+function actualizarColumnasTrabajos() {
+  const vista = document.getElementById("vista-trabajos");
+  if (!vista) return;
+  const conEstados = vistaConEstadosTrabajos();
+  const filtro = filtroTrabajosActivo;
+
+  LISTAS_TRABAJOS.forEach(({ contenedor }) => {
+    const lista = document.getElementById(contenedor);
+    if (!lista) return;
+    const tipoLista = LISTAS_TRABAJOS.find((entrada) => entrada.contenedor === contenedor).tipo;
+    lista.querySelectorAll(".columna-estado").forEach((columna) => {
+      const todas = columna.querySelectorAll(":scope > .tarjeta");
+      const visibles = columna.querySelectorAll(":scope > .tarjeta:not([hidden])");
+      // "Estás al día" solo si hay entregas; "Aún no hay entregas" si no hay ninguna.
+      const hermana = columna.parentElement.querySelector(
+        ':scope > .columna-estado[data-columna="' + (columna.dataset.columna === "por-hacer" ? "entregado" : "por-hacer") + '"]'
+      );
+      const hayEntregadas = columna.dataset.columna === "por-hacer"
+        ? Boolean(hermana && hermana.querySelector(":scope > .tarjeta"))
+        : true;
+      columna.classList.toggle("columna-estado--sin-tarjetas", todas.length === 0 && hayEntregadas);
+      columna.classList.toggle("columna-estado--oculta-por-estado", columna.dataset.columna !== estadoPestanaTrabajos[tipoLista]);
+      columna.classList.toggle("columna-estado--vacia-por-filtro", Boolean(filtro) && visibles.length === 0);
+      const titulo = columna.querySelector(".columna-estado__titulo");
+      if (titulo) titulo.textContent = titulo.dataset.titulo + " · " + todas.length;
+    });
+  });
+
+  // Cabecera única por lista (escritorio), pegada encima de los grupos de esa
+  // lista: conteos de todos los grupos que deja ver el chip elegido.
+  LISTAS_TRABAJOS.forEach(({ tipo, contenedor: idContenedor }) => {
+    const contenedor = document.getElementById(idContenedor);
+    if (!contenedor) return;
+    let cabecera = contenedor.querySelector(":scope > .columnas-trabajos__cabecera");
+    // La barra va envuelta en un div: como hija directa, su role="tablist" se
+    // confundiría con las pestañas de grupo de T1 (':scope > [role="tablist"]')
+    // y el filtro ocultaría grupos enteros.
+    let pestanas = contenedor.querySelector(":scope > .estado-tabs__marco > .estado-tabs");
+    if (!conEstados) {
+      if (cabecera) cabecera.remove();
+      if (pestanas) pestanas.parentElement.remove();
+      return;
+    }
+    if (!pestanas) {
+      pestanas = crearPestanasEstadoTrabajos(tipo);
+      const marco = document.createElement("div");
+      marco.className = "estado-tabs__marco";
+      marco.appendChild(pestanas);
+      contenedor.prepend(marco);
+    }
+    if (!cabecera) {
+      cabecera = document.createElement("div");
+      cabecera.className = "columnas-trabajos__cabecera";
+      COLUMNAS_ESTADO_TRABAJOS.forEach(({ clave }) => {
+        const celda = document.createElement("p");
+        celda.className = "columnas-trabajos__titulo";
+        celda.dataset.columna = clave;
+        cabecera.appendChild(celda);
+      });
+      contenedor.prepend(cabecera);
+    }
+    const grupos = Array.from(contenedor.querySelectorAll(":scope > details:not(.grupo--oculto-por-secuencia)"));
+    const contar = (columna, estado) =>
+      grupos.reduce(
+        (suma, grupo) =>
+          suma +
+          grupo.querySelectorAll(
+            '.columna-estado[data-columna="' + columna + '"] > .tarjeta' + (estado ? '[data-estado-filtro="' + estado + '"]' : "")
+          ).length,
+        0
+      );
+    const porHacer = contar("por-hacer");
+    const vencidas = contar("por-hacer", "vencido");
+    const celdaHacer = cabecera.querySelector('[data-columna="por-hacer"]');
+    const celdaEntregado = cabecera.querySelector('[data-columna="entregado"]');
+    celdaHacer.textContent =
+      "Por hacer · " + porHacer + (vencidas ? " (" + vencidas + (vencidas === 1 ? " vencida)" : " vencidas)") : "");
+    celdaEntregado.textContent = "Entregado · " + contar("entregado");
+    // Las mismas cifras en las pestañas de estado (modo de una columna).
+    pestanas.querySelector('[data-estado="por-hacer"]').textContent = celdaHacer.textContent;
+    pestanas.querySelector('[data-estado="entregado"]').textContent = celdaEntregado.textContent;
+    pestanas.querySelectorAll('[role="tab"]').forEach((tab) => {
+      const activa = tab.dataset.estado === estadoPestanaTrabajos[tipo];
+      tab.setAttribute("aria-selected", String(activa));
+      tab.tabIndex = activa ? 0 : -1;
+      tab.classList.toggle("estado-tabs__tab--activo", activa);
+    });
+    // El filtro de A2 oculta una columna entera: su título también.
+    celdaHacer.classList.toggle("columnas-trabajos__titulo--oculta", filtro === "entregado");
+    celdaEntregado.classList.toggle("columnas-trabajos__titulo--oculta", filtro === "por-hacer" || filtro === "vencido");
+    cabecera.classList.toggle("columnas-trabajos__cabecera--una", Boolean(filtro));
+  });
+}
+
+// Anuncio discreto (aria-live="polite", solo para lector de pantalla) al
+// cambiar de pestaña o de chip, p. ej. "Tareas, secuencia 5, 4 pendientes".
+// Solo se llama por acción del alumno o de un ancla, nunca en la carga inicial.
+function anunciarVistaTrabajos() {
+  const vista = document.getElementById("vista-trabajos");
+  if (!vista) return;
+  let aviso = document.getElementById("aviso-vista-trabajos");
+  if (!aviso) {
+    aviso = document.createElement("p");
+    aviso.id = "aviso-vista-trabajos";
+    aviso.className = "sr-only";
+    aviso.setAttribute("role", "status");
+    aviso.setAttribute("aria-live", "polite");
+    vista.appendChild(aviso);
+  }
+  const { etiqueta } = TIPOS_VISTA_TRABAJOS.find((entrada) => entrada.tipo === tipoVistaTrabajos);
+  const partes = [etiqueta];
+  if (secuenciaVistaTrabajos !== "todas") partes.push("secuencia " + secuenciaVistaTrabajos);
+  if (vistaConEstadosTrabajos() && enUnaColumnaTrabajos()) {
+    const estado = estadoPestanaTrabajos[tipoVistaTrabajos];
+    const numero = tarjetasDeSecuenciaTrabajos(tipoVistaTrabajos).filter(
+      (tarjeta) => columnaDeTarjetaTrabajo(tarjeta) === estado
+    ).length;
+    const palabra = estado === "entregado" ? "entregado" : "pendiente";
+    partes.push(COLUMNAS_ESTADO_TRABAJOS.find((columna) => columna.clave === estado).titulo);
+    partes.push(numero + " " + palabra + (numero === 1 ? "" : "s"));
+  } else {
+    const datos = conteoPestanaTrabajos(tipoVistaTrabajos, secuenciaVistaTrabajos);
+    if (datos) partes.push(datos.numero + " " + datos.palabra);
+  }
+  const texto = partes.join(", ");
+  aviso.textContent = "";
+  setTimeout(() => {
+    aviso.textContent = texto;
+  }, 50);
+}
+
+// Estado vacío de la combinación pestaña + chip + filtro de estado: mensaje
+// corto con la acción que lo resuelve. Se recalcula tras cada cambio.
+function actualizarVacioVistaTrabajos() {
+  const vista = document.getElementById("vista-trabajos");
+  if (!vista) return;
+  actualizarColumnasTrabajos();
+  let vacio = vista.querySelector(".tabs-trabajos__vacio");
+  if (!vacio) {
+    vacio = document.createElement("div");
+    vacio.className = "tabs-trabajos__vacio";
+    vacio.hidden = true;
+    const texto = document.createElement("p");
+    texto.className = "tabs-trabajos__vacio-texto";
+    const quitar = document.createElement("button");
+    quitar.type = "button";
+    quitar.className = "boton-secundario tabs-trabajos__vacio-accion";
+    quitar.dataset.accion = "filtro";
+    quitar.textContent = "Quitar filtro";
+    quitar.addEventListener("click", () => {
+      if (quitarFiltroTrabajos()) anunciarFiltroTrabajos();
+    });
+    const todas = document.createElement("button");
+    todas.type = "button";
+    todas.className = "boton-secundario tabs-trabajos__vacio-accion";
+    todas.dataset.accion = "secuencia";
+    todas.textContent = "Ver todas las secuencias";
+    todas.addEventListener("click", () => seleccionarSecuenciaVistaTrabajos("todas", { anunciar: true }));
+    const vencidos = document.createElement("button");
+    vencidos.type = "button";
+    vencidos.className = "boton-secundario tabs-trabajos__vacio-accion";
+    vencidos.dataset.accion = "vencidos";
+    vencidos.textContent = "Ver vencidos";
+    vencidos.addEventListener("click", () => {
+      filtroTrabajosActivo = "vencido";
+      anunciarFiltroTrabajos(aplicarFiltroTrabajos());
+      // El botón se oculta: el foco pasa a la pestaña de tipo, sin desplazar.
+      vista.querySelector('.tabs-trabajos__tab[aria-selected="true"]')?.focus({ preventScroll: true });
+    });
+    vacio.append(texto, quitar, todas, vencidos);
+    vista.appendChild(vacio);
+  }
+
+  const filtro = filtroTrabajosActivo;
+  const tarjetas = tarjetasDeSecuenciaTrabajos(tipoVistaTrabajos);
+  const visibles = tarjetas.filter((tarjeta) => !tarjeta.hidden);
+  // Modo de una columna: el filtro puede dejar vacía solo la columna elegida
+  // (sin filtro, la columna vacía ya tiene su propio texto).
+  const estado = estadoPestanaTrabajos[tipoVistaTrabajos];
+  const columnaTapada =
+    Boolean(filtro) && vistaConEstadosTrabajos() && enUnaColumnaTrabajos() && visibles.length > 0 &&
+    !visibles.some((tarjeta) => columnaDeTarjetaTrabajo(tarjeta) === estado);
+  const vencidas = filtro === "por-hacer" && visibles.length === 0
+    ? tarjetas.filter((tarjeta) => tarjeta.dataset.estadoFiltro === "vencido").length
+    : 0;
+
+  // Con el filtro sin resultados en ninguna pestaña habla #filtro-trabajos-vacio,
+  // salvo que aquí haya vencidos que ofrecer.
+  const sinResultadosGlobal = document.getElementById("filtro-trabajos-vacio");
+  if (sinResultadosGlobal) {
+    const hayEnOtra = LISTAS_TRABAJOS.some(({ contenedor }) =>
+      document.getElementById(contenedor)?.querySelector(".cuadricula .tarjeta:not([hidden])")
+    );
+    sinResultadosGlobal.hidden = !filtro || hayEnOtra || vencidas > 0;
+  }
+  const mostrar =
+    (visibles.length === 0 || columnaTapada) && !(sinResultadosGlobal && !sinResultadosGlobal.hidden);
+  vacio.hidden = !mostrar;
+  vacio.toggleAttribute("data-vencidos", mostrar && vencidas > 0);
+  if (!mostrar) return;
+
+  const porFiltro = Boolean(filtro);
+  const porSecuencia = secuenciaVistaTrabajos !== "todas";
+  const nombre = TIPOS_VISTA_TRABAJOS.find((entrada) => entrada.tipo === tipoVistaTrabajos).etiqueta.toLowerCase();
+  const enSecuencia = porSecuencia ? " de esta secuencia" : "";
+  let texto = "No hay " + nombre + " para mostrar.";
+  if (vencidas) {
+    texto = "No tienes trabajos por hacer a tiempo en " + nombre + enSecuencia + ". Tienes " +
+      vencidas + (vencidas === 1 ? " vencido." : " vencidos.");
+  } else if (columnaTapada) {
+    const titulo = (clave) => COLUMNAS_ESTADO_TRABAJOS.find((columna) => columna.clave === clave).titulo;
+    const nombreFiltro = filtro === "vencido" ? "Vencido" : titulo(filtro);
+    texto = "El filtro " + nombreFiltro + " no muestra nada en " + titulo(estado) + ".";
+  } else if (porFiltro && porSecuencia) texto = "No tienes " + TEXTOS_FILTRO_TRABAJOS[filtro].plural + " de " + nombre + " en esta secuencia.";
+  else if (porFiltro) texto = "No tienes " + TEXTOS_FILTRO_TRABAJOS[filtro].plural + " en " + nombre + ".";
+  else if (porSecuencia) texto = "No hay " + nombre + " en esta secuencia.";
+  vacio.querySelector(".tabs-trabajos__vacio-texto").textContent = texto;
+  vacio.querySelector('[data-accion="filtro"]').hidden = !porFiltro || vencidas > 0;
+  vacio.querySelector('[data-accion="secuencia"]').hidden = !porSecuencia || vencidas > 0 || columnaTapada;
+  vacio.querySelector('[data-accion="vencidos"]').hidden = vencidas === 0;
+}
+
+// Si el filtro de estado (A2) deja vacía la pestaña activa, pasa a la primera
+// pestaña con resultados. Solo se evalúa al aplicar el filtro, nunca al pulsar
+// una pestaña, y no actúa si el alumno eligió a mano esa pestaña con este mismo
+// filtro: así no hay bucle ni sacudidas. Quitar o cambiar el filtro lo rearma.
+function saltarPestanaVaciaPorFiltro(visiblesPorSeccion) {
+  if (!document.getElementById("vista-trabajos")) return;
+  if (!filtroTrabajosActivo) {
+    tipoElegidoAManoConFiltro = null;
+    return;
+  }
+  if (tipoElegidoAManoConFiltro === filtroTrabajosActivo) return;
+  const actual = LISTAS_TRABAJOS.find((lista) => lista.tipo === tipoVistaTrabajos);
+  if (!actual || visiblesPorSeccion[actual.seccion] > 0) return;
+  const destino = TIPOS_VISTA_TRABAJOS.find(({ tipo }) => {
+    const lista = LISTAS_TRABAJOS.find((entrada) => entrada.tipo === tipo);
+    return lista && visiblesPorSeccion[lista.seccion] > 0;
+  });
+  if (destino) seleccionarTipoVistaTrabajos(destino.tipo);
+}
+
+function pintarVistaTrabajos() {
+  const vista = document.getElementById("vista-trabajos");
+  if (!vista) return;
+
+  let tablist = vista.querySelector('[role="tablist"]');
+  if (!tablist) {
+    tablist = document.createElement("div");
+    tablist.className = "tabs-trabajos__lista";
+    tablist.setAttribute("role", "tablist");
+    tablist.setAttribute("aria-label", "Tipo de trabajo");
+
+    TIPOS_VISTA_TRABAJOS.forEach(({ tipo, etiqueta }) => {
+      const lista = LISTAS_TRABAJOS.find((entrada) => entrada.tipo === tipo);
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "tabs-trabajos__tab";
+      tab.id = "vista-trabajos-tab-" + tipo;
+      tab.dataset.tipo = tipo;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", lista.seccion);
+
+      const nombre = document.createElement("span");
+      nombre.className = "tabs-trabajos__nombre";
+      nombre.textContent = etiqueta;
+      const conteo = document.createElement("span");
+      conteo.className = "tabs-trabajos__conteo";
+      conteo.setAttribute("aria-hidden", "true");
+      conteo.hidden = true;
+      tab.append(nombre, conteo);
+
+      tab.addEventListener("click", () => seleccionarTipoVistaTrabajos(tipo, { manual: true }));
+      tablist.appendChild(tab);
+    });
+
+    // Flechas y Inicio/Fin entre pestañas (patrón ARIA, tabindex rotativo).
+    tablist.addEventListener("keydown", (evento) => {
+      const teclas = ["ArrowLeft", "ArrowRight", "Home", "End"];
+      if (!teclas.includes(evento.key)) return;
+      evento.preventDefault();
+      const indice = TIPOS_VISTA_TRABAJOS.findIndex((entrada) => entrada.tipo === tipoVistaTrabajos);
+      const ultimo = TIPOS_VISTA_TRABAJOS.length - 1;
+      const siguiente =
+        evento.key === "Home" ? 0
+        : evento.key === "End" ? ultimo
+        : evento.key === "ArrowRight" ? (indice + 1) % (ultimo + 1)
+        : (indice + ultimo) % (ultimo + 1);
+      seleccionarTipoVistaTrabajos(TIPOS_VISTA_TRABAJOS[siguiente].tipo, { enfocar: true, manual: true });
+    });
+    vista.appendChild(tablist);
+
+    window.matchMedia(MEDIA_UNA_COLUMNA_TRABAJOS).addEventListener("change", () => {
+      saltarEstadoVacioPorFiltro();
+      actualizarVacioVistaTrabajos();
+    });
+  }
+
+  // Conteos y nombre accesible ("Tareas, 9 pendientes"); sin cifra mientras carga.
+  TIPOS_VISTA_TRABAJOS.forEach(({ tipo, etiqueta }) => {
+    const tab = tablist.querySelector('[data-tipo="' + tipo + '"]');
+    const conteo = tab.querySelector(".tabs-trabajos__conteo");
+    const datos = conteoPestanaTrabajos(tipo);
+    conteo.hidden = !datos;
+    conteo.textContent = datos ? String(datos.numero) : "";
+    if (datos) tab.setAttribute("aria-label", etiqueta + ", " + datos.numero + " " + datos.palabra);
+    else tab.removeAttribute("aria-label");
+  });
+
+  seleccionarTipoVistaTrabajos(tipoVistaTrabajos);
+  // Carga directa con #hash: las tarjetas existen desde este primer render, no
+  // antes. Una sola vez; después manda lo que elija el alumno.
+  if (!anclaInicialVistaAplicada && window.location.hash.length > 1) {
+    anclaInicialVistaAplicada = true;
+    mostrarDestinoEnVistaTrabajos(window.location.hash, { anunciar: false });
+  }
+  decidirSecuenciaInicialVistaTrabajos();
+  pintarChipsSecuenciaVistaTrabajos();
+  aplicarSecuenciaVistaTrabajos();
+}
+
 // Botón "Entregar" en el cuerpo de una tarjeta de Trabajos (no en su
 // <summary>). Es un enlace a #entrega (respaldo: sin JS o sin panel baja al
 // formulario) que activarPanelEntrega() convierte en apertura del panel
@@ -14422,14 +15393,16 @@ function liberarDestinoDelFiltro(destino) {
 // quedan con dos botones. Arriba de los botones que ya tiene la tarjeta
 // (instrucciones, material, hojas, Ver detalles); sin ninguno, al final.
 function agregarBotonEntregar(tarjeta, tipo, item) {
-  if (tarjeta.querySelector(":scope > .tarjeta__entregar")) return;
+  if (tarjeta.querySelector(".tarjeta__entregar")) return;
   const entregar = document.createElement("a");
   entregar.className = "boton-primario boton-primario--principal tarjeta__entregar";
   entregar.href = "#entrega";
   entregar.dataset.panelEntrega = tipo + ":" + item.id;
   entregar.setAttribute("aria-haspopup", "dialog");
   entregar.textContent = "Entregar";
-  tarjeta.insertBefore(entregar, tarjeta.querySelector(":scope > a, :scope > button"));
+  const acciones = tarjeta.querySelector(":scope > .tarjeta__acciones");
+  if (acciones) acciones.prepend(entregar);
+  else tarjeta.insertBefore(entregar, tarjeta.querySelector(":scope > a, :scope > button"));
 }
 
 // A2-2e: en las prácticas solo se abre sola la tarjeta del trabajo más
@@ -14467,12 +15440,7 @@ function abrirTrabajoProximo() {
 
     agregarBotonEntregar(tarjeta, tipo, item);
 
-    if (estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo) === "vencido") {
-      const nota = document.createElement("p");
-      nota.className = "tarjeta__aviso-vencido";
-      nota.textContent = "Aunque haya vencido, todavía puedes entregarlo. Si ya enviaste, puede tardar en verse: recarga la página para comprobarlo.";
-      tarjeta.appendChild(nota);
-    }
+    if (estadoFiltroTrabajo(tipo, item, TRIMESTRE_ACTUAL, grupo) === "vencido") agregarAvisoVencido(tarjeta);
   }
 
   if (TRIMESTRE_ACTUAL === "1") {
@@ -14501,6 +15469,7 @@ async function renderizarTodo() {
     renderizarActividades(),
     renderizarProyectos(),
     renderizarProximasFechasTrimestre(),
+    renderizarProximasFechasLateral(),
     renderizarVideos(),
     renderizarPresentaciones(),
     renderizarParaRepasar(),
@@ -14508,6 +15477,8 @@ async function renderizarTodo() {
   ]);
   abrirTrabajoProximo();
   pintarContadoresTrabajos();
+  repartirColumnasTrabajos();
+  pintarVistaTrabajos();
   // Secuenciadas a propósito (no dentro del Promise.all de arriba):
   // ambas piden el mismo detalle por trimestre vía
   // calcularProgresoDetalladoPorTrimestre() (ver cacheProgresoDetallado) —
@@ -28720,6 +29691,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   crearBarraGrupo();
   activarPilaFija();
   activarAperturaPlegablesPorAncla();
+  activarImpresionPlegablesTrabajos();
   const marcarRenderInicialListo = sostenerAnclaEnCarga();
   // Destino del menú de Trimestre con lo que ya hay en localStorage, sin
   // esperar las consultas a Supabase de abajo (ver trimestreDestinoMenu).
