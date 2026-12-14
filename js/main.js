@@ -7569,6 +7569,10 @@ function activarAperturaPlegablesPorAncla() {
   // sola vez. "instant" (como sostenerAnclaEnCarga) para no heredar el
   // scroll-behavior: smooth del CSS ni animar con movimiento reducido.
   window.addEventListener("hashchange", () => {
+    if (esAnclaDeGlosario(window.location.hash)) {
+      mostrarTerminoGlosario();
+      return;
+    }
     // Primero la vista de Trabajos (pestaña y chip del destino): el salto
     // nativo ya pasó con el destino oculto, así que luego se recoloca.
     const reveladoEnVista = mostrarDestinoEnVistaTrabajos(window.location.hash);
@@ -7697,6 +7701,7 @@ function sostenerAnclaEnCarga() {
   const navegacion = performance.getEntriesByType("navigation")[0];
   const tipo = navegacion?.type;
   if (hash.length < 2 || !["navigate", "reload", "back_forward"].includes(tipo)) return () => {};
+  if (esAnclaDeGlosario(hash)) return () => {}; // lo coloca mostrarTerminoGlosario()
   const esTarjeta = /^#(tarea|actividad|proyecto)-/.test(hash);
   const destinoHash = obtenerDestinoDeAncla(hash);
   const esSeccionFija =
@@ -11036,6 +11041,7 @@ async function renderizarGlosario() {
         itemsDelGrupo.forEach((item) => {
           const tarjeta = document.createElement("details");
           tarjeta.className = "tarjeta-glosario tarjeta";
+          tarjeta.id = item.id;
           tarjeta.dataset.busqueda = normalizarParaBusqueda(item.termino + " " + item.definicion);
 
           const resumen = document.createElement("summary");
@@ -11075,6 +11081,36 @@ async function renderizarGlosario() {
   });
 
   activarTablistGlosario();
+  // El destino de un #gl-… solo existe a partir de aquí.
+  mostrarTerminoGlosario();
+}
+
+function esAnclaDeGlosario(hash) {
+  return /^#gl-b\d+-\d+$/.test(hash) && Boolean(document.getElementById("glosario-paneles"));
+}
+
+// Llegada a un término (glosario.html#gl-b2-1): pestaña de su bloque, buscador
+// vacío (podría ocultarlo), tarjeta abierta y resaltada, desplazamiento y foco.
+// Si no está pintado (id inexistente o bloque bloqueado), aviso discreto.
+function mostrarTerminoGlosario() {
+  const hash = window.location.hash;
+  // Sin tarjetas todavía: renderizarGlosario() vuelve a llamar al terminar.
+  if (!esAnclaDeGlosario(hash) || !document.querySelector(".tarjeta-glosario")) return;
+  document.querySelector(".tarjeta-glosario--destino")?.classList.remove("tarjeta-glosario--destino");
+  const tarjeta = obtenerDestinoDeAncla(hash);
+  if (!tarjeta) {
+    avisarAnclaInexistente();
+    return;
+  }
+  const buscador = document.getElementById("glosario-buscador-input");
+  if (buscador) buscador.value = "";
+  seleccionarBloqueGlosario(Number(tarjeta.closest(".glosario-panel").id.split("-").pop()));
+  tarjeta.open = true;
+  tarjeta.classList.add("tarjeta-glosario--destino");
+  quitarEntradaDeDestino(tarjeta);
+  tarjeta.querySelector("summary").focus({ preventScroll: true });
+  const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  tarjeta.scrollIntoView({ behavior: sinMovimiento ? "instant" : "smooth", block: "start" });
 }
 
 // Filtro "Todos / Bloque 1/2/3" de la tabla de materiales de manualidades
@@ -29697,6 +29733,32 @@ function crearNodoTema(etiqueta, clase, texto) {
   return nodo;
 }
 
+// Chips de "Palabras clave": data-glosario trae los ids y el nombre sale de
+// DATOS_GLOSARIO. Un id sin término no pinta chip.
+function crearPalabrasClave(ids) {
+  const glosario = Object.values(DATOS_GLOSARIO).flat();
+  const terminos = String(ids || "")
+    .split(/\s+/)
+    .map((id) => glosario.find((t) => t.id === id))
+    .filter(Boolean);
+  if (!terminos.length) return null;
+
+  const seccion = crearNodoTema("section", "tema-palabras");
+  seccion.setAttribute("aria-labelledby", "tema-palabras-titulo");
+  const titulo = crearNodoTema("h2", "tema-palabras__titulo", "Palabras clave");
+  titulo.id = "tema-palabras-titulo";
+  const lista = crearNodoTema("ul", "tema-palabras__lista");
+  terminos.forEach((t) => {
+    const chip = crearNodoTema("a", "tema-chip", t.termino);
+    chip.href = "glosario.html#" + t.id;
+    const punto = document.createElement("li");
+    punto.appendChild(chip);
+    lista.appendChild(punto);
+  });
+  seccion.append(titulo, lista, crearNodoTema("p", "tema-palabras__nota", "Toca una palabra para ver qué significa."));
+  return seccion;
+}
+
 // Índice de partes: lateral desde 1024px y plegable en pantallas menores.
 // Con menos de 2 partes no hay índice.
 function crearIndiceTema(partes) {
@@ -29804,6 +29866,8 @@ async function armarPaginaTema(contenedor, id, html) {
     pagina.appendChild(indice);
   }
   pagina.appendChild(articulo);
+  const palabras = crearPalabrasClave(articulo.dataset.glosario);
+  if (palabras) pagina.appendChild(palabras);
 
   const cierre = crearNodoTema("section", "tema-cierre");
   cierre.setAttribute("aria-labelledby", "tema-cierre-titulo");
