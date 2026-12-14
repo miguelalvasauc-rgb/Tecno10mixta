@@ -3420,6 +3420,7 @@ const DATOS_TEMARIO = {
       id: "tm2-1",
       unidad: "📊 Secuencia 4 — Ciencia de Datos",
       titulo: "¿Qué es la ciencia de datos?",
+      minutos: 6, // lectura de la página del tema
       descripcion: "Qué son los datos, tipos de datos (numéricos, categóricos, temporales, geoespaciales) y cómo se convierten en información útil.",
       imagen: "assets/temario/t2-seq4-tema1.webp",
       detalleTemario: `
@@ -3432,6 +3433,7 @@ const DATOS_TEMARIO = {
       id: "tm2-2",
       unidad: "📊 Secuencia 4 — Ciencia de Datos",
       titulo: "Algoritmos y decisiones",
+      minutos: 6, // lectura de la página del tema
       descripcion: "Cómo los algoritmos de recomendación (redes sociales, streaming) influyen en lo que vemos y compramos, y qué son los sesgos algorítmicos.",
       imagen: "assets/temario/t2-seq4-tema2.webp",
       detalleTemario: `
@@ -3444,6 +3446,7 @@ const DATOS_TEMARIO = {
       id: "tm2-3",
       unidad: "📊 Secuencia 4 — Ciencia de Datos",
       titulo: "Visualizando datos",
+      minutos: 6, // lectura de la página del tema
       descripcion: "Cómo convertir datos en gráficas e infografías que cuenten una historia clara.",
       imagen: "assets/temario/t2-seq4-tema3.webp",
       detalleTemario: `
@@ -3458,6 +3461,7 @@ const DATOS_TEMARIO = {
       id: "tm2-4",
       unidad: "🧮 Secuencia 5 — Hojas de Cálculo",
       titulo: "Primeros pasos en Excel",
+      minutos: 10, // lectura de la página del tema
       descripcion: "Celdas, filas, columnas, rango, tipos de datos, formato básico y fórmulas que empiezan con =.",
       imagen: "assets/temario/t2-seq5-tema1.webp",
       detalleTemario: `
@@ -3470,6 +3474,7 @@ const DATOS_TEMARIO = {
       id: "tm2-5",
       unidad: "🧮 Secuencia 5 — Hojas de Cálculo",
       titulo: "Fórmulas y funciones",
+      minutos: 9, // lectura de la página del tema
       descripcion: "SUMA, PROMEDIO, MAX, MIN, CONTAR.SI, SI y referencias fijas con $.",
       imagen: "assets/temario/t2-seq5-tema2.webp",
       detalleTemario: `
@@ -3482,6 +3487,7 @@ const DATOS_TEMARIO = {
       id: "tm2-6",
       unidad: "🧮 Secuencia 5 — Hojas de Cálculo",
       titulo: "Gráficos e infografías",
+      minutos: 12, // lectura de la página del tema
       descripcion: "Gráficas, ordenar, formato condicional y decisión con criterios y pesos (SUMAPRODUCTO).",
       imagen: "assets/temario/t2-seq5-tema3.webp",
       detalleTemario: `
@@ -3496,6 +3502,7 @@ const DATOS_TEMARIO = {
       id: "tm2-7",
       unidad: "🔒 Secuencia 6 — Seguridad Digital",
       titulo: "Identidad digital y ciberataques",
+      minutos: 14, // lectura de la página del tema
       descripcion: "Phishing, robo de identidad y huella digital.",
       imagen: "assets/temario/t2-seq6-tema1.webp",
       detalleTemario: `
@@ -3508,6 +3515,7 @@ const DATOS_TEMARIO = {
       id: "tm2-8",
       unidad: "🔒 Secuencia 6 — Seguridad Digital",
       titulo: "Contraseñas y cifrado",
+      minutos: 12, // lectura de la página del tema
       descripcion: "Cómo crear contraseñas seguras y proteger información personal.",
       imagen: "assets/temario/t2-seq6-tema2.webp",
       detalleTemario: `
@@ -3520,6 +3528,7 @@ const DATOS_TEMARIO = {
       id: "tm2-9",
       unidad: "🔒 Secuencia 6 — Seguridad Digital",
       titulo: "Casos históricos de ciberataques",
+      minutos: 14, // lectura de la página del tema
       descripcion: "Ejemplos reales (como WannaCry) para aprender a prevenir ataques.",
       imagen: "assets/temario/t2-seq6-tema3.webp",
       detalleTemario: `
@@ -4464,6 +4473,102 @@ let perfilActivoCache = null;
 // sección 11) para que ambas cachés estén listas antes del primer render;
 // itemEstaCompletado() la lee de forma síncrona igual que obtenerPerfilActivo().
 let progresoCache = [];
+
+/* ---------- Lectura de temas (tabla lecturas_tema) ----------
+   Solo para un alumno con sesión: visitante, docente (en "Todos" o en un
+   grupo) y Modo Demo reciben null y no se consulta nada. Llamar después de
+   sincronizarPerfilActivo(): sin perfil todavía también es null.
+   Una sola consulta por carga y por alumno; registrar y marcar actualizan el
+   mapa en memoria sin volver a consultar. Si la consulta falla (red o tabla
+   inexistente) el mapa queda en null y no se muestra ningún estado: nunca un
+   "Pendiente" falso. */
+let lecturasTema = null; // { alumnoId, promesa }
+const aperturasTemaRegistradas = new Set(); // "alumnoId|temaId", una por carga
+
+async function idAlumnoParaLecturas() {
+  if (demoModeActivo() || obtenerPerfilActivo()?.rol !== "alumno") return null;
+  const { data: { session } } = await clienteSupabase.auth.getSession();
+  return session ? session.user.id : null;
+}
+
+async function consultarLecturasTema(alumnoId) {
+  try {
+    const { data, error } = await obtenerDatos("lecturas_tema", {
+      select: "tema_id, abierto_en, leido_en",
+      eq: { alumno_id: alumnoId },
+    });
+    if (error) return null;
+    return new Map(data.map(({ tema_id, abierto_en, leido_en }) => [tema_id, { abierto_en, leido_en }]));
+  } catch (error) {
+    return null;
+  }
+}
+
+// Mapa tema_id → { abierto_en, leido_en } del alumno con sesión, o null.
+async function obtenerLecturasTema() {
+  const alumnoId = await idAlumnoParaLecturas();
+  if (!alumnoId) return null;
+  if (lecturasTema?.alumnoId !== alumnoId) {
+    lecturasTema = { alumnoId, promesa: consultarLecturasTema(alumnoId) };
+  }
+  return lecturasTema.promesa;
+}
+
+// Cambia un campo en el mapa antes de que responda el servidor y lo deshace si
+// falla. alCambiar() se llama tras cada cambio del mapa. Las fechas definitivas
+// las pone el trigger de la tabla. Devuelve true si quedó guardado.
+async function guardarLecturaTema(temaId, campo, valor, { alCambiar, mensajeError }) {
+  const alumnoId = await idAlumnoParaLecturas();
+  const mapa = alumnoId ? await obtenerLecturasTema() : null;
+  if (!mapa) return false;
+
+  const previa = mapa.get(temaId);
+  const fila = previa || { abierto_en: new Date().toISOString(), leido_en: null };
+  const valorPrevio = fila[campo];
+  fila[campo] = valor;
+  mapa.set(temaId, fila);
+  alCambiar?.();
+
+  try {
+    const { data, error } = await clienteSupabase
+      .from("lecturas_tema")
+      .upsert({ alumno_id: alumnoId, tema_id: temaId, [campo]: valor }, { onConflict: "alumno_id,tema_id" })
+      .select("abierto_en, leido_en")
+      .single();
+    if (error) throw error;
+    fila[campo] = data[campo];
+    alCambiar?.();
+    return true;
+  } catch (error) {
+    fila[campo] = valorPrevio;
+    if (!previa && !fila.leido_en) mapa.delete(temaId);
+    alCambiar?.();
+    mostrarToastAdvertencia(mensajeError);
+    return false;
+  }
+}
+
+// Una vez por carga. Llamar solo cuando el tema ya se pintó.
+async function registrarAperturaTema(temaId, alCambiar) {
+  const alumnoId = await idAlumnoParaLecturas();
+  const clave = alumnoId + "|" + temaId;
+  if (!alumnoId || aperturasTemaRegistradas.has(clave)) return false;
+  aperturasTemaRegistradas.add(clave);
+  return guardarLecturaTema(temaId, "abierto_en", new Date().toISOString(), {
+    alCambiar,
+    mensajeError: "No se pudo registrar que abriste este tema.",
+  });
+}
+
+// leido false = desmarcar (leido_en vuelve a null).
+function marcarTemaLeido(temaId, leido, alCambiar) {
+  return guardarLecturaTema(temaId, "leido_en", leido ? new Date().toISOString() : null, {
+    alCambiar,
+    mensajeError: leido
+      ? "No se pudo marcar como leído. Revisa tu conexión."
+      : "No se pudo desmarcar. Revisa tu conexión.",
+  });
+}
 
 /* ---------- Estado de carga del progreso (Etapa 3, grupo 3D) ----------
    Hasta ahora una consulta lenta o fallida a perfiles/progreso dejaba las
@@ -29849,7 +29954,7 @@ async function armarPaginaTema(contenedor, id, html) {
   const encabezado = crearNodoTema("header", "tema-encabezado");
   const enSecuencia = temas.filter((t) => numeroDeSecuencia(t.unidad) === secuencia).length;
   let datos = "Secuencia " + secuencia + " · Tema " + numeroTemaEnSecuencia(id) + " de " + enSecuencia;
-  if (articulo.dataset.lectura) datos += " · " + articulo.dataset.lectura + " min de lectura";
+  if (tema.minutos) datos += " · " + tema.minutos + " min de lectura";
   encabezado.append(
     crearNodoTema("p", "tema-encabezado__datos", datos),
     crearNodoTema("h1", "tema-encabezado__titulo", tema.titulo)
