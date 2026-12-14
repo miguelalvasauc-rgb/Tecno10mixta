@@ -2075,6 +2075,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s4-4",
+      temaId: "tm2-1",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "🌐 Datos abiertos y Big Data",
@@ -2256,6 +2257,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s6-3",
+      temaId: "tm2-9",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "fisico",
@@ -2626,6 +2628,7 @@ const DATOS_PROYECTOS = {
     },
     {
       id: "p-s6",
+      temaId: "tm2-9",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -7863,12 +7866,9 @@ function armarTarjetaVistaTrabajos(tarjeta, tipo, item) {
   cabecera.querySelector("h3").after(etiquetaTipo);
 
   const digital = item.formatoEntrega === "digital";
-  const iconoFormato = document.createElement("span");
-  iconoFormato.setAttribute("aria-hidden", "true");
-  iconoFormato.textContent = digital ? "💻" : "✍️";
   tarjeta
     .querySelector(":scope > summary > .tarjeta__fecha")
-    .replaceChildren(textoFechaTarjeta(tipo, item) + " · ", iconoFormato, digital ? " Digital" : " Físico");
+    .replaceChildren(textoFechaTarjeta(tipo, item) + " · " + (digital ? "Digital" : "Físico"));
 
   // Botones (Entregar lo agrega después agregarBotonEntregar).
   const acciones = document.createElement("div");
