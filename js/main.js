@@ -7892,7 +7892,9 @@ function armarTarjetaVistaTrabajos(tarjeta, tipo, item) {
   if (tema) {
     const repaso = document.createElement("a");
     repaso.className = "panel-progreso__enlace tarjeta__repaso";
-    repaso.href = "trimestre-" + TRIMESTRE_ACTUAL + ".html#" + tema.id;
+    repaso.href = tienePaginaDeTema(tema.id)
+      ? "tema.html?t=" + tema.id
+      : "trimestre-" + TRIMESTRE_ACTUAL + ".html#" + tema.id;
     repaso.textContent = "Repasa el tema: " + tema.titulo;
     tarjeta.appendChild(repaso);
   }
@@ -8973,18 +8975,22 @@ async function renderizarTemaSemana() {
   if (tema || numeroSecuencia) {
     const boton = document.createElement("a");
     boton.className = "boton-primario boton-primario--principal tema-semana__boton";
-    boton.href = tema ? "#" + tema.id : "#contenedor-temario";
     boton.append(crearIconoLibroTemaSemana(), tema ? "Leer el tema" : "Ver la secuencia");
-    boton.addEventListener("click", (evento) => {
-      evento.preventDefault();
-      if (tema) {
-        // Mismo hash ya puesto: no habría "hashchange", se activa a mano.
-        if (window.location.hash === "#" + tema.id) activarPestanaTemarioDesdeHash();
-        else window.location.hash = "#" + tema.id;
-      } else {
-        abrirSecuenciaTemario(numeroSecuencia);
-      }
-    });
+    if (tema && tienePaginaDeTema(tema.id)) {
+      boton.href = "tema.html?t=" + tema.id;
+    } else {
+      boton.href = tema ? "#" + tema.id : "#contenedor-temario";
+      boton.addEventListener("click", (evento) => {
+        evento.preventDefault();
+        if (tema) {
+          // Mismo hash ya puesto: no habría "hashchange", se activa a mano.
+          if (window.location.hash === "#" + tema.id) activarPestanaTemarioDesdeHash();
+          else window.location.hash = "#" + tema.id;
+        } else {
+          abrirSecuenciaTemario(numeroSecuencia);
+        }
+      });
+    }
     tarjeta.appendChild(boton);
   }
 
@@ -29974,6 +29980,11 @@ async function renderizarTrabajoDelTema() {
   boton.textContent = { tarea: "Ir a la tarea", actividad: "Ir a la actividad", proyecto: "Ir al proyecto" }[tipo];
 }
 
+// Temas con página escrita (tema.html): por ahora los 9 de T2.
+function tienePaginaDeTema(temaId) {
+  return /^tm2-[1-9]$/.test(temaId);
+}
+
 async function renderizarTema() {
   const contenedor = document.getElementById("tema-contenido");
   if (!contenedor) return;
@@ -29986,7 +29997,7 @@ async function renderizarTema() {
     enlace.textContent = "Ver el temario →";
     contenedor.appendChild(enlace);
   };
-  if (!/^tm2-[1-9]$/.test(id)) return avisar("Ese tema no existe. Elige uno en el temario.");
+  if (!tienePaginaDeTema(id)) return avisar("Ese tema no existe. Elige uno en el temario.");
   try {
     const respuesta = await fetch("contenido-temas/temas/" + id + ".html");
     if (!respuesta.ok) throw new Error(String(respuesta.status));
