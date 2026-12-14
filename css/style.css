@@ -2141,7 +2141,10 @@ a {
 }
 
 @media (min-width: 1100px) {
-  #main-content {
+  /* Solo las páginas que traen la barra lateral: en las demás la segunda
+     columna quedaba vacía y estrechaba el contenido. :where() no sube la
+     especificidad, así que el "display: block" de impresión sigue ganando. */
+  #main-content:where(:has(> .trabajos-lateral)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 270px;
     column-gap: 1.5rem;
@@ -2150,7 +2153,7 @@ a {
 
   /* Un ítem de rejilla con margin:auto no se estira: width:100% mantiene el
      ancho de siempre (max-width + márgenes automáticos siguen centrando). */
-  #main-content > :not(.trabajos-lateral):not(.sr-only) {
+  #main-content:where(:has(> .trabajos-lateral)) > :not(.trabajos-lateral):not(.sr-only) {
     grid-column: 1;
     width: 100%;
     min-width: 0;
@@ -19410,6 +19413,14 @@ body[data-pagina="guia"][data-guia-vista="cel"] .guia-paso__imagen {
    (1000) y el skip link (1100). */
 body.indice-scroll-activo {
   padding-right: 56px; /* = ANCHO_RIEL en js/indice-scroll.js */
+}
+
+/* Las palabras del índice se dibujan sobre el margen derecho (hasta ~300px,
+   "Información del curso"): sin esta reserva tapan el contenido. */
+@media screen {
+  body.indice-scroll-activo #main-content {
+    padding-right: calc(270px + 1.5rem);
+  }
 }
 
 /* El botón quedaría debajo del riel derecho; la pila de entradas en
