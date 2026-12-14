@@ -413,6 +413,24 @@ const PARES_CONTRASTE = [
     tamano: "normal",
     nota: "Inicio, Mi semana: mosaico de hoy relleno",
   },
+  {
+    fg: "--color-lectura-leido-texto",
+    bg: "--color-lectura-leido-fondo",
+    tamano: "normal",
+    nota: "Estado de lectura Leído (.lectura-estado)",
+  },
+  {
+    fg: "--color-lectura-curso-texto",
+    bg: "--color-lectura-curso-fondo",
+    tamano: "normal",
+    nota: "Estado de lectura En curso (.lectura-estado)",
+  },
+  {
+    fg: "--color-lectura-pendiente-texto",
+    bg: "--color-lectura-pendiente-fondo",
+    tamano: "normal",
+    nota: "Estado de lectura Pendiente (.lectura-estado)",
+  },
 ];
 
 // Orden del selector de 10 temas (TEMAS_DISPONIBLES en js/main.js).

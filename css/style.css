@@ -906,6 +906,15 @@
   --color-borde-vencido: var(--color-error-formulario);
   --color-borde-vence-hoy: var(--color-estado-vence-hoy);
   --estilo-borde-vence-hoy: solid;
+  /* Lectura de temas (.lectura-estado): leído verde y en curso ámbar son
+     píldoras con fondo propio, iguales en todos los temas; pendiente es neutro
+     y toma los colores del tema activo. */
+  --color-lectura-leido-fondo: #B9F0CB;
+  --color-lectura-leido-texto: #0B3B22;
+  --color-lectura-curso-fondo: #FFD58A;
+  --color-lectura-curso-texto: #3D2600;
+  --color-lectura-pendiente-fondo: var(--color-superficie-alterna);
+  --color-lectura-pendiente-texto: var(--color-texto-suave);
 
   /* Quinto estado, exclusivo del panel docente (tabla de Calificación y
      progreso): alumno sin cuenta reclamada todavía. Gris neutro a
@@ -20239,11 +20248,54 @@ body[data-pagina="progreso"] .progreso-leyenda__cuerpo {
   gap: 0.75rem;
 }
 
-.tema-cierre__acciones > a {
+.tema-cierre__acciones > a,
+.tema-cierre__acciones > .tema-cierre__leido {
   flex: 1 1 14rem;
   align-self: stretch;
   text-align: center;
   text-decoration: none;
+}
+
+.tema-cierre__leido {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.lectura-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.35rem;
+  padding: 0.15rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--radio-full);
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.lectura-estado[hidden] {
+  display: none;
+}
+
+.lectura-estado[data-estado="pendiente"] {
+  border-color: var(--color-borde);
+  background: var(--color-lectura-pendiente-fondo);
+  color: var(--color-lectura-pendiente-texto);
+}
+
+.lectura-estado[data-estado="curso"] {
+  background: var(--color-lectura-curso-fondo);
+  color: var(--color-lectura-curso-texto);
+}
+
+.lectura-estado[data-estado="leido"] {
+  background: var(--color-lectura-leido-fondo);
+  color: var(--color-lectura-leido-texto);
 }
 
 .tema-vecinos {

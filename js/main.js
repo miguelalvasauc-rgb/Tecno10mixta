@@ -4725,6 +4725,8 @@ const ICONOS_SVG = {
   "circulo-alerta": '<circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/>',
   "circulo-x": '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  circulo: '<circle cx="12" cy="12" r="9"/>',
+  "circulo-medio": '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
   // Un ícono por secuencia ("seq-N"), ver ICONOS_SVG["seq-" + número].
   "seq-1": '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
   "seq-2": '<path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-3.5L15 14.5h-6L8.5 17H5a2 2 0 0 1-2-2z"/>',
@@ -15639,6 +15641,7 @@ async function renderizarTodo() {
   // ya cacheada en vez de repetir las consultas.
   await renderizarTemaSemana();
   await renderizarTrabajoDelTema();
+  renderizarLecturaDelTema(); // sin await: no frena el resto de la página
   await actualizarEstadoSecuenciasTrabajos();
   activarBotonEncuadreAnual();
   activarExpansionReglamento();
@@ -29955,10 +29958,13 @@ async function armarPaginaTema(contenedor, id, html) {
   const enSecuencia = temas.filter((t) => numeroDeSecuencia(t.unidad) === secuencia).length;
   let datos = "Secuencia " + secuencia + " · Tema " + numeroTemaEnSecuencia(id) + " de " + enSecuencia;
   if (tema.minutos) datos += " · " + tema.minutos + " min de lectura";
-  encabezado.append(
-    crearNodoTema("p", "tema-encabezado__datos", datos),
-    crearNodoTema("h1", "tema-encabezado__titulo", tema.titulo)
-  );
+  // Marcador y botón de lectura: ocultos hasta renderizarLecturaDelTema().
+  const lineaDatos = crearNodoTema("p", "tema-encabezado__datos", datos);
+  const marcaLectura = crearNodoTema("span", "lectura-estado");
+  marcaLectura.id = "tema-lectura-estado";
+  marcaLectura.hidden = true;
+  lineaDatos.append(" ", marcaLectura);
+  encabezado.append(lineaDatos, crearNodoTema("h1", "tema-encabezado__titulo", tema.titulo));
 
   // Franja y botón: ocultos hasta que renderizarTrabajoDelTema() sepa qué trabajo va.
   const franja = crearNodoTema("a", "tema-franja");
@@ -29988,7 +29994,13 @@ async function armarPaginaTema(contenedor, id, html) {
   const irAlTrabajo = crearNodoTema("a", "boton-primario boton-primario--principal");
   irAlTrabajo.id = "tema-ir-trabajo";
   irAlTrabajo.hidden = true;
-  acciones.appendChild(irAlTrabajo);
+  const botonLeido = crearNodoTema("button", "boton-secundario tema-cierre__leido");
+  botonLeido.type = "button";
+  botonLeido.id = "tema-boton-leido";
+  botonLeido.dataset.temaId = id;
+  botonLeido.hidden = true;
+  botonLeido.addEventListener("click", () => alPulsarBotonLeido(botonLeido));
+  acciones.append(botonLeido, irAlTrabajo);
   if (presentacion) {
     const gamma = crearNodoTema("a", "boton-secundario", "Ver la presentación Gamma");
     gamma.href = presentacion.gammaEmbedUrl;
@@ -30083,6 +30095,62 @@ async function renderizarTrabajoDelTema() {
   );
   franja.href = boton.href = enlacePendiente(TRIMESTRE_ACTUAL, tipo, item.id);
   boton.textContent = { tarea: "Ir a la tarea", actividad: "Ir a la actividad", proyecto: "Ir al proyecto" }[tipo];
+}
+
+// Estado de lectura: siempre ícono y palabra, no solo color.
+const ESTADOS_LECTURA = {
+  pendiente: { texto: "Pendiente", icono: "circulo" },
+  curso: { texto: "En curso", icono: "circulo-medio" },
+  leido: { texto: "Leído", icono: "circulo-check" },
+};
+
+// fila: entrada del mapa de obtenerLecturasTema() (undefined si no hay).
+function estadoDeLectura(fila) {
+  if (!fila) return "pendiente";
+  return fila.leido_en ? "leido" : "curso";
+}
+
+let turnoLecturaDelTema = 0;
+
+// Marcador junto a los minutos y botón del cierre. Se repinta con
+// renderizarTodo() (sesión) y tras cada cambio del mapa. Sin estados (visitante,
+// docente, error) quedan ocultos; en Modo Demo solo se ve el botón.
+async function renderizarLecturaDelTema() {
+  const marca = document.getElementById("tema-lectura-estado");
+  const boton = document.getElementById("tema-boton-leido");
+  if (!marca || !boton) return;
+
+  const turno = ++turnoLecturaDelTema;
+  const mapa = await obtenerLecturasTema();
+  if (turno !== turnoLecturaDelTema) return; // ya hay un repintado más nuevo
+
+  const id = boton.dataset.temaId;
+  const estado = mapa ? estadoDeLectura(mapa.get(id)) : null;
+  marca.hidden = !estado;
+  boton.hidden = !estado && !demoModeActivo();
+  if (estado) {
+    const { texto, icono } = ESTADOS_LECTURA[estado];
+    marca.dataset.estado = estado;
+    marca.replaceChildren(crearIconoSvg(icono, 16), texto);
+  }
+
+  const leido = estado === "leido";
+  boton.setAttribute("aria-pressed", String(leido));
+  if (leido) boton.replaceChildren(crearIconoSvg("check", 18), "Leído · Desmarcar");
+  else boton.textContent = "Marcar como leído";
+
+  if (mapa) registrarAperturaTema(id, renderizarLecturaDelTema);
+}
+
+async function alPulsarBotonLeido(boton) {
+  if (demoModeActivo()) return abrirModalDemo();
+  // Sin "disabled" mientras guarda: el botón perdería el foco.
+  if (boton.dataset.guardando) return;
+  boton.dataset.guardando = "true";
+  const leido = boton.getAttribute("aria-pressed") !== "true";
+  const guardado = await marcarTemaLeido(boton.dataset.temaId, leido, renderizarLecturaDelTema);
+  delete boton.dataset.guardando;
+  if (guardado && leido) mostrarToast("Tema marcado como leído");
 }
 
 // Temas con página escrita (tema.html): por ahora los 9 de T2.
@@ -30208,6 +30276,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (TRIMESTRE_ACTUAL === "1") activarPestanaDesdeHash();
   await temaListo;
   await renderizarTrabajoDelTema();
+  renderizarLecturaDelTema(); // pinta el estado y registra la apertura
   marcarRenderInicialListo();
 
   activarSelectorTema();
