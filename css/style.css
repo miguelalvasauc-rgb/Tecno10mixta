@@ -19947,9 +19947,7 @@ body[data-pagina="progreso"] .progreso-leyenda__cuerpo {
 }
 
 .tema {
-  max-width: 68ch;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  min-width: 0;
   line-height: 1.65;
   overflow-wrap: break-word;
 }
@@ -20071,6 +20069,239 @@ body[data-pagina="progreso"] .progreso-leyenda__cuerpo {
 
 .tema-tabla th {
   background: var(--color-superficie-alterna);
+}
+
+/* Página alrededor del fragmento. Sin gap: la franja oculta no deja hueco. */
+.tema-pagina {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.tema-pagina > * {
+  margin-bottom: 1.25rem;
+}
+
+.tema-pagina > :last-child {
+  margin-bottom: 0;
+}
+
+.tema-pagina a:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.tema-encabezado__datos {
+  margin: 0 0 0.25rem;
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-fuente-secundario);
+}
+
+.tema-encabezado__titulo {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.tema-franja {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--color-estado-progreso);
+  border-radius: 12px;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.tema-franja__texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.tema-franja__flecha {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.tema-franja[hidden],
+.tema-cierre__acciones > [hidden] {
+  display: none;
+}
+
+.tema-indice__titulo {
+  display: none;
+}
+
+.tema-indice__plegable {
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background: var(--color-superficie);
+}
+
+.tema-indice__resumen {
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tema-indice__lista {
+  margin: 0;
+  padding: 0 0.5rem 0.5rem;
+  list-style: none;
+}
+
+.tema-indice__enlace {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  color: var(--color-texto);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.tema-indice__enlace:hover {
+  text-decoration: underline;
+}
+
+.tema-indice__enlace[aria-current="location"] {
+  border-color: var(--color-foco);
+  background: var(--color-superficie-alterna);
+  font-weight: 700;
+}
+
+.tema-cierre {
+  padding: 1.25rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 16px;
+  background: var(--color-superficie);
+}
+
+.tema-cierre__titulo {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.tema-cierre__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.tema-cierre__acciones > a {
+  flex: 1 1 14rem;
+  align-self: stretch;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tema-vecinos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.tema-vecinos__enlace {
+  flex: 1 1 14rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  color: var(--color-texto);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.tema-vecinos__enlace:hover {
+  border-color: var(--color-texto-suave);
+}
+
+.tema-vecinos__enlace--siguiente {
+  text-align: right;
+}
+
+.tema-vecinos__rotulo {
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-fuente-secundario);
+}
+
+.tema-vecinos__titulo {
+  font-weight: 700;
+}
+
+@media (min-width: 1024px) {
+  .tema-pagina--con-indice {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 68ch);
+    grid-template-areas:
+      "indice encabezado"
+      "indice franja"
+      "indice texto"
+      "indice cierre"
+      "indice vecinos";
+    column-gap: 2.5rem;
+    justify-content: center;
+    max-width: none;
+  }
+
+  .tema-pagina--con-indice > .tema-encabezado {
+    grid-area: encabezado;
+  }
+
+  .tema-pagina--con-indice > .tema-franja {
+    grid-area: franja;
+  }
+
+  .tema-pagina--con-indice > .tema {
+    grid-area: texto;
+  }
+
+  .tema-pagina--con-indice > .tema-cierre {
+    grid-area: cierre;
+  }
+
+  .tema-pagina--con-indice > .tema-vecinos {
+    grid-area: vecinos;
+  }
+
+  .tema-pagina--con-indice > .tema-indice {
+    grid-area: indice;
+    position: sticky;
+    top: calc(var(--alto-pila-fija, 0px) + 1rem);
+    align-self: start;
+    max-height: calc(100vh - var(--alto-pila-fija, 0px) - 2rem);
+    overflow-y: auto;
+  }
+
+  .tema-indice__titulo {
+    display: block;
+    margin: 0 0 0.5rem;
+    padding: 0 0.75rem;
+    font-weight: 700;
+  }
+
+  .tema-indice__resumen {
+    display: none;
+  }
+
+  .tema-indice__plegable {
+    border: 0;
+    background: none;
+  }
+
+  .tema-indice__lista {
+    padding: 0;
+  }
 }
 
 /* La rejilla de la barra lateral de Trabajos (≥1100px) deja aquí una

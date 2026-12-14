@@ -15491,6 +15491,7 @@ async function renderizarTodo() {
   // Después de las dos de arriba: reutiliza calcularProgresoDetalladoPorTrimestre()
   // ya cacheada en vez de repetir las consultas.
   await renderizarTemaSemana();
+  await renderizarTrabajoDelTema();
   await actualizarEstadoSecuenciasTrabajos();
   activarBotonEncuadreAnual();
   activarExpansionReglamento();
@@ -29685,9 +29686,230 @@ function activarEditorHtmlCss() {
 montarMenuAlumno();
 montarPestanasTrimestre();
 
-// Tema escrito (tema.html?t=tm2-N): inserta el fragmento estático de
-// contenido-temas/temas/. innerHTML permitido: contenido autor-controlado.
-// La lista cerrada de ids evita pedir cualquier otra ruta.
+// Tema escrito (tema.html?t=tm2-N): el fragmento estático de
+// contenido-temas/temas/ entre el encabezado, la franja del trabajo ligado, el
+// índice de partes, el cierre y los temas vecinos. innerHTML solo recibe el
+// fragmento (autor-controlado); lo dinámico va con textContent/DOM.
+function crearNodoTema(etiqueta, clase, texto) {
+  const nodo = document.createElement(etiqueta);
+  if (clase) nodo.className = clase;
+  if (texto) nodo.textContent = texto;
+  return nodo;
+}
+
+// Índice de partes: lateral desde 1024px y plegable en pantallas menores.
+// Con menos de 2 partes no hay índice.
+function crearIndiceTema(partes) {
+  if (partes.length < 2) return null;
+  const indice = crearNodoTema("nav", "tema-indice");
+  indice.setAttribute("aria-label", "Partes del tema");
+  const plegable = crearNodoTema("details", "tema-indice__plegable");
+  const lista = crearNodoTema("ol", "tema-indice__lista");
+  partes.forEach((parte, i) => {
+    if (!parte.id) parte.id = "parte-" + (i + 1);
+    const enlace = crearNodoTema("a", "tema-indice__enlace", parte.querySelector("h2").textContent.trim());
+    enlace.href = "#" + parte.id;
+    const punto = document.createElement("li");
+    punto.appendChild(enlace);
+    lista.appendChild(punto);
+  });
+  plegable.append(crearNodoTema("summary", "tema-indice__resumen", "Partes del tema"), lista);
+  indice.append(crearNodoTema("p", "tema-indice__titulo", "Partes del tema"), plegable);
+
+  const ancho = window.matchMedia("(min-width: 1024px)");
+  const ajustar = () => {
+    plegable.open = ancho.matches;
+  };
+  ajustar();
+  ancho.addEventListener("change", ajustar);
+  // Se cierra antes de que el navegador salte, así el destino queda bien puesto.
+  lista.addEventListener("click", (evento) => {
+    if (evento.target.closest("a") && !ancho.matches) plegable.open = false;
+  });
+  return indice;
+}
+
+// La parte activa es la primera que cruza la franja alta de la pantalla,
+// descontando las barras fijas. Su alto se mide tarde y puede cambiar
+// (scroll-padding-top): entonces se rehace el observador.
+function resaltarParteActiva(partes, indice) {
+  if (typeof IntersectionObserver === "undefined") return;
+  const enlaces = indice.querySelectorAll(".tema-indice__enlace");
+  const visibles = new Set();
+  let arriba = null;
+  let observador = null;
+  const marcar = (activa) => {
+    enlaces.forEach((enlace, i) => {
+      if (partes[i] === activa) enlace.setAttribute("aria-current", "location");
+      else enlace.removeAttribute("aria-current");
+    });
+  };
+  const alCruzar = (entradas) => {
+    entradas.forEach((e) => (e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target)));
+    const activa = partes.find((parte) => visibles.has(parte));
+    if (activa) marcar(activa);
+    else if (partes[0].getBoundingClientRect().top > arriba) marcar(null);
+  };
+  const observar = () => {
+    const medido = Math.round(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+    if (medido === arriba) return;
+    arriba = medido;
+    if (observador) observador.disconnect();
+    visibles.clear();
+    observador = new IntersectionObserver(alCruzar, { rootMargin: "-" + arriba + "px 0px -60% 0px" });
+    partes.forEach((parte) => observador.observe(parte));
+  };
+  observar();
+  new MutationObserver(observar).observe(document.documentElement, { attributes: true });
+  window.addEventListener("resize", observar);
+}
+
+async function armarPaginaTema(contenedor, id, html) {
+  const temas = await obtenerTemario(2);
+  const posicion = temas.findIndex((t) => t.id === id);
+  const tema = temas[posicion];
+  const secuencia = numeroDeSecuencia(tema.unidad);
+  const presentacion = (await obtenerPresentaciones(2)).find((p) => numeroDeSecuencia(p.titulo) === secuencia);
+
+  const fragmento = document.createElement("template");
+  fragmento.innerHTML = html;
+  const articulo = fragmento.content.querySelector("article.tema");
+  if (!articulo) throw new Error("fragmento sin article.tema");
+
+  const pagina = crearNodoTema("div", "tema-pagina");
+
+  const encabezado = crearNodoTema("header", "tema-encabezado");
+  const enSecuencia = temas.filter((t) => numeroDeSecuencia(t.unidad) === secuencia).length;
+  let datos = "Secuencia " + secuencia + " · Tema " + numeroTemaEnSecuencia(id) + " de " + enSecuencia;
+  if (articulo.dataset.lectura) datos += " · " + articulo.dataset.lectura + " min de lectura";
+  encabezado.append(
+    crearNodoTema("p", "tema-encabezado__datos", datos),
+    crearNodoTema("h1", "tema-encabezado__titulo", tema.titulo)
+  );
+
+  // Franja y botón: ocultos hasta que renderizarTrabajoDelTema() sepa qué trabajo va.
+  const franja = crearNodoTema("a", "tema-franja");
+  franja.id = "tema-franja";
+  franja.dataset.temaId = id;
+  franja.hidden = true;
+  const flecha = crearNodoTema("span", "tema-franja__flecha", "›");
+  flecha.setAttribute("aria-hidden", "true");
+  franja.append(crearNodoTema("span", "tema-franja__texto"), flecha);
+  pagina.append(encabezado, franja);
+
+  const partes = Array.from(articulo.querySelectorAll("section.tema-parte")).filter((s) => s.querySelector("h2"));
+  const indice = crearIndiceTema(partes);
+  if (indice) {
+    pagina.classList.add("tema-pagina--con-indice");
+    pagina.appendChild(indice);
+  }
+  pagina.appendChild(articulo);
+
+  const cierre = crearNodoTema("section", "tema-cierre");
+  cierre.setAttribute("aria-labelledby", "tema-cierre-titulo");
+  const tituloCierre = crearNodoTema("h2", "tema-cierre__titulo", "¿Ya lo leíste?");
+  tituloCierre.id = "tema-cierre-titulo";
+  const acciones = crearNodoTema("div", "tema-cierre__acciones");
+  const irAlTrabajo = crearNodoTema("a", "boton-primario boton-primario--principal");
+  irAlTrabajo.id = "tema-ir-trabajo";
+  irAlTrabajo.hidden = true;
+  acciones.appendChild(irAlTrabajo);
+  if (presentacion) {
+    const gamma = crearNodoTema("a", "boton-secundario", "Ver la presentación Gamma");
+    gamma.href = presentacion.gammaEmbedUrl;
+    gamma.target = "_blank";
+    gamma.rel = "noopener";
+    acciones.appendChild(gamma);
+  }
+  cierre.append(tituloCierre, acciones);
+
+  const vecinos = crearNodoTema("nav", "tema-vecinos");
+  vecinos.setAttribute("aria-label", "Temas");
+  [
+    [temas[posicion - 1], "Anterior", "tema-vecinos__enlace"],
+    [temas[posicion + 1], "Siguiente", "tema-vecinos__enlace tema-vecinos__enlace--siguiente"],
+  ].forEach(([vecino, rotulo, clase]) => {
+    if (!vecino) return;
+    const enlace = crearNodoTema("a", clase);
+    enlace.href = "tema.html?t=" + vecino.id;
+    enlace.append(
+      crearNodoTema("span", "tema-vecinos__rotulo", rotulo),
+      crearNodoTema("span", "tema-vecinos__titulo", vecino.titulo)
+    );
+    vecinos.appendChild(enlace);
+  });
+  pagina.append(cierre, vecinos);
+
+  contenedor.replaceChildren(pagina);
+  if (indice) resaltarParteActiva(partes, indice);
+
+  document.title = document.title.replace("Tema escrito", tema.titulo);
+  const miga = document.querySelector(".migas-de-pan__actual");
+  if (miga) miga.textContent = miga.title = tema.titulo;
+}
+
+// Sin sesión no hay grupo ni progreso: primera tarea ligada al tema; si no
+// hay, primera actividad; si no, el proyecto. Sin fecha.
+function primerTrabajoDelTema(temaId) {
+  const listas = [["tarea", DATOS_TAREAS], ["actividad", DATOS_ACTIVIDADES], ["proyecto", DATOS_PROYECTOS]];
+  for (const [tipo, datos] of listas) {
+    const item = (datos[2] || []).find((t) => t.temaId === temaId);
+    if (item) return { tipo, item, iso: null };
+  }
+  return null;
+}
+
+// Con sesión y grupo, la regla de "Tema de esta semana" (elegirTrabajoProximo)
+// entre los trabajos del tema; si ya entregó todos, null. Sin sesión, docente
+// en "Todos" o error: primerTrabajoDelTema().
+async function buscarTrabajoDelTema(temaId) {
+  if (estadoCargaProgreso === "cargando") return null; // se repinta al terminar
+  const contexto = await obtenerCandidatosTrimestreActual();
+  if (contexto) {
+    const delTema = contexto.candidatos.filter(({ item }) => item.temaId === temaId);
+    const proximo = elegirTrabajoProximo(TRIMESTRE_ACTUAL, contexto.grupo, delTema);
+    if (proximo) return proximo;
+    const todoEntregado =
+      delTema.length > 0 && delTema.every(({ tipo, item }) => itemEstaCompletado(tipo, item.id, TRIMESTRE_ACTUAL));
+    if (todoEntregado) return null;
+  }
+  return primerTrabajoDelTema(temaId);
+}
+
+// Franja "Este tema te ayuda con…" y botón principal del cierre. Se repinta
+// con renderizarTodo() (sesión, grupo, entregas).
+async function renderizarTrabajoDelTema() {
+  const franja = document.getElementById("tema-franja");
+  const boton = document.getElementById("tema-ir-trabajo");
+  if (!franja || !boton) return;
+
+  let trabajo;
+  try {
+    trabajo = await buscarTrabajoDelTema(franja.dataset.temaId);
+  } catch (error) {
+    trabajo = primerTrabajoDelTema(franja.dataset.temaId);
+  }
+  franja.hidden = !trabajo;
+  boton.hidden = !trabajo;
+  if (!trabajo) return;
+
+  const { tipo, item, iso } = trabajo;
+  let cola = ".";
+  if (iso) {
+    const dias = diasHastaISO(iso);
+    if (dias === 0) cola = ", que vence hoy.";
+    else if (dias === 1) cola = ", que vence mañana.";
+    else cola = (dias < 0 ? ", que venció el " : ", que vence el ") + fechaEnPalabras(iso) + ".";
+  }
+  franja.querySelector(".tema-franja__texto").replaceChildren(
+    "Este tema te ayuda con ",
+    crearNodoTema("strong", "", item.titulo),
+    cola
+  );
+  franja.href = boton.href = enlacePendiente(TRIMESTRE_ACTUAL, tipo, item.id);
+  boton.textContent = { tarea: "Ir a la tarea", actividad: "Ir a la actividad", proyecto: "Ir al proyecto" }[tipo];
+}
+
 async function renderizarTema() {
   const contenedor = document.getElementById("tema-contenido");
   if (!contenedor) return;
@@ -29704,7 +29926,7 @@ async function renderizarTema() {
   try {
     const respuesta = await fetch("contenido-temas/temas/" + id + ".html");
     if (!respuesta.ok) throw new Error(String(respuesta.status));
-    contenedor.innerHTML = await respuesta.text();
+    await armarPaginaTema(contenedor, id, await respuesta.text());
   } catch (error) {
     avisar("No se pudo cargar el tema. Revisa tu conexión y recarga la página.");
   }
@@ -29805,6 +30027,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // cambiado de pestaña él mismo.
   if (TRIMESTRE_ACTUAL === "1") activarPestanaDesdeHash();
   await temaListo;
+  await renderizarTrabajoDelTema();
   marcarRenderInicialListo();
 
   activarSelectorTema();
