@@ -1,0 +1,4 @@
+Contenido de los temas escritos (T2). NO se sube al sitio tal cual: es la fuente para armar tema.html.
+- Secuencia-4/5/6.md: textos por tema (tm2-1 a tm2-9).
+- ilustraciones/S4,S5,S6: SVG listos para ir EN LINEA (sin style="", compatibles con la CSP).
+  Colores con var(--ilu-*, respaldo). Clase raiz: .ilu (en style.css: width:100%; height:auto; display:block; max-width:720px).

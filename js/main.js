@@ -2075,6 +2075,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s4-4",
+      temaId: "tm2-1",
       secuencia: "📘 Secuencia 4 — Ciencia de Datos · Proyecto: Mi Análisis de Datos Escolar",
       grupo: "todos",
       titulo: "🌐 Datos abiertos y Big Data",
@@ -2256,6 +2257,7 @@ const DATOS_ACTIVIDADES = {
     },
     {
       id: "a-s6-3",
+      temaId: "tm2-9",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "fisico",
@@ -2626,6 +2628,7 @@ const DATOS_PROYECTOS = {
     },
     {
       id: "p-s6",
+      temaId: "tm2-9",
       secuencia: "📙 Secuencia 6 — Seguridad digital y ciudadanía · Proyecto: Mi Manual de Supervivencia Digital",
       grupo: "todos",
       formatoEntrega: "digital",
@@ -7566,6 +7569,10 @@ function activarAperturaPlegablesPorAncla() {
   // sola vez. "instant" (como sostenerAnclaEnCarga) para no heredar el
   // scroll-behavior: smooth del CSS ni animar con movimiento reducido.
   window.addEventListener("hashchange", () => {
+    if (esAnclaDeGlosario(window.location.hash)) {
+      mostrarTerminoGlosario();
+      return;
+    }
     // Primero la vista de Trabajos (pestaña y chip del destino): el salto
     // nativo ya pasó con el destino oculto, así que luego se recoloca.
     const reveladoEnVista = mostrarDestinoEnVistaTrabajos(window.location.hash);
@@ -7694,6 +7701,7 @@ function sostenerAnclaEnCarga() {
   const navegacion = performance.getEntriesByType("navigation")[0];
   const tipo = navegacion?.type;
   if (hash.length < 2 || !["navigate", "reload", "back_forward"].includes(tipo)) return () => {};
+  if (esAnclaDeGlosario(hash)) return () => {}; // lo coloca mostrarTerminoGlosario()
   const esTarjeta = /^#(tarea|actividad|proyecto)-/.test(hash);
   const destinoHash = obtenerDestinoDeAncla(hash);
   const esSeccionFija =
@@ -7863,12 +7871,9 @@ function armarTarjetaVistaTrabajos(tarjeta, tipo, item) {
   cabecera.querySelector("h3").after(etiquetaTipo);
 
   const digital = item.formatoEntrega === "digital";
-  const iconoFormato = document.createElement("span");
-  iconoFormato.setAttribute("aria-hidden", "true");
-  iconoFormato.textContent = digital ? "💻" : "✍️";
   tarjeta
     .querySelector(":scope > summary > .tarjeta__fecha")
-    .replaceChildren(textoFechaTarjeta(tipo, item) + " · ", iconoFormato, digital ? " Digital" : " Físico");
+    .replaceChildren(textoFechaTarjeta(tipo, item) + " · " + (digital ? "Digital" : "Físico"));
 
   // Botones (Entregar lo agrega después agregarBotonEntregar).
   const acciones = document.createElement("div");
@@ -7887,7 +7892,9 @@ function armarTarjetaVistaTrabajos(tarjeta, tipo, item) {
   if (tema) {
     const repaso = document.createElement("a");
     repaso.className = "panel-progreso__enlace tarjeta__repaso";
-    repaso.href = "trimestre-" + TRIMESTRE_ACTUAL + ".html#" + tema.id;
+    repaso.href = tienePaginaDeTema(tema.id)
+      ? "tema.html?t=" + tema.id
+      : "trimestre-" + TRIMESTRE_ACTUAL + ".html#" + tema.id;
     repaso.textContent = "Repasa el tema: " + tema.titulo;
     tarjeta.appendChild(repaso);
   }
@@ -8968,18 +8975,22 @@ async function renderizarTemaSemana() {
   if (tema || numeroSecuencia) {
     const boton = document.createElement("a");
     boton.className = "boton-primario boton-primario--principal tema-semana__boton";
-    boton.href = tema ? "#" + tema.id : "#contenedor-temario";
     boton.append(crearIconoLibroTemaSemana(), tema ? "Leer el tema" : "Ver la secuencia");
-    boton.addEventListener("click", (evento) => {
-      evento.preventDefault();
-      if (tema) {
-        // Mismo hash ya puesto: no habría "hashchange", se activa a mano.
-        if (window.location.hash === "#" + tema.id) activarPestanaTemarioDesdeHash();
-        else window.location.hash = "#" + tema.id;
-      } else {
-        abrirSecuenciaTemario(numeroSecuencia);
-      }
-    });
+    if (tema && tienePaginaDeTema(tema.id)) {
+      boton.href = "tema.html?t=" + tema.id;
+    } else {
+      boton.href = tema ? "#" + tema.id : "#contenedor-temario";
+      boton.addEventListener("click", (evento) => {
+        evento.preventDefault();
+        if (tema) {
+          // Mismo hash ya puesto: no habría "hashchange", se activa a mano.
+          if (window.location.hash === "#" + tema.id) activarPestanaTemarioDesdeHash();
+          else window.location.hash = "#" + tema.id;
+        } else {
+          abrirSecuenciaTemario(numeroSecuencia);
+        }
+      });
+    }
     tarjeta.appendChild(boton);
   }
 
@@ -11036,6 +11047,7 @@ async function renderizarGlosario() {
         itemsDelGrupo.forEach((item) => {
           const tarjeta = document.createElement("details");
           tarjeta.className = "tarjeta-glosario tarjeta";
+          tarjeta.id = item.id;
           tarjeta.dataset.busqueda = normalizarParaBusqueda(item.termino + " " + item.definicion);
 
           const resumen = document.createElement("summary");
@@ -11075,6 +11087,36 @@ async function renderizarGlosario() {
   });
 
   activarTablistGlosario();
+  // El destino de un #gl-… solo existe a partir de aquí.
+  mostrarTerminoGlosario();
+}
+
+function esAnclaDeGlosario(hash) {
+  return /^#gl-b\d+-\d+$/.test(hash) && Boolean(document.getElementById("glosario-paneles"));
+}
+
+// Llegada a un término (glosario.html#gl-b2-1): pestaña de su bloque, buscador
+// vacío (podría ocultarlo), tarjeta abierta y resaltada, desplazamiento y foco.
+// Si no está pintado (id inexistente o bloque bloqueado), aviso discreto.
+function mostrarTerminoGlosario() {
+  const hash = window.location.hash;
+  // Sin tarjetas todavía: renderizarGlosario() vuelve a llamar al terminar.
+  if (!esAnclaDeGlosario(hash) || !document.querySelector(".tarjeta-glosario")) return;
+  document.querySelector(".tarjeta-glosario--destino")?.classList.remove("tarjeta-glosario--destino");
+  const tarjeta = obtenerDestinoDeAncla(hash);
+  if (!tarjeta) {
+    avisarAnclaInexistente();
+    return;
+  }
+  const buscador = document.getElementById("glosario-buscador-input");
+  if (buscador) buscador.value = "";
+  seleccionarBloqueGlosario(Number(tarjeta.closest(".glosario-panel").id.split("-").pop()));
+  tarjeta.open = true;
+  tarjeta.classList.add("tarjeta-glosario--destino");
+  quitarEntradaDeDestino(tarjeta);
+  tarjeta.querySelector("summary").focus({ preventScroll: true });
+  const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  tarjeta.scrollIntoView({ behavior: sinMovimiento ? "instant" : "smooth", block: "start" });
 }
 
 // Filtro "Todos / Bloque 1/2/3" de la tabla de materiales de manualidades
@@ -15491,6 +15533,7 @@ async function renderizarTodo() {
   // Después de las dos de arriba: reutiliza calcularProgresoDetalladoPorTrimestre()
   // ya cacheada en vez de repetir las consultas.
   await renderizarTemaSemana();
+  await renderizarTrabajoDelTema();
   await actualizarEstadoSecuenciasTrabajos();
   activarBotonEncuadreAnual();
   activarExpansionReglamento();
@@ -29685,6 +29728,285 @@ function activarEditorHtmlCss() {
 montarMenuAlumno();
 montarPestanasTrimestre();
 
+// Tema escrito (tema.html?t=tm2-N): el fragmento estático de
+// contenido-temas/temas/ entre el encabezado, la franja del trabajo ligado, el
+// índice de partes, el cierre y los temas vecinos. innerHTML solo recibe el
+// fragmento (autor-controlado); lo dinámico va con textContent/DOM.
+function crearNodoTema(etiqueta, clase, texto) {
+  const nodo = document.createElement(etiqueta);
+  if (clase) nodo.className = clase;
+  if (texto) nodo.textContent = texto;
+  return nodo;
+}
+
+// Chips de "Palabras clave": data-glosario trae los ids y el nombre sale de
+// DATOS_GLOSARIO. Un id sin término no pinta chip.
+function crearPalabrasClave(ids) {
+  const glosario = Object.values(DATOS_GLOSARIO).flat();
+  const terminos = String(ids || "")
+    .split(/\s+/)
+    .map((id) => glosario.find((t) => t.id === id))
+    .filter(Boolean);
+  if (!terminos.length) return null;
+
+  const seccion = crearNodoTema("section", "tema-palabras");
+  seccion.setAttribute("aria-labelledby", "tema-palabras-titulo");
+  const titulo = crearNodoTema("h2", "tema-palabras__titulo", "Palabras clave");
+  titulo.id = "tema-palabras-titulo";
+  const lista = crearNodoTema("ul", "tema-palabras__lista");
+  terminos.forEach((t) => {
+    const chip = crearNodoTema("a", "tema-chip", t.termino);
+    chip.href = "glosario.html#" + t.id;
+    const punto = document.createElement("li");
+    punto.appendChild(chip);
+    lista.appendChild(punto);
+  });
+  seccion.append(titulo, lista, crearNodoTema("p", "tema-palabras__nota", "Toca una palabra para ver qué significa."));
+  return seccion;
+}
+
+// Índice de partes: lateral desde 1024px y plegable en pantallas menores.
+// Con menos de 2 partes no hay índice.
+function crearIndiceTema(partes) {
+  if (partes.length < 2) return null;
+  const indice = crearNodoTema("nav", "tema-indice");
+  indice.setAttribute("aria-label", "Partes del tema");
+  const plegable = crearNodoTema("details", "tema-indice__plegable");
+  const lista = crearNodoTema("ol", "tema-indice__lista");
+  partes.forEach((parte, i) => {
+    if (!parte.id) parte.id = "parte-" + (i + 1);
+    const enlace = crearNodoTema("a", "tema-indice__enlace", parte.querySelector("h2").textContent.trim());
+    enlace.href = "#" + parte.id;
+    const punto = document.createElement("li");
+    punto.appendChild(enlace);
+    lista.appendChild(punto);
+  });
+  plegable.append(crearNodoTema("summary", "tema-indice__resumen", "Partes del tema"), lista);
+  indice.append(crearNodoTema("p", "tema-indice__titulo", "Partes del tema"), plegable);
+
+  const ancho = window.matchMedia("(min-width: 1024px)");
+  const ajustar = () => {
+    plegable.open = ancho.matches;
+  };
+  ajustar();
+  ancho.addEventListener("change", ajustar);
+  // Se cierra antes de que el navegador salte, así el destino queda bien puesto.
+  lista.addEventListener("click", (evento) => {
+    if (evento.target.closest("a") && !ancho.matches) plegable.open = false;
+  });
+  return indice;
+}
+
+// La parte activa es la primera que cruza la franja alta de la pantalla,
+// descontando las barras fijas. Su alto se mide tarde y puede cambiar
+// (scroll-padding-top): entonces se rehace el observador.
+function resaltarParteActiva(partes, indice) {
+  if (typeof IntersectionObserver === "undefined") return;
+  const enlaces = indice.querySelectorAll(".tema-indice__enlace");
+  const visibles = new Set();
+  let arriba = null;
+  let observador = null;
+  const marcar = (activa) => {
+    enlaces.forEach((enlace, i) => {
+      if (partes[i] === activa) enlace.setAttribute("aria-current", "location");
+      else enlace.removeAttribute("aria-current");
+    });
+  };
+  const alCruzar = (entradas) => {
+    entradas.forEach((e) => (e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target)));
+    const activa = partes.find((parte) => visibles.has(parte));
+    if (activa) marcar(activa);
+    else if (partes[0].getBoundingClientRect().top > arriba) marcar(null);
+  };
+  const observar = () => {
+    const medido = Math.round(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+    if (medido === arriba) return;
+    arriba = medido;
+    if (observador) observador.disconnect();
+    visibles.clear();
+    observador = new IntersectionObserver(alCruzar, { rootMargin: "-" + arriba + "px 0px -60% 0px" });
+    partes.forEach((parte) => observador.observe(parte));
+  };
+  observar();
+  new MutationObserver(observar).observe(document.documentElement, { attributes: true });
+  window.addEventListener("resize", observar);
+}
+
+async function armarPaginaTema(contenedor, id, html) {
+  const temas = await obtenerTemario(2);
+  const posicion = temas.findIndex((t) => t.id === id);
+  const tema = temas[posicion];
+  const secuencia = numeroDeSecuencia(tema.unidad);
+  const presentacion = (await obtenerPresentaciones(2)).find((p) => numeroDeSecuencia(p.titulo) === secuencia);
+
+  const fragmento = document.createElement("template");
+  fragmento.innerHTML = html;
+  const articulo = fragmento.content.querySelector("article.tema");
+  if (!articulo) throw new Error("fragmento sin article.tema");
+
+  const pagina = crearNodoTema("div", "tema-pagina");
+
+  const encabezado = crearNodoTema("header", "tema-encabezado");
+  const enSecuencia = temas.filter((t) => numeroDeSecuencia(t.unidad) === secuencia).length;
+  let datos = "Secuencia " + secuencia + " · Tema " + numeroTemaEnSecuencia(id) + " de " + enSecuencia;
+  if (articulo.dataset.lectura) datos += " · " + articulo.dataset.lectura + " min de lectura";
+  encabezado.append(
+    crearNodoTema("p", "tema-encabezado__datos", datos),
+    crearNodoTema("h1", "tema-encabezado__titulo", tema.titulo)
+  );
+
+  // Franja y botón: ocultos hasta que renderizarTrabajoDelTema() sepa qué trabajo va.
+  const franja = crearNodoTema("a", "tema-franja");
+  franja.id = "tema-franja";
+  franja.dataset.temaId = id;
+  franja.hidden = true;
+  const flecha = crearNodoTema("span", "tema-franja__flecha", "›");
+  flecha.setAttribute("aria-hidden", "true");
+  franja.append(crearNodoTema("span", "tema-franja__texto"), flecha);
+  pagina.append(encabezado, franja);
+
+  const partes = Array.from(articulo.querySelectorAll("section.tema-parte")).filter((s) => s.querySelector("h2"));
+  const indice = crearIndiceTema(partes);
+  if (indice) {
+    pagina.classList.add("tema-pagina--con-indice");
+    pagina.appendChild(indice);
+  }
+  pagina.appendChild(articulo);
+  const palabras = crearPalabrasClave(articulo.dataset.glosario);
+  if (palabras) pagina.appendChild(palabras);
+
+  const cierre = crearNodoTema("section", "tema-cierre");
+  cierre.setAttribute("aria-labelledby", "tema-cierre-titulo");
+  const tituloCierre = crearNodoTema("h2", "tema-cierre__titulo", "¿Ya lo leíste?");
+  tituloCierre.id = "tema-cierre-titulo";
+  const acciones = crearNodoTema("div", "tema-cierre__acciones");
+  const irAlTrabajo = crearNodoTema("a", "boton-primario boton-primario--principal");
+  irAlTrabajo.id = "tema-ir-trabajo";
+  irAlTrabajo.hidden = true;
+  acciones.appendChild(irAlTrabajo);
+  if (presentacion) {
+    const gamma = crearNodoTema("a", "boton-secundario", "Ver la presentación Gamma");
+    gamma.href = presentacion.gammaEmbedUrl;
+    gamma.target = "_blank";
+    gamma.rel = "noopener";
+    acciones.appendChild(gamma);
+  }
+  cierre.append(tituloCierre, acciones);
+
+  const vecinos = crearNodoTema("nav", "tema-vecinos");
+  vecinos.setAttribute("aria-label", "Temas");
+  [
+    [temas[posicion - 1], "Anterior", "tema-vecinos__enlace"],
+    [temas[posicion + 1], "Siguiente", "tema-vecinos__enlace tema-vecinos__enlace--siguiente"],
+  ].forEach(([vecino, rotulo, clase]) => {
+    if (!vecino) return;
+    const enlace = crearNodoTema("a", clase);
+    enlace.href = "tema.html?t=" + vecino.id;
+    enlace.append(
+      crearNodoTema("span", "tema-vecinos__rotulo", rotulo),
+      crearNodoTema("span", "tema-vecinos__titulo", vecino.titulo)
+    );
+    vecinos.appendChild(enlace);
+  });
+  pagina.append(cierre, vecinos);
+
+  contenedor.replaceChildren(pagina);
+  if (indice) resaltarParteActiva(partes, indice);
+
+  document.title = document.title.replace("Tema escrito", tema.titulo);
+  const miga = document.querySelector(".migas-de-pan__actual");
+  if (miga) miga.textContent = miga.title = tema.titulo;
+}
+
+// Sin sesión no hay grupo ni progreso: primera tarea ligada al tema; si no
+// hay, primera actividad; si no, el proyecto. Sin fecha.
+function primerTrabajoDelTema(temaId) {
+  const listas = [["tarea", DATOS_TAREAS], ["actividad", DATOS_ACTIVIDADES], ["proyecto", DATOS_PROYECTOS]];
+  for (const [tipo, datos] of listas) {
+    const item = (datos[2] || []).find((t) => t.temaId === temaId);
+    if (item) return { tipo, item, iso: null };
+  }
+  return null;
+}
+
+// Con sesión y grupo, la regla de "Tema de esta semana" (elegirTrabajoProximo)
+// entre los trabajos del tema; si ya entregó todos, null. Sin sesión, docente
+// en "Todos" o error: primerTrabajoDelTema().
+async function buscarTrabajoDelTema(temaId) {
+  if (estadoCargaProgreso === "cargando") return null; // se repinta al terminar
+  const contexto = await obtenerCandidatosTrimestreActual();
+  if (contexto) {
+    const delTema = contexto.candidatos.filter(({ item }) => item.temaId === temaId);
+    const proximo = elegirTrabajoProximo(TRIMESTRE_ACTUAL, contexto.grupo, delTema);
+    if (proximo) return proximo;
+    const todoEntregado =
+      delTema.length > 0 && delTema.every(({ tipo, item }) => itemEstaCompletado(tipo, item.id, TRIMESTRE_ACTUAL));
+    if (todoEntregado) return null;
+  }
+  return primerTrabajoDelTema(temaId);
+}
+
+// Franja "Este tema te ayuda con…" y botón principal del cierre. Se repinta
+// con renderizarTodo() (sesión, grupo, entregas).
+async function renderizarTrabajoDelTema() {
+  const franja = document.getElementById("tema-franja");
+  const boton = document.getElementById("tema-ir-trabajo");
+  if (!franja || !boton) return;
+
+  let trabajo;
+  try {
+    trabajo = await buscarTrabajoDelTema(franja.dataset.temaId);
+  } catch (error) {
+    trabajo = primerTrabajoDelTema(franja.dataset.temaId);
+  }
+  franja.hidden = !trabajo;
+  boton.hidden = !trabajo;
+  if (!trabajo) return;
+
+  const { tipo, item, iso } = trabajo;
+  let cola = ".";
+  if (iso) {
+    const dias = diasHastaISO(iso);
+    if (dias === 0) cola = ", que vence hoy.";
+    else if (dias === 1) cola = ", que vence mañana.";
+    else cola = (dias < 0 ? ", que venció el " : ", que vence el ") + fechaEnPalabras(iso) + ".";
+  }
+  franja.querySelector(".tema-franja__texto").replaceChildren(
+    "Este tema te ayuda con ",
+    crearNodoTema("strong", "", item.titulo),
+    cola
+  );
+  franja.href = boton.href = enlacePendiente(TRIMESTRE_ACTUAL, tipo, item.id);
+  boton.textContent = { tarea: "Ir a la tarea", actividad: "Ir a la actividad", proyecto: "Ir al proyecto" }[tipo];
+}
+
+// Temas con página escrita (tema.html): por ahora los 9 de T2.
+function tienePaginaDeTema(temaId) {
+  return /^tm2-[1-9]$/.test(temaId);
+}
+
+async function renderizarTema() {
+  const contenedor = document.getElementById("tema-contenido");
+  if (!contenedor) return;
+  const id = new URLSearchParams(window.location.search).get("t") || "";
+  const avisar = (mensaje) => {
+    mostrarSinResultados(contenedor, mensaje);
+    const enlace = document.createElement("a");
+    enlace.className = "panel-progreso__enlace";
+    enlace.href = "trimestre-2.html#temario";
+    enlace.textContent = "Ver el temario →";
+    contenedor.appendChild(enlace);
+  };
+  if (!tienePaginaDeTema(id)) return avisar("Ese tema no existe. Elige uno en el temario.");
+  try {
+    const respuesta = await fetch("contenido-temas/temas/" + id + ".html");
+    if (!respuesta.ok) throw new Error(String(respuesta.status));
+    await armarPaginaTema(contenedor, id, await respuesta.text());
+  } catch (error) {
+    avisar("No se pudo cargar el tema. Revisa tu conexión y recarga la página.");
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   // Antes de cualquier await: la barra ocupa su lugar en estado neutro
   // desde el inicio, sin esperar a que se resuelva la sesión.
@@ -29693,6 +30015,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   activarAperturaPlegablesPorAncla();
   activarImpresionPlegablesTrabajos();
   const marcarRenderInicialListo = sostenerAnclaEnCarga();
+  // Sin await: el texto del tema no espera a la sesión.
+  const temaListo = renderizarTema();
   // Destino del menú de Trimestre con lo que ya hay en localStorage, sin
   // esperar las consultas a Supabase de abajo (ver trimestreDestinoMenu).
   reescribirEnlacesTrimestreMenu();
@@ -29777,6 +30101,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   // vuelta en cada re-render sería sorprender al alumno si ya había
   // cambiado de pestaña él mismo.
   if (TRIMESTRE_ACTUAL === "1") activarPestanaDesdeHash();
+  await temaListo;
+  await renderizarTrabajoDelTema();
   marcarRenderInicialListo();
 
   activarSelectorTema();
