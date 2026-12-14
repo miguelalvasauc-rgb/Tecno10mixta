@@ -6505,6 +6505,7 @@ window.addEventListener("pageshow", (evento) => {
   if (!evento.persisted) return;
   lecturasTema = null;
   renderizarEstadosRuta();
+  renderizarSeguirLeyendo();
 });
 
 // El Temario va SIEMPRE en pestañas (tablero "Final · Estudiar celular"),
@@ -10286,6 +10287,8 @@ async function renderizarProgreso() {
   if (pendientesEl) {
     pendientesEl.innerHTML = "";
     pendientesEl.appendChild(construirTarjetaAhora(conFecha, trimestreActivo, grupoEntregas));
+    pendientesEl.appendChild(crearLineaSeguirLeyendo());
+    renderizarSeguirLeyendo(); // sin await: no frena la tarjeta ni lo que sigue
     pendientesEl.appendChild(construirListaDespues(conFecha, trimestreActivo, grupoEntregas));
     // Docente con "Todos" o sin grupo no tiene entregas de un grupo concreto
     // (mismo criterio que construirTarjetaAhora).
@@ -10663,6 +10666,51 @@ function construirBadgeEstadoEntrega(estado) {
 // (conFecha.slice(1, 5), mismo conFecha). Badge solo si vence hoy o está
 // vencido; el resto queda neutro. Sin filas devuelve un fragmento vacío
 // (ni siquiera se pinta el título).
+/* ---------- "Seguir leyendo" (Inicio) ----------
+   Una línea bajo "Lo que te toca ahora" con el último tema abierto y sin marcar
+   como leído. Nace oculta; sin sesión, docente, demo, error o sin temas a
+   medias, se queda así. */
+function crearLineaSeguirLeyendo() {
+  const linea = crearNodoTema("div", "seguir-leyendo");
+  linea.id = "seguir-leyendo";
+  linea.hidden = true;
+  return linea;
+}
+
+// Tema en curso con la apertura más reciente, o null. temas: los que tienen
+// página propia.
+function temaParaSeguir(mapa, temas) {
+  let elegido = null;
+  let apertura = -Infinity;
+  temas.forEach((tema) => {
+    const fila = mapa.get(tema.id);
+    if (!fila || fila.leido_en || !tienePaginaDeTema(tema.id)) return;
+    const momento = Date.parse(fila.abierto_en);
+    if (momento > apertura) {
+      elegido = tema;
+      apertura = momento;
+    }
+  });
+  return elegido;
+}
+
+async function renderizarSeguirLeyendo() {
+  const linea = document.getElementById("seguir-leyendo");
+  if (!linea) return;
+  const mapa = await obtenerLecturasTema();
+  const temas = mapa ? await obtenerTemario(2) : [];
+  const tema = mapa ? temaParaSeguir(mapa, temas) : null;
+  linea.hidden = !tema;
+  if (!tema) return;
+
+  const texto = crearNodoTema("p", "seguir-leyendo__texto");
+  texto.append("Seguir leyendo: ", crearNodoTema("strong", "", tema.titulo));
+  const boton = crearNodoTema("a", "seguir-leyendo__boton boton-secundario", "Abrir el tema");
+  boton.href = "tema.html?t=" + tema.id;
+  boton.setAttribute("aria-label", "Abrir el tema: " + tema.titulo);
+  linea.replaceChildren(texto, boton);
+}
+
 function construirListaDespues(conFecha, trimestre, grupo) {
   const fragmento = document.createDocumentFragment();
   const siguientes = conFecha.slice(1, 5);

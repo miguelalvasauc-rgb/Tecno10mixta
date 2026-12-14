@@ -7377,6 +7377,37 @@ summary {
   gap: 0.75rem;
 }
 
+/* "Seguir leyendo" (renderizarSeguirLeyendo en js/main.js). */
+.seguir-leyendo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+}
+
+.seguir-leyendo[hidden] {
+  display: none;
+}
+
+.seguir-leyendo__texto {
+  flex: 1 1 14rem;
+  margin: 0;
+  color: var(--color-texto);
+}
+
+.seguir-leyendo__boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
 .mision-de-hoy {
   display: flex;
   flex-direction: column;
