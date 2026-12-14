@@ -6345,6 +6345,7 @@ async function renderizarTemario() {
   if (conRuta) {
     orientarPestanasRuta();
     renderizarEstadosRuta(); // sin await: la ruta ya está a la vista
+    cargarPortadasRuta();
   }
   if (!temarioHashActivado) {
     temarioHashActivado = true;
@@ -6363,6 +6364,51 @@ const TEXTO_BOTON_LECTURA = {
   leido: "Volver a leer",
 };
 const TEXTO_BOTON_SIN_ESTADO = "Leer el tema";
+
+/* Portada de cada tema (contenido-temas/ilustraciones/). Va como SVG inline,
+   no como <img>, para que siga los colores --ilu-* del tema activo. Solo se
+   piden las de la secuencia visible y quedan en memoria. */
+const PORTADAS_TEMA = {
+  "tm2-1": "S4/t1-portada",
+  "tm2-2": "S4/t2-portada",
+  "tm2-3": "S4/t3-portada",
+  "tm2-4": "S5/s5-portada-1",
+  "tm2-5": "S5/s5-portada-2",
+  "tm2-6": "S5/s5-portada-3",
+  "tm2-7": "S6/s6-portada-1",
+  "tm2-8": "S6/s6-portada-2",
+  "tm2-9": "S6/s6-portada-3",
+};
+const cachePortadas = new Map(); // id del tema → promesa con el texto del SVG
+
+function pedirPortada(temaId) {
+  if (!cachePortadas.has(temaId)) {
+    const peticion = fetch("contenido-temas/ilustraciones/" + PORTADAS_TEMA[temaId] + ".svg").then((respuesta) => {
+      if (!respuesta.ok) throw new Error("HTTP " + respuesta.status);
+      return respuesta.text();
+    });
+    peticion.catch(() => cachePortadas.delete(temaId)); // un fallo no se guarda
+    cachePortadas.set(temaId, peticion);
+  }
+  return cachePortadas.get(temaId);
+}
+
+// Llena los huecos de la pestaña a la vista. Si una portada no llega, esa
+// tarjeta se queda sin imagen y sin aviso.
+function cargarPortadasRuta() {
+  const huecos = document.querySelectorAll(
+    "#contenedor-temario.temario--ruta > .temario-grupo:not(.grupo--oculto-por-tab) .ruta__portada:not([data-pedida])"
+  );
+  huecos.forEach(async (hueco) => {
+    hueco.dataset.pedida = "true";
+    try {
+      hueco.innerHTML = await pedirPortada(hueco.dataset.temaId); // SVG propio del repo
+    } catch {
+      hueco.parentElement?.classList.remove("ruta__tarjeta--con-portada");
+      hueco.remove();
+    }
+  });
+}
 
 function crearRutaSecuencia(temas, numeroSecuencia) {
   const ruta = crearNodoTema("div", "ruta");
@@ -6388,6 +6434,18 @@ function crearRutaSecuencia(temas, numeroSecuencia) {
 
     const tarjeta = crearNodoTema("article", "ruta__tarjeta");
     tarjeta.id = tema.id; // ancla al tema (#tm2-1), ver activarPestanaTemarioDesdeHash()
+    const cuerpo = crearNodoTema("div", "ruta__cuerpo");
+
+    // El hueco de la portada nace vacío y ya con su alto, para que nada brinque
+    // cuando llegue el dibujo (ver cargarPortadasRuta()). Decorativo: el
+    // título ya dice el tema.
+    if (PORTADAS_TEMA[tema.id]) {
+      const portada = crearNodoTema("div", "ruta__portada");
+      portada.dataset.temaId = tema.id;
+      portada.setAttribute("aria-hidden", "true");
+      tarjeta.classList.add("ruta__tarjeta--con-portada");
+      tarjeta.appendChild(portada);
+    }
 
     const datos = crearNodoTema("p", "ruta__datos");
     const marca = crearNodoTema("span", "lectura-estado");
@@ -6398,16 +6456,17 @@ function crearRutaSecuencia(temas, numeroSecuencia) {
     boton.href = "tema.html?t=" + tema.id;
     boton.setAttribute("aria-label", TEXTO_BOTON_SIN_ESTADO + ": " + tema.titulo);
 
-    tarjeta.append(crearNodoTema("h4", "ruta__nombre", tema.titulo), datos, boton);
+    cuerpo.append(crearNodoTema("h4", "ruta__nombre", tema.titulo), datos, boton);
 
     if (tema.detalleTemario) {
       const detalle = crearNodoTema("details", "ruta__detalle");
       const contenido = crearNodoTema("div", "ruta__detalle-contenido");
       contenido.innerHTML = tema.detalleTemario; // HTML de confianza de DATOS_TEMARIO
       detalle.append(crearNodoTema("summary", "", "Ver qué incluye"), contenido);
-      tarjeta.appendChild(detalle);
+      cuerpo.appendChild(detalle);
     }
 
+    tarjeta.appendChild(cuerpo);
     paso.append(nodo, tarjeta);
     lista.appendChild(paso);
   });
@@ -6707,6 +6766,7 @@ function establecerSecuenciaEstudiar(numero, origen) {
 function alSeleccionarPestanaTemario(tab) {
   const numero = tab ? numeroDeSecuencia(tab.title) : null;
   if (numero) establecerSecuenciaEstudiar(numero, "tab");
+  cargarPortadasRuta(); // las de la pestaña que acaba de mostrarse
 }
 
 function seleccionarPestanaSecuenciaEstudiar(numero) {

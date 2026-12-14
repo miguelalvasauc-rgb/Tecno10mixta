@@ -4906,13 +4906,45 @@ summary {
 
 .ruta__tarjeta {
   display: grid;
-  justify-items: start;
-  gap: 0.6rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.75rem 1rem;
   min-width: 0;
   padding: 1rem;
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-md);
   background: var(--color-superficie);
+}
+
+.ruta__cuerpo {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+/* Portada: el hueco ya mide lo que medirá el dibujo (viewBox 360×160). El
+   fondo es el mismo del SVG, así no se notan los lados al topar en 130px. */
+.ruta__portada {
+  width: 100%;
+  max-height: 130px;
+  aspect-ratio: 9 / 4;
+  overflow: hidden;
+  border-radius: var(--radio-md);
+  background: var(--ilu-fondo2);
+}
+
+.ruta__portada > .ilu {
+  height: 100%;
+  margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .ruta__tarjeta--con-portada {
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+  }
 }
 
 .ruta__nombre {
