@@ -116,7 +116,7 @@
      oscuros (antes era la variante "suave" de un texto ya insuficiente):
      6.02:1 contra --color-primario, margen amplio. */
   --color-primario-texto: #FFFFFF;
-  --color-primario-texto-suave: #E8EEF4;
+  --color-primario-texto-suave: #EBF1F6; /* era #E8EEF4: 4.46:1 sobre --color-primario-suave (hero); ahora 4.58:1 */
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   /* Puente para el riel/barra inferior (sistema "Bitácora" heredado, ver
      --color-superficie-baja/--md-outline-variant en oscuro/claro más
@@ -251,7 +251,7 @@
      4.88:1 contra el --color-primario-suave ya oscurecido arriba, ambos
      con margen real (antes 4.86:1 / 3.79:1, el segundo bajo AA). */
   --color-primario-texto: #FFFFFF;
-  --color-primario-texto-suave: #F5EBF1;
+  --color-primario-texto-suave: #FAF6F8; /* era #F5EBF1: 4.19:1 sobre --color-primario-suave (hero); ahora 4.55:1 */
   --sombra: 0 8px 20px rgba(178, 51, 132, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
@@ -280,7 +280,7 @@
   --color-turquesa: #7C6BA6;
   --color-acento-texto: #FFFFFF;
   --color-primario-texto: #E8EEF4;
-  --color-primario-texto-suave: #C7D4E4;
+  --color-primario-texto-suave: #D5DFEB; /* era #C7D4E4: 4.12:1 sobre --color-primario-suave (hero); ahora 4.59:1 */
   --sombra: 0 8px 20px rgba(47, 82, 51, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
@@ -425,7 +425,7 @@
   --color-turquesa: #E4007C;
   --color-acento-texto: #FFFFFF;
   --color-primario-texto: #F5E6FF;
-  --color-primario-texto-suave: #C9AFDD;
+  --color-primario-texto-suave: #CAB1DE; /* era #C9AFDD: 4.48:1 sobre --color-primario-suave (hero); ahora 4.56:1 */
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
@@ -483,7 +483,7 @@
      --color-primario, el otro consumidor de este token en este tema —
      ambos con margen real, no al filo. Verificado con
      scripts/validate_palette.js, no a ojo. */
-  --color-primario-texto-suave: #EAF0F5;
+  --color-primario-texto-suave: #F6F9FB; /* era #EAF0F5: 4.20:1 sobre --color-primario-suave (hero); ahora 4.57:1 */
   --sombra: 0 8px 20px rgba(29, 99, 216, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
