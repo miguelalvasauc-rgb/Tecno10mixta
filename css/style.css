@@ -13107,16 +13107,6 @@ body:has(.riel--plano) .riel-flyout {
   filter: none;
 }
 
-.riel-popover .boton-tema__actual {
-  min-width: 0;
-  margin-left: auto;
-  overflow: hidden;
-  font-size: var(--tamano-fuente-secundario);
-  font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* "Ver como": etiqueta a la izquierda, selector a la derecha. */
 .riel-popover .campo-grupo {
   justify-content: space-between;
@@ -20896,5 +20886,219 @@ body[data-pagina="progreso"] .progreso-leyenda__cuerpo {
   from {
     opacity: 0;
     transform: translateY(0.75rem);
+  }
+}
+
+/* ---------- Panel rápido de tema (crearPanelTema en js/main.js) ----------
+   Interruptor Claro/Oscuro + fila de muestras redondas. Vive en el popover
+   de Ajustes del riel (escritorio) y en la hoja inferior del celular.
+   Colores: solo tokens del tema. Texto = --color-texto sobre el fondo del
+   contenedor (popover: superficie-baja; hoja: superficie), opción elegida =
+   --color-primario-texto sobre --color-primario: todos pares ya validados
+   por scripts/validate_palette.js. */
+.tema-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tema-panel__controles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tema-panel__rotulo {
+  margin: 0;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+
+/* Interruptor Claro | Oscuro: dos temas normales presentados como segmento. */
+.tema-segmento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+}
+
+.tema-segmento__opcion {
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: var(--radio-full);
+  background: none;
+  color: var(--color-texto);
+  font-family: inherit;
+  font-size: var(--tamano-fuente-accion);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tema-segmento__opcion[aria-checked="true"] {
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+}
+
+.tema-segmento__opcion:not([aria-checked="true"]):hover {
+  background-color: var(--riel-hover-fondo, var(--color-superficie-alterna));
+}
+
+/* Muestras: 6 columnas fijas; cada círculo es mitad fondo / mitad
+   primario del tema real (custom props --mini-* que escribe el JS). */
+.tema-muestras {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.3rem;
+}
+
+.tema-muestra {
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  max-width: 2.75rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid var(--color-borde);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--mini-fondo) 50%, var(--mini-primario) 50%);
+  cursor: pointer;
+}
+
+.tema-muestra[aria-checked="true"] {
+  outline: 3px solid var(--color-borde-activo);
+  outline-offset: 2px;
+}
+
+/* Además del aro, un ✓: el estado no depende solo del color. */
+.tema-muestra[aria-checked="true"]::after {
+  content: "✓";
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.3rem;
+  width: 1rem;
+  height: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+  font-size: var(--tamano-fuente-meta-micro);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tema-segmento__opcion:focus-visible,
+.tema-muestra:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 3px;
+}
+
+.riel-popover .tema-panel {
+  padding: 0.5rem 0.75rem;
+}
+
+.tema-panel__ver-todos {
+  align-self: stretch;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+/* ---------- Celular: botón 🎨 y hoja inferior de tema ----------
+   El sitio no tiene encabezado móvil fijo (la barra de grupo solo existe
+   en algunas páginas), así que el botón va como círculo fijo arriba de la
+   barra inferior, a la izquierda. Capas: sobre .barra-inferior (80), bajo
+   .fab-volver-arriba (90) y la barra «Probando» (92). Desde 1024px el
+   panel vive en el popover de Ajustes y el botón no se muestra. */
+.boton-tema-movil {
+  display: none;
+}
+
+@media (max-width: 1023.98px) {
+  .boton-tema-movil {
+    position: fixed;
+    left: 1rem;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 1rem);
+    z-index: 85;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--color-borde);
+    border-radius: 50%;
+    background-color: var(--color-superficie);
+    color: var(--color-texto);
+    font-size: 1.35rem;
+    line-height: 1;
+    box-shadow: var(--sombra);
+    cursor: pointer;
+  }
+
+  .boton-tema-movil:focus-visible {
+    outline: 3px solid var(--color-foco);
+    outline-offset: 3px;
+  }
+
+  /* La barra «Probando» deja libre el hueco del botón 🎨 para poder
+     probar otro tema sin deshacer primero. */
+  .barra-prueba-tema {
+    left: calc(1rem + 48px + 0.5rem);
+    right: 1rem;
+    width: auto;
+    margin-inline: 0;
+  }
+}
+
+.hoja-tema {
+  width: 100%;
+  max-width: 100%;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  margin: auto 0 0;
+  padding: 1.4rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--color-borde);
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra);
+}
+
+.hoja-tema::backdrop {
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+.hoja-tema__titulo {
+  margin: 0 1.8rem 1rem 0;
+  font-size: var(--tamano-fuente-titulo-modal);
+  color: var(--color-texto);
+}
+
+@media (min-width: 1024px) {
+  .hoja-tema {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hoja-tema {
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    .hoja-tema[open] {
+      transform: translateY(100%);
+    }
+  }
+
+  .hoja-tema.dialog--cerrando {
+    transform: translateY(100%);
   }
 }

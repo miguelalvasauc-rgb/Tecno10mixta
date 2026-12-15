@@ -12378,13 +12378,16 @@ function aplicarTema(tema) {
   const nombreSinEmoji = resto.join(" ");
 
   document.querySelectorAll(".boton-tema").forEach((boton) => {
+    // "Ver todos los temas (N)" del panel rápido lleva su propia etiqueta.
+    if (boton.dataset.etiquetaFija) return;
     boton.setAttribute("aria-label", "Elegir tema (actual: " + nombreSinEmoji + ")");
     const icono = boton.querySelector(".boton-tema__icono");
     if (icono) icono.textContent = emoji;
-    // Fila "Tema" del menú de Ajustes del riel: nombre del tema actual.
-    const actual = boton.querySelector(".boton-tema__actual");
-    if (actual) actual.textContent = nombreSinEmoji;
   });
+
+  // Los paneles rápidos (popover de Ajustes y hoja del celular) marcan el
+  // tema que se ve ahora, sea el guardado o uno en prueba.
+  sincronizarPanelesTema(tema);
 }
 
 // Guarda el tema elegido (localStorage siempre; perfiles.tema_preferido
@@ -13207,7 +13210,268 @@ async function abrirSelectorTema(disparador) {
 
   await construirGridTemas(grid, temaEnPrueba || temaActual, probarTemaDesdeSelector);
   actualizarUIGridSegunEvento(grid);
-  if (!modal.open) modal.showModal();
+  if (!modal.open) {
+    // Al cerrarse sin elegir nada, el foco vuelve a quien lo abrió. Si ese
+    // botón no está visible (p. ej. el popover de Ajustes ya cerrado),
+    // focus() no hace nada y gana el manejo propio de cada punto de acceso.
+    modal.addEventListener("close", () => disparador?.isConnected && disparador.focus(), { once: true });
+    modal.showModal();
+  }
+}
+
+/* ---------------------------------------------------------
+   Panel rápido de tema: interruptor Claro / Oscuro + muestras redondas
+   + "Ver todos los temas (N)". Un solo generador (crearPanelTema) para
+   el popover de Ajustes del riel (escritorio) y la hoja inferior del
+   celular (botón 🎨). Claro y Oscuro son dos temas normales, no un modo
+   aparte: no hay "Automático" ni prefers-color-scheme nuevo. Los temas de
+   evento NO entran (los activa el docente) y los bloqueados por
+   trimestre no salen entre las muestras (se ven con candado en la
+   rejilla de "Ver todos"). Un toque PRUEBA el tema (barra «Probando»,
+   ver probarTema); nada se guarda hasta «Quedarme con este».
+   --------------------------------------------------------- */
+const SLUGS_MODO_TEMA = ["claro", "oscuro"];
+const SLUGS_MUESTRAS_PRIORIDAD = ["gamer-rgb", "menta-tecnologico"];
+const MAX_MUESTRAS_TEMA = 6;
+let contadorPanelesTema = 0;
+let disparadorHojaTema = null;
+let hojaTema = null;
+
+// Grupo de opciones con role="radiogroup": flechas/Inicio/Fin mueven el
+// foco y eligen (como un radio nativo); solo la opción marcada (o la
+// primera, si ninguna lo está) entra al orden de Tab.
+function alTeclearRadiosTema(evento) {
+  const radios = [...evento.currentTarget.querySelectorAll('[role="radio"]')];
+  const indice = radios.indexOf(document.activeElement);
+  if (indice < 0 || eventoActivo) return;
+
+  let destino = null;
+  if (evento.key === "ArrowRight" || evento.key === "ArrowDown") destino = radios[(indice + 1) % radios.length];
+  else if (evento.key === "ArrowLeft" || evento.key === "ArrowUp") {
+    destino = radios[(indice - 1 + radios.length) % radios.length];
+  } else if (evento.key === "Home") destino = radios[0];
+  else if (evento.key === "End") destino = radios[radios.length - 1];
+  if (!destino) return;
+
+  evento.preventDefault();
+  destino.focus();
+  destino.click();
+}
+
+function crearGrupoRadiosTema(clase, etiqueta) {
+  const grupo = document.createElement("div");
+  grupo.className = clase;
+  grupo.setAttribute("role", "radiogroup");
+  if (etiqueta) grupo.setAttribute("aria-label", etiqueta);
+  grupo.addEventListener("keydown", alTeclearRadiosTema);
+  return grupo;
+}
+
+function crearRadioTema(slug, clase) {
+  const radio = document.createElement("button");
+  radio.type = "button";
+  radio.className = clase;
+  radio.setAttribute("role", "radio");
+  radio.setAttribute("aria-checked", "false");
+  radio.dataset.temaSlug = slug;
+  return radio;
+}
+
+// Marca como elegida la opción cuyo slug es el tema que se ve ahora y
+// reparte tabindex (roving). Con un evento forzado todo queda aria-disabled.
+function sincronizarPanelTema(panel, visible) {
+  panel.querySelectorAll('[role="radiogroup"]').forEach((grupo) => {
+    const radios = [...grupo.querySelectorAll('[role="radio"]')];
+    const marcado = radios.find((radio) => radio.dataset.temaSlug === visible);
+    radios.forEach((radio, indice) => {
+      const elegido = radio === marcado;
+      radio.setAttribute("aria-checked", String(elegido));
+      radio.tabIndex = elegido || (!marcado && indice === 0) ? 0 : -1;
+      if (eventoActivo) radio.setAttribute("aria-disabled", "true");
+      else radio.removeAttribute("aria-disabled");
+    });
+  });
+}
+
+function sincronizarPanelesTema(visible) {
+  document.querySelectorAll(".tema-panel").forEach((panel) => sincronizarPanelTema(panel, visible));
+}
+
+function crearMuestraTema(slug) {
+  const { fondo, primario } = leerColoresTema(slug);
+  const info = TEMAS_DISPONIBLES.find((t) => t.slug === slug);
+  const muestra = crearRadioTema(slug, "tema-muestra");
+  muestra.setAttribute("aria-label", info ? info.nombre.split(" ").slice(1).join(" ") : slug);
+  muestra.style.setProperty("--mini-fondo", fondo);
+  muestra.style.setProperty("--mini-primario", primario);
+  return muestra;
+}
+
+// Rellena la fila de muestras con los primeros MAX_MUESTRAS_TEMA temas
+// elegibles y NO bloqueados (sin claro/oscuro, que ya tienen su
+// interruptor; gamer-rgb y menta-tecnologico primero). Si el tema que se
+// ve ahora es elegible y no cabe, ocupa la última casilla. Se vuelve a
+// llamar en cada apertura: el desbloqueo por trimestre puede haber cambiado.
+async function poblarMuestrasTema(grupo) {
+  const estado = await obtenerEstadoDesbloqueoTemas();
+  const libres = TEMAS_DISPONIBLES.map((t) => t.slug).filter((slug) => {
+    if (SLUGS_MODO_TEMA.includes(slug)) return false;
+    const bloqueado =
+      TRIMESTRE_POR_TEMA_RECOMPENSA[slug] !== undefined &&
+      !estado.esDocente &&
+      !estado.slugsDesbloqueados.has(slug);
+    return !bloqueado;
+  });
+  const elegidas = [
+    ...SLUGS_MUESTRAS_PRIORIDAD.filter((slug) => libres.includes(slug)),
+    ...libres.filter((slug) => !SLUGS_MUESTRAS_PRIORIDAD.includes(slug)),
+  ].slice(0, MAX_MUESTRAS_TEMA);
+
+  const visible = document.documentElement.getAttribute("data-theme");
+  if (libres.includes(visible) && !elegidas.includes(visible)) elegidas[elegidas.length - 1] = visible;
+
+  grupo.replaceChildren(...elegidas.map(crearMuestraTema));
+  const panel = grupo.closest(".tema-panel");
+  if (panel) sincronizarPanelTema(panel, visible);
+}
+
+// Un toque en una opción del panel: prueba ese tema. En la hoja del
+// celular la hoja se cierra primero para que se vea la página y la barra.
+async function elegirTemaRapido(slug, opcion) {
+  if (eventoActivo) return;
+  const hoja = opcion.closest(".hoja-tema");
+  if (hoja) {
+    await cerrarDialogoAnimado(hoja);
+    probarTema(slug, { disparador: disparadorHojaTema });
+  } else {
+    probarTema(slug, { disparador: opcion });
+  }
+}
+
+// "opciones.titulo": rótulo visible "Tema" sobre el interruptor (el popover
+// de Ajustes lo necesita; la hoja ya lo trae como título del diálogo).
+function crearPanelTema(opciones = {}) {
+  contadorPanelesTema += 1;
+  const panel = document.createElement("div");
+  panel.className = "tema-panel";
+
+  if (opciones.titulo) {
+    const titulo = document.createElement("p");
+    titulo.className = "tema-panel__rotulo";
+    titulo.textContent = "Tema";
+    panel.appendChild(titulo);
+  }
+
+  // Los dos grupos viven en un contenedor aparte: con un evento forzado
+  // actualizarUIGridSegunEvento() lo apaga y pone el aviso antes de él.
+  const controles = document.createElement("div");
+  controles.className = "tema-panel__controles";
+
+  const modo = crearGrupoRadiosTema("tema-segmento", "Claro u oscuro");
+  SLUGS_MODO_TEMA.forEach((slug) => {
+    const opcion = crearRadioTema(slug, "tema-segmento__opcion");
+    opcion.textContent = nombreTemaSinEmoji(slug);
+    modo.appendChild(opcion);
+  });
+
+  const idRotuloColores = "tema-panel-colores-" + contadorPanelesTema;
+  const rotuloColores = document.createElement("p");
+  rotuloColores.id = idRotuloColores;
+  rotuloColores.className = "tema-panel__rotulo";
+  rotuloColores.textContent = "Colores";
+  const muestras = crearGrupoRadiosTema("tema-muestras");
+  muestras.setAttribute("aria-labelledby", idRotuloColores);
+
+  controles.append(modo, rotuloColores, muestras);
+  panel.appendChild(controles);
+
+  panel.addEventListener("click", (evento) => {
+    const opcion = evento.target.closest('[role="radio"]');
+    if (opcion && panel.contains(opcion)) elegirTemaRapido(opcion.dataset.temaSlug, opcion);
+  });
+
+  // Las muestras (que consultan el desbloqueo) y el aviso de evento se
+  // llenan al ABRIR el panel (refrescarPanelTema), no al crearlo: el popover
+  // se crea al cargar la página, antes de saber nada de la sesión.
+  sincronizarPanelTema(panel, document.documentElement.getAttribute("data-theme"));
+  return panel;
+}
+
+// Pone al día un panel ya creado: aviso/bloqueo por evento, opción marcada
+// y muestras. Se llama cada vez que se abre.
+function refrescarPanelTema(panel) {
+  if (!panel) return;
+  actualizarUIGridSegunEvento(panel.querySelector(".tema-panel__controles"));
+  sincronizarPanelTema(panel, document.documentElement.getAttribute("data-theme"));
+  poblarMuestrasTema(panel.querySelector(".tema-muestras"));
+}
+
+// Texto de "Ver todos los temas (N)": N = temas elegibles (sin eventos).
+function textoVerTodosLosTemas() {
+  return "Ver todos los temas (" + TEMAS_DISPONIBLES.length + ")";
+}
+
+// Hoja inferior del celular (<1024px): el mismo panel dentro de un <dialog>
+// creado la primera vez que se abre (no está escrito en los HTML).
+function crearHojaTema() {
+  const hoja = document.createElement("dialog");
+  hoja.id = "hoja-tema";
+  hoja.className = "hoja-tema";
+  hoja.setAttribute("aria-labelledby", "hoja-tema-titulo");
+
+  const cerrar = document.createElement("button");
+  cerrar.type = "button";
+  cerrar.className = "modal-tema__cerrar";
+  cerrar.setAttribute("aria-label", "Cerrar");
+  cerrar.textContent = "✕";
+  cerrar.addEventListener("click", () => cerrarDialogoAnimado(hoja));
+
+  const titulo = document.createElement("h3");
+  titulo.id = "hoja-tema-titulo";
+  titulo.className = "hoja-tema__titulo";
+  titulo.textContent = "Tema";
+
+  const verTodos = document.createElement("button");
+  verTodos.type = "button";
+  verTodos.className = "boton-secundario tema-panel__ver-todos";
+  verTodos.textContent = textoVerTodosLosTemas();
+  verTodos.addEventListener("click", async () => {
+    await cerrarDialogoAnimado(hoja);
+    abrirSelectorTema(disparadorHojaTema);
+  });
+
+  hoja.append(cerrar, titulo, crearPanelTema(), verTodos);
+  hoja.addEventListener("click", (evento) => {
+    if (evento.target === hoja) cerrarDialogoAnimado(hoja);
+  });
+  return hoja;
+}
+
+function abrirHojaTema(disparador) {
+  disparadorHojaTema = disparador || null;
+  if (!hojaTema) {
+    hojaTema = crearHojaTema();
+    document.body.appendChild(hojaTema);
+  }
+  refrescarPanelTema(hojaTema.querySelector(".tema-panel"));
+  if (!hojaTema.open) hojaTema.showModal();
+}
+
+// Botón redondo 🎨 del celular (el CSS lo oculta desde 1024px, donde el
+// panel vive en el popover de Ajustes). No toca la barra inferior.
+function crearBotonTemaMovil() {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.id = "boton-tema-movil";
+  boton.className = "boton-tema-movil";
+  boton.setAttribute("aria-haspopup", "dialog");
+  boton.setAttribute("aria-label", "Elegir tema");
+  const icono = document.createElement("span");
+  icono.setAttribute("aria-hidden", "true");
+  icono.textContent = "🎨";
+  boton.appendChild(icono);
+  boton.addEventListener("click", () => abrirHojaTema(boton));
+  return boton;
 }
 
 // Engancha los botones .boton-tema (flyout de Ajustes del riel de
@@ -14140,6 +14404,9 @@ function activarFlyoutsRiel() {
   // dentro del ancho del riel expandido (248px, con 12px de margen).
   const controlador = activarPanelesConDisparador('.riel--plano [aria-haspopup="true"]', "riel-popover--visible", {
     alAbrir: (panel) => {
+      // Al día antes de medir: el panel de tema cambia de alto con el aviso
+      // de evento y la cantidad de muestras.
+      refrescarPanelTema(panel.querySelector(".tema-panel"));
       const boton = document.getElementById("riel-boton-ajustes");
       if (boton) panel.style.bottom = Math.max(8, window.innerHeight - boton.getBoundingClientRect().top + 4) + "px";
     },
@@ -14379,8 +14646,11 @@ function crearGrupoRiel(id, rotulo) {
 
 // Menú emergente de Ajustes (reemplaza al panel lateral #flyout-ajustes).
 // Conserva #boton-tema, #selector-grupo y los slots que usa el resto del JS.
-// "Tamaño de texto" lo inserta activarControlEscalaTexto() justo después del
-// botón de tema (por la clase .riel-flyout__tema).
+// El tema se elige con el panel rápido (crearPanelTema: Claro/Oscuro +
+// muestras); #boton-tema ahora es el enlace "Ver todos los temas (N)" que
+// abre la rejilla completa. "Tamaño de texto" lo inserta
+// activarControlEscalaTexto() justo después de ese botón (por la clase
+// .riel-flyout__tema).
 function crearPopoverAjustes() {
   const popover = document.createElement("div");
   popover.id = "flyout-ajustes";
@@ -14389,22 +14659,19 @@ function crearPopoverAjustes() {
   popover.setAttribute("aria-label", "Ajustes");
   popover.hidden = true;
 
+  const panelTema = crearPanelTema({ titulo: true });
+
+  // data-etiqueta-fija: aplicarTema() no le pisa el texto accesible.
   const tema = document.createElement("button");
   tema.type = "button";
   tema.id = "boton-tema";
   tema.className = "boton-tema riel-flyout__tema riel-popover__fila";
+  tema.dataset.etiquetaFija = "true";
   tema.setAttribute("aria-haspopup", "dialog");
-  tema.setAttribute("aria-label", "Elegir tema");
-  const iconoTema = document.createElement("span");
-  iconoTema.className = "boton-tema__icono";
-  iconoTema.setAttribute("aria-hidden", "true");
-  iconoTema.textContent = "🌙";
   const textoTema = document.createElement("span");
   textoTema.className = "boton-tema__texto";
-  textoTema.textContent = "Tema";
-  const actualTema = document.createElement("span");
-  actualTema.className = "boton-tema__actual";
-  tema.append(iconoTema, textoTema, actualTema);
+  textoTema.textContent = textoVerTodosLosTemas() + " ›";
+  tema.appendChild(textoTema);
 
   // "Ver como": solo sin sesión o con cuenta docente (actualizarFlyoutAjustesGrupo
   // oculta este campo con alumno o grupo sin identificar).
@@ -14426,7 +14693,7 @@ function crearPopoverAjustes() {
   });
   campo.append(etiqueta, selector);
 
-  popover.append(tema, campo);
+  popover.append(panelTema, tema, campo);
   return popover;
 }
 
@@ -14573,7 +14840,9 @@ function montarMenuAlumno() {
   document.body.insertBefore(aside, referencia);
   const popover = crearPopoverAjustes();
   aside.after(popover);
-  popover.after(crearBarraInferior(pagina));
+  const barraInferior = crearBarraInferior(pagina);
+  popover.after(barraInferior);
+  barraInferior.after(crearBotonTemaMovil());
 }
 
 // Trimestre al que apunta el menú de Trimestre (riel y barra inferior)
