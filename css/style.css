@@ -116,7 +116,7 @@
      oscuros (antes era la variante "suave" de un texto ya insuficiente):
      6.02:1 contra --color-primario, margen amplio. */
   --color-primario-texto: #FFFFFF;
-  --color-primario-texto-suave: #E8EEF4;
+  --color-primario-texto-suave: #EBF1F6; /* era #E8EEF4: 4.46:1 sobre --color-primario-suave (hero); ahora 4.58:1 */
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   /* Puente para el riel/barra inferior (sistema "Bitácora" heredado, ver
      --color-superficie-baja/--md-outline-variant en oscuro/claro más
@@ -251,7 +251,7 @@
      4.88:1 contra el --color-primario-suave ya oscurecido arriba, ambos
      con margen real (antes 4.86:1 / 3.79:1, el segundo bajo AA). */
   --color-primario-texto: #FFFFFF;
-  --color-primario-texto-suave: #F5EBF1;
+  --color-primario-texto-suave: #FAF6F8; /* era #F5EBF1: 4.19:1 sobre --color-primario-suave (hero); ahora 4.55:1 */
   --sombra: 0 8px 20px rgba(178, 51, 132, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
@@ -280,7 +280,7 @@
   --color-turquesa: #7C6BA6;
   --color-acento-texto: #FFFFFF;
   --color-primario-texto: #E8EEF4;
-  --color-primario-texto-suave: #C7D4E4;
+  --color-primario-texto-suave: #D5DFEB; /* era #C7D4E4: 4.12:1 sobre --color-primario-suave (hero); ahora 4.59:1 */
   --sombra: 0 8px 20px rgba(47, 82, 51, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
@@ -385,7 +385,11 @@
   --color-turquesa: #D4AF37;
   --color-acento-texto: #0B2618;
   --color-primario-texto: #F5F5F0;
-  --color-primario-texto-suave: #C3DAC9;
+  /* Subido de #C3DAC9: sobre --color-primario-suave (centro del degradado del
+     hero de Inicio) daba 3.54:1; #E8F1EB da 4.55:1 y sobre --color-primario
+     7.06:1. Solo texto sobre superficies primarias; --color-texto-suave
+     (sobre fondo/superficie) no cambia. */
+  --color-primario-texto-suave: #E8F1EB;
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
@@ -421,7 +425,7 @@
   --color-turquesa: #E4007C;
   --color-acento-texto: #FFFFFF;
   --color-primario-texto: #F5E6FF;
-  --color-primario-texto-suave: #C9AFDD;
+  --color-primario-texto-suave: #CAB1DE; /* era #C9AFDD: 4.48:1 sobre --color-primario-suave (hero); ahora 4.56:1 */
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
@@ -479,7 +483,7 @@
      --color-primario, el otro consumidor de este token en este tema —
      ambos con margen real, no al filo. Verificado con
      scripts/validate_palette.js, no a ojo. */
-  --color-primario-texto-suave: #EAF0F5;
+  --color-primario-texto-suave: #F6F9FB; /* era #EAF0F5: 4.20:1 sobre --color-primario-suave (hero); ahora 4.57:1 */
   --sombra: 0 8px 20px rgba(29, 99, 216, 0.12);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);
@@ -3039,6 +3043,69 @@ summary {
    tarjeta lo solape (ver .mi-semana). */
 #inicio.hero:has(+ .mi-semana:not([hidden])) {
   padding-bottom: calc(1.5rem + 44px);
+}
+
+/* ---------- Ilustración del tema en el encabezado ----------
+   El texto (.hero__texto) y la ilustración (#hero-ilustracion) son dos
+   celdas de una rejilla: en celular la ilustración va DEBAJO del texto; desde
+   56rem va AL LADO. Nunca se pone detrás del texto, así que no hace falta
+   velo y los pares de contraste del texto siguen siendo solo contra el
+   degradado de .hero. El SVG lo inyecta actualizarIlustracionHero()
+   (js/main.js) en línea, para que le lleguen las variables --color-* del
+   tema. El hueco se reserva con aspect-ratio 640/400 (el viewBox de los
+   SVG): no hay salto de diseño al cargar ni al probar otro tema. */
+#inicio.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  /* Con la ilustración al lado el contenido se abre a 70rem; el degradado
+     sigue a todo el ancho. */
+  padding-inline: max(1rem, calc((100% - 70rem) / 2));
+}
+
+#inicio .hero__texto {
+  min-width: 0;
+}
+
+/* Dentro de la columna de texto los tres bloques se alinean a su borde
+   izquierdo (antes se centraban en 45rem). */
+#inicio .hero__texto .hero__contenido,
+#inicio .hero__texto .inicio-saludo,
+#inicio .hero__texto .inicio-datos {
+  margin-inline: 0;
+}
+
+.hero__ilustracion {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+  aspect-ratio: 640 / 400;
+  overflow: hidden;
+  border-radius: var(--radio-lg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primario-texto) 28%, transparent);
+}
+
+.hero__ilustracion[hidden] {
+  display: none;
+}
+
+.hero__ilustracion > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 56rem) {
+  #inicio.hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    column-gap: 2.5rem;
+  }
+
+  .hero__ilustracion {
+    margin-inline: 0;
+  }
 }
 
 /* Sin acento turquesa en el encabezado: la etiqueta pasa a chip neutro. */
@@ -8866,23 +8933,42 @@ body[data-pagina="faq"] .seccion__encabezado p {
   }
 }
 
-/* ---------- Selector de tema (10 opciones) ----------
+/* ---------- Selector de tema (13 temas, por grupos) ----------
    <dialog> nativo llenado por construirGridTemas() en js/main.js al
-   abrir (ver activarSelectorTema()) — mismo tratamiento de caja que
-   #modal-detalle arriba (mobile-first, sin fijar "position": el
-   navegador ya centra el <dialog> como overlay vía dialog:modal). */
+   abrir (ver abrirSelectorTema()). Celular: hoja inferior (mismo
+   tratamiento que #panel-entrega arriba: dialog:modal ya es fixed +
+   inset:0 y margin-top:auto lo baja al borde). ≥640px: ventana centrada.
+   El <dialog> no scrollea: el título y la ✕ quedan fijos y solo la
+   rejilla (#modal-tema-grid) se desplaza, así se puede cerrar desde
+   cualquier punto de la lista. */
 #modal-tema {
-  width: 92%;
-  max-width: 560px;
-  max-height: 85vh;
-  overflow-y: auto;
-  margin: auto;
-  padding: 1.4rem 1.4rem 1.5rem;
+  width: 100%;
+  max-width: 100%;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: hidden;
+  margin: auto 0 0;
+  padding: 1.4rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
   border: 1px solid var(--color-borde);
-  border-radius: 12px;
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
   background-color: var(--color-superficie);
   color: var(--color-texto);
   box-shadow: var(--sombra);
+}
+
+#modal-tema[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#modal-tema-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Deja ver el borde de foco/hover de las tarjetas de los extremos. */
+  padding: 0.25rem;
+  margin: -0.25rem;
 }
 
 #modal-tema::backdrop {
@@ -8922,9 +9008,38 @@ body[data-pagina="faq"] .seccion__encabezado p {
 
 @media (min-width: 640px) {
   #modal-tema {
-    width: 100%;
+    max-width: 720px;
+    max-height: 85vh;
+    margin: auto;
     padding: 1.6rem 1.8rem;
+    border-bottom: 1px solid var(--color-borde);
+    border-radius: 12px;
   }
+}
+
+/* Hoja inferior: entra y sale deslizándose (solo celular y solo con
+   movimiento permitido; la ventana de escritorio usa el escalado común de
+   dialog). Sin movimiento, aparece y desaparece directo. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 639.98px) {
+  #modal-tema {
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    #modal-tema[open] {
+      transform: translateY(100%);
+    }
+  }
+
+  #modal-tema.dialog--cerrando {
+    transform: translateY(100%);
+  }
+}
+
+.modal-tema__ayuda {
+  margin: -0.4rem 1.8rem 1rem 0;
+  font-size: var(--tamano-fuente-secundario);
+  color: var(--color-texto-suave);
 }
 
 /* ---------- Fase 14: celebración de temas de recompensa ----------
@@ -9008,77 +9123,12 @@ body[data-pagina="faq"] .seccion__encabezado p {
   }
 }
 
-/* Preview en vivo del selector de tema (#modal-tema únicamente — la
-   sección "Personalización" de cuenta.html no lo usa). Insertada por JS
-   (crearPreviewTemaEnVivo en main.js) entre el título y el grid.
-   Decorativa (aria-hidden, sin <button> real): nunca entra al orden de
-   Tab. Los 4 colores vienen de custom properties LOCALES que solo JS
-   escribe en este elemento al pasar el mouse/foco por una tarjeta —
-   var(--color-*) real es el fallback antes del primer hover/focus. */
-.tema-preview-en-vivo {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.85rem 1rem;
-  margin-bottom: 1.1rem;
-  border-radius: 10px;
-  border: 1px solid var(--color-borde);
-  border-left: 4px solid var(--preview-primario, var(--color-primario));
-  background-color: var(--preview-superficie, var(--color-superficie));
-  transition: background-color 0.15s ease, border-left-color 0.15s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tema-preview-en-vivo,
-  .tema-preview-en-vivo * {
-    transition: none;
-  }
-}
-
-.tema-preview-en-vivo__muestra {
-  flex-shrink: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--preview-texto, var(--color-texto));
-  transition: color 0.15s ease;
-}
-
-.tema-preview-en-vivo__info {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.4rem;
-  min-width: 0;
-}
-
-.tema-preview-en-vivo__texto {
-  margin: 0;
-  font-size: var(--tamano-fuente-secundario);
-  color: var(--preview-texto, var(--color-texto));
-  transition: color 0.15s ease;
-}
-
-/* Outline en vez de relleno sólido a propósito: turquesa como fondo +
-   texto claro falla AA en superficies claras (Light-Mode Turquoise Rule
-   ya documentada) y este preview recorre los 10 temas sin poder
-   verificar contraste por tema en cada hover. Turquesa como borde/texto
-   sobre --preview-superficie no tiene ese problema. */
-.tema-preview-en-vivo__boton {
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  border: 1.5px solid var(--preview-turquesa, var(--color-turquesa));
-  color: var(--preview-turquesa, var(--color-turquesa));
-  font-size: var(--tamano-fuente-encabezado-tabla);
-  font-weight: 700;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
 /* Contenedor EXTERIOR del selector de tema — mismo componente para
    #modal-tema-grid (Fase 3) y para la sección "🎨 Personalización" de
    cuenta.html (Fase 4, contenedor propio sin dialog alrededor). Desde la
    Fase 7 ya no acomoda tarjetas directo (eso lo hace .tema-grupo__grid
-   más abajo): solo apila los 2 bloques de grupo (Destacados/Más temas)
-   que arma construirGridTemas() en js/main.js. */
+   más abajo): solo apila los bloques de grupo (Básicos, Tecnología,
+   Cálidos y suaves) que arma construirGridTemas() en js/main.js. */
 .tema-tarjeta__grid,
 .modal-tema__grid {
   display: flex;
@@ -9086,12 +9136,12 @@ body[data-pagina="faq"] .seccion__encabezado p {
   gap: 1.1rem;
 }
 
-/* Grid real de tarjetas dentro de cada .tema-grupo (Destacados o Más
-   temas) — mismos valores que tenía el contenedor exterior antes de la
-   Fase 7, solo que ahora aplican al subgrid en vez de al contenedor. */
+/* Grid real de tarjetas dentro de cada .tema-grupo: 2 columnas en celular
+   (≈136px mínimo por tarjeta con mini-pantalla), 4 en la ventana de
+   escritorio. */
 .tema-grupo__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
   gap: 0.65rem;
 }
 
@@ -9100,20 +9150,6 @@ body[data-pagina="faq"] .seccion__encabezado p {
   font-size: var(--tamano-fuente-secundario);
   font-weight: 700;
   color: var(--color-texto-suave);
-}
-
-/* Botón "Ver los N temas restantes" + .reglamento-lista__resto: mismas
-   clases que usa #reglamento-taller (la transición grid-template-rows y
-   el estilo del botón ya son genéricos, ver más abajo en el archivo). Solo
-   la animación de expansión/rotación de ícono es nueva aquí, scoped a
-   .tema-grupo--mas en vez de .bento-celda--reglamento — mismo patrón,
-   ancestro distinto. */
-.tema-grupo--mas.reglamento--expandida .reglamento-lista__resto {
-  grid-template-rows: 1fr;
-}
-
-.tema-grupo--mas.reglamento--expandida .reglamento-boton-expandir__icono {
-  transform: rotate(180deg);
 }
 
 .tema-tarjeta {
@@ -9138,7 +9174,14 @@ body[data-pagina="faq"] .seccion__encabezado p {
 .tema-tarjeta:hover,
 .tema-tarjeta:focus-visible {
   border-color: var(--color-turquesa);
-  transform: translateY(-2px);
+}
+
+/* El "levantarse" solo con movimiento permitido. */
+@media (prefers-reduced-motion: no-preference) {
+  .tema-tarjeta:hover,
+  .tema-tarjeta:focus-visible {
+    transform: translateY(-2px);
+  }
 }
 
 .tema-tarjeta--activa {
@@ -9254,6 +9297,59 @@ body[data-pagina="faq"] .seccion__encabezado p {
 
 .tema-tarjeta__nombre {
   line-height: 1.25;
+}
+
+/* Tarjeta con mini-pantalla (crearTarjetaTema en js/main.js). Los 4
+   colores del tema llegan como custom properties locales (--mini-fondo,
+   -superficie, -primario, -texto) que escribe JS desde los valores reales
+   del CSS; aquí solo se dibuja: título, línea de texto, tarjeta y botón
+   de la página en miniatura. Decorativa (aria-hidden). */
+.tema-tarjeta--mini {
+  align-items: stretch;
+  gap: 0.45rem;
+  padding: 0.5rem;
+}
+
+.tema-tarjeta__mini {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  aspect-ratio: 16 / 10;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--mini-texto) 25%, transparent);
+  background-color: var(--mini-fondo);
+}
+
+.tema-tarjeta__mini-titulo {
+  width: 45%;
+  height: 5px;
+  border-radius: 2px;
+  background-color: var(--mini-texto);
+}
+
+.tema-tarjeta__mini-linea {
+  width: 80%;
+  height: 3px;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--mini-texto) 45%, var(--mini-fondo));
+}
+
+.tema-tarjeta__mini-bloque {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--mini-texto) 18%, transparent);
+  background-color: var(--mini-superficie);
+}
+
+.tema-tarjeta__mini-boton {
+  width: 30%;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--mini-primario);
 }
 
 /* ---------- Fase 15: "🏆 Aplica tus conocimientos" (trimestre-N-
@@ -10506,8 +10602,7 @@ body[data-pagina="faq"] .seccion__encabezado p {
 }
 
 /* ">*" en vez de "> ul": generaliza el truco al primer hijo directo,
-   sea cual sea su tag — desde la Fase 7, .tema-grupo--mas reusa esta
-   misma clase con un <div class="tema-grupo__grid"> en vez de un <ul>. */
+   sea cual sea su tag (un <ul> o un <div>). */
 .reglamento-lista__resto > * {
   overflow: hidden;
   min-height: 0;
@@ -13077,16 +13172,6 @@ body:has(.riel--plano) .riel-flyout {
 :root .riel-popover .boton-tema:focus-visible {
   background-color: var(--riel-hover-fondo);
   filter: none;
-}
-
-.riel-popover .boton-tema__actual {
-  min-width: 0;
-  margin-left: auto;
-  overflow: hidden;
-  font-size: var(--tamano-fuente-secundario);
-  font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* "Ver como": etiqueta a la izquierda, selector a la derecha. */
@@ -20802,4 +20887,290 @@ body[data-pagina="progreso"] .progreso-leyenda__cuerpo {
   max-width: 68ch;
   margin: 1.5rem auto;
   padding: 0 1rem;
+}
+
+/* ---------- Barra «Probando: X · antes: Y» del selector de temas ----------
+   La crea probarTema() en js/main.js (no existe en el HTML). Capas: z-index
+   92, por encima de .barra-inferior (80) y de .fab-volver-arriba (90), por
+   debajo del toast (95). Colores: solo tokens del tema (texto/superficie y
+   texto-suave/superficie ya validados por scripts/validate_palette.js;
+   botones = .boton-primario / .boton-secundario). */
+.barra-prueba-tema {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 1rem;
+  z-index: 92;
+  width: min(34rem, calc(100% - 2rem));
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  border: 2px solid var(--color-borde-activo);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+}
+
+/* La regla de autor display:flex le gana al [hidden] del navegador. */
+.barra-prueba-tema[hidden] {
+  display: none;
+}
+
+.barra-prueba-tema__texto {
+  margin: 0;
+  font-size: var(--tamano-fuente-secundario);
+  overflow-wrap: anywhere;
+}
+
+.barra-prueba-tema__antes {
+  color: var(--color-texto-suave);
+}
+
+.barra-prueba-tema__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.barra-prueba-tema__acciones > .boton-secundario,
+.barra-prueba-tema__acciones > .boton-primario {
+  flex: 1 1 8rem;
+  align-self: auto;
+}
+
+@media (max-width: 1023.98px) {
+  /* Sobre la barra inferior fija (64px + zona segura del celular). */
+  .barra-prueba-tema {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 0.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .barra-prueba-tema {
+    animation: entradaBarraPruebaTema 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes entradaBarraPruebaTema {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* ---------- Panel rápido de tema (crearPanelTema en js/main.js) ----------
+   Interruptor Claro/Oscuro + fila de muestras redondas. Vive en el popover
+   de Ajustes del riel (escritorio) y en la hoja inferior del celular.
+   Colores: solo tokens del tema. Texto = --color-texto sobre el fondo del
+   contenedor (popover: superficie-baja; hoja: superficie), opción elegida =
+   --color-primario-texto sobre --color-primario: todos pares ya validados
+   por scripts/validate_palette.js. */
+.tema-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tema-panel__controles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tema-panel__rotulo {
+  margin: 0;
+  font-size: var(--tamano-fuente-secundario);
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+
+/* Interruptor Claro | Oscuro: dos temas normales presentados como segmento. */
+.tema-segmento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-full);
+}
+
+.tema-segmento__opcion {
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: var(--radio-full);
+  background: none;
+  color: var(--color-texto);
+  font-family: inherit;
+  font-size: var(--tamano-fuente-accion);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tema-segmento__opcion[aria-checked="true"] {
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+}
+
+.tema-segmento__opcion:not([aria-checked="true"]):hover {
+  background-color: var(--riel-hover-fondo, var(--color-superficie-alterna));
+}
+
+/* Muestras: 6 columnas fijas; cada círculo es mitad fondo / mitad
+   primario del tema real (custom props --mini-* que escribe el JS). */
+.tema-muestras {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.3rem;
+}
+
+.tema-muestra {
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  max-width: 2.75rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid var(--color-borde);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--mini-fondo) 50%, var(--mini-primario) 50%);
+  cursor: pointer;
+}
+
+.tema-muestra[aria-checked="true"] {
+  outline: 3px solid var(--color-borde-activo);
+  outline-offset: 2px;
+}
+
+/* Además del aro, un ✓: el estado no depende solo del color. */
+.tema-muestra[aria-checked="true"]::after {
+  content: "✓";
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.3rem;
+  width: 1rem;
+  height: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+  font-size: var(--tamano-fuente-meta-micro);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tema-segmento__opcion:focus-visible,
+.tema-muestra:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 3px;
+}
+
+.riel-popover .tema-panel {
+  padding: 0.5rem 0.75rem;
+}
+
+.tema-panel__ver-todos {
+  align-self: stretch;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+/* ---------- Celular: botón 🎨 y hoja inferior de tema ----------
+   El sitio no tiene encabezado móvil fijo (la barra de grupo solo existe
+   en algunas páginas), así que el botón va como círculo fijo arriba de la
+   barra inferior, a la izquierda. Capas: sobre .barra-inferior (80), bajo
+   .fab-volver-arriba (90) y la barra «Probando» (92). Desde 1024px el
+   panel vive en el popover de Ajustes y el botón no se muestra. */
+.boton-tema-movil {
+  display: none;
+}
+
+@media (max-width: 1023.98px) {
+  .boton-tema-movil {
+    position: fixed;
+    left: 1rem;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 1rem);
+    z-index: 85;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--color-borde);
+    border-radius: 50%;
+    background-color: var(--color-superficie);
+    color: var(--color-texto);
+    font-size: 1.35rem;
+    line-height: 1;
+    box-shadow: var(--sombra);
+    cursor: pointer;
+  }
+
+  .boton-tema-movil:focus-visible {
+    outline: 3px solid var(--color-foco);
+    outline-offset: 3px;
+  }
+
+  /* La barra «Probando» deja libre el hueco del botón 🎨 para poder
+     probar otro tema sin deshacer primero. */
+  .barra-prueba-tema {
+    left: calc(1rem + 48px + 0.5rem);
+    right: 1rem;
+    width: auto;
+    margin-inline: 0;
+  }
+}
+
+.hoja-tema {
+  width: 100%;
+  max-width: 100%;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  margin: auto 0 0;
+  padding: 1.4rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--color-borde);
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra);
+}
+
+.hoja-tema::backdrop {
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+.hoja-tema__titulo {
+  margin: 0 1.8rem 1rem 0;
+  font-size: var(--tamano-fuente-titulo-modal);
+  color: var(--color-texto);
+}
+
+@media (min-width: 1024px) {
+  .hoja-tema {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hoja-tema {
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    .hoja-tema[open] {
+      transform: translateY(100%);
+    }
+  }
+
+  .hoja-tema.dialog--cerrando {
+    transform: translateY(100%);
+  }
 }
