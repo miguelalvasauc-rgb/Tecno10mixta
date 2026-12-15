@@ -6621,6 +6621,56 @@ summary {
   margin-top: 0;
 }
 
+/* Presentación de Gamma plegable en la tarjeta de Trabajos. */
+.tarjeta__presentacion > summary {
+  list-style: none;
+  width: fit-content;
+}
+
+.tarjeta__presentacion > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tarjeta__presentacion > summary::after {
+  content: "";
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.tarjeta__presentacion[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+/* min-height: 0 anula los 420px de .tarjeta-presentacion__marco, que
+   deforman la proporción 700x450 en celular. */
+.tarjeta__presentacion .tarjeta-presentacion__marco {
+  max-width: 700px;
+  min-height: 0;
+  margin-top: 0.6rem;
+}
+
+.tarjeta__presentacion-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+/* Con la presentación abierta la tarjeta toma toda la fila: en la rejilla
+   de tres columnas el marco quedaba en ~229px. */
+.tarjeta--vista[open]:has(> .tarjeta__presentacion[open]) {
+  grid-column: 1 / -1;
+}
+
+@media print {
+  .tarjeta__presentacion {
+    display: none;
+  }
+}
+
 /* ---------- Próximas fechas del trimestre (#proximas-fechas-trimestre
    en trimestre-1/2/3.html) ---------- */
 /* max-height/overflow-y: con los 21 items reales de un trimestre completo

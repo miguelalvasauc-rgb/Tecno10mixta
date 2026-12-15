@@ -7865,6 +7865,54 @@ function textoFechaTarjeta(tipo, item) {
   return (itemEstaVencido(tipo, item, grupo) ? "Venció " : "Vence ") + corta;
 }
 
+// El iframe de Gamma pesa, se crea solo al abrir por primera vez.
+function crearPlegablePresentacion(presentacion) {
+  const details = document.createElement("details");
+  details.className = "tarjeta__presentacion";
+  const resumen = document.createElement("summary");
+  resumen.className = "boton-secundario";
+  resumen.textContent = "Ver la presentación";
+  details.appendChild(resumen);
+
+  details.addEventListener("toggle", () => {
+    if (!details.open || details.querySelector("iframe")) return;
+
+    const marco = document.createElement("div");
+    marco.className = "tarjeta-presentacion__marco";
+    const iframe = document.createElement("iframe");
+    iframe.src = presentacion.url;
+    iframe.title = presentacion.titulo;
+    iframe.allowFullscreen = true;
+    iframe.setAttribute("allow", "fullscreen");
+    marco.appendChild(iframe);
+
+    const acciones = document.createElement("div");
+    acciones.className = "tarjeta__presentacion-acciones";
+    if (document.fullscreenEnabled && iframe.requestFullscreen) {
+      const completa = document.createElement("button");
+      completa.type = "button";
+      completa.className = "boton-secundario";
+      completa.textContent = "Pantalla completa";
+      completa.addEventListener("click", () => {
+        iframe.requestFullscreen().catch(() => {});
+      });
+      acciones.appendChild(completa);
+    }
+    const abrir = document.createElement("a");
+    abrir.className = "boton-secundario";
+    abrir.textContent = "Abrir en Gamma";
+    abrir.href = presentacion.url;
+    abrir.target = "_blank";
+    abrir.rel = "noopener";
+    abrir.setAttribute("aria-label", "Abrir en Gamma: " + presentacion.titulo + " (pestaña nueva)");
+    acciones.appendChild(abrir);
+
+    details.append(marco, acciones);
+  });
+
+  return details;
+}
+
 function armarTarjetaVistaTrabajos(tarjeta, tipo, item) {
   if (!document.getElementById("vista-trabajos")) return;
   tarjeta.classList.add("tarjeta--vista");
@@ -7895,6 +7943,7 @@ function armarTarjetaVistaTrabajos(tarjeta, tipo, item) {
   }
   const archivos = Array.from(tarjeta.querySelectorAll(":scope > .enlace-descarga"));
   tarjeta.appendChild(acciones);
+  if (item.presentacion) tarjeta.appendChild(crearPlegablePresentacion(item.presentacion));
 
   const tema = (DATOS_TEMARIO[TRIMESTRE_ACTUAL] || []).find((t) => t.id === item.temaId);
   if (tema) {
