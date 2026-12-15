@@ -20721,6 +20721,7 @@ body[data-pagina="progreso"] .progreso-leyenda__cuerpo {
       "indice franja"
       "indice texto"
       "indice palabras"
+      "indice presentacion"
       "indice cierre"
       "indice vecinos";
     column-gap: 2.5rem;
@@ -20742,6 +20743,10 @@ body[data-pagina="progreso"] .progreso-leyenda__cuerpo {
 
   .tema-pagina--con-indice > .tema-palabras {
     grid-area: palabras;
+  }
+
+  .tema-pagina--con-indice > .tarjeta__presentacion {
+    grid-area: presentacion;
   }
 
   .tema-pagina--con-indice > .tema-cierre {
