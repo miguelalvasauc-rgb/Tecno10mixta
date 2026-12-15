@@ -433,9 +433,9 @@ const PARES_CONTRASTE = [
   },
 ];
 
-// Orden del selector de 10 temas (TEMAS_DISPONIBLES en js/main.js).
-// Cualquier otro bloque completo :root[data-theme="..."] del CSS (temas de
-// evento/recompensa) tambien se evalua y cuenta para el exit code.
+// Orden del selector de 13 temas (TEMAS_DISPONIBLES en js/main.js).
+// Cualquier otro bloque completo :root[data-theme="..."] del CSS (los 7
+// temas de evento) tambien se evalua y cuenta para el exit code.
 const TEMAS_SELECTOR = [
   "claro",
   "oscuro",
@@ -447,6 +447,9 @@ const TEMAS_SELECTOR = [
   "bosque-calido",
   "menta-tecnologico",
   "editorial-sepia",
+  "atardecer-volcanico",
+  "laboratorio-ciencia",
+  "terminal-cian",
 ];
 
 const UMBRAL = { normal: 4.5, grande: 3.0 };

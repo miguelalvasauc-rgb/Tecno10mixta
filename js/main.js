@@ -12292,6 +12292,32 @@ const TEMAS_DISPONIBLES = [
   { slug: "terminal-cian", nombre: "💻 Terminal Cian" },
 ];
 
+// Grupos de la rejilla "Ver todos los temas" (selector C+A+B). Solo datos:
+// cada slug de TEMAS_DISPONIBLES aparece en exactamente un grupo, en el
+// orden en que se pintan. Los temas de evento no entran (los activa el
+// docente desde admin › Apariencia, no se eligen).
+const GRUPOS_TEMAS = [
+  { id: "basicos", nombre: "Básicos", slugs: ["claro", "oscuro"] },
+  {
+    id: "tecnologia",
+    nombre: "Tecnología",
+    slugs: [
+      "arcade-neon",
+      "gamer-rgb",
+      "cyberpunk-gold",
+      "galaxia",
+      "menta-tecnologico",
+      "terminal-cian",
+      "laboratorio-ciencia",
+    ],
+  },
+  {
+    id: "calidos",
+    nombre: "Cálidos y suaves",
+    slugs: ["rosa-pastel", "bosque-calido", "editorial-sepia", "atardecer-volcanico"],
+  },
+];
+
 // Los 4 que construirGridTemas() pinta siempre visibles en "⭐ Destacados";
 // el resto de TEMAS_DISPONIBLES (en su mismo orden) cae en "Más temas",
 // colapsado por default. Lista aparte a propósito — TEMAS_DISPONIBLES no
@@ -12439,17 +12465,31 @@ async function seleccionarTema(tema) {
 // para que el preview en vivo del selector (activarPreviewTemaEnVivo) lo
 // reutilice sin duplicar la lectura. Nunca hardcodea hex: si mañana se
 // ajusta un color de tema en css/style.css, esto lee el valor real.
+//
+// Cada slug se lee una sola vez por carga de página (Map): abrir el
+// selector varias veces o pintar 13 mini-pantallas ya no alterna
+// data-theme en cada llamada. Devuelve el mismo objeto cacheado: quien
+// lo reciba no debe modificarlo.
+const cacheColoresTema = new Map();
+
 function leerColoresTema(slug) {
+  const guardado = cacheColoresTema.get(slug);
+  if (guardado) return guardado;
+
   const temaOriginal = document.documentElement.getAttribute("data-theme");
   document.documentElement.setAttribute("data-theme", slug);
   const estilos = getComputedStyle(document.documentElement);
   const colores = {
+    fondo: estilos.getPropertyValue("--color-fondo").trim(),
     primario: estilos.getPropertyValue("--color-primario").trim(),
     turquesa: estilos.getPropertyValue("--color-turquesa").trim(),
     superficie: estilos.getPropertyValue("--color-superficie").trim(),
     texto: estilos.getPropertyValue("--color-texto").trim(),
   };
   document.documentElement.setAttribute("data-theme", temaOriginal);
+
+  // Si el CSS aún no estaba aplicado la lectura sale vacía: no se cachea.
+  if (colores.primario && colores.superficie) cacheColoresTema.set(slug, colores);
   return colores;
 }
 
