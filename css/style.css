@@ -18115,6 +18115,50 @@ body[data-pagina="guia"][data-guia-vista="cel"] .guia-paso__imagen {
   }
 }
 
+/* Desde 900px "Lo más importante" son dos tarjetas lado a lado, una por
+   enlace: el título queda fuera, igual que en "Todos los temas". */
+@media (min-width: 900px) {
+  body[data-pagina="guia"] .guia-importante {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  body[data-pagina="guia"] .guia-importante .guia-bloque__titulo {
+    margin-bottom: 0.75rem;
+  }
+
+  body[data-pagina="guia"] .guia-importante__lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  body[data-pagina="guia"] .guia-importante__lista li {
+    padding: 0.25rem 1.2rem;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-top: 3px solid var(--color-turquesa);
+    border-radius: var(--radio-lg);
+    box-shadow: var(--sombra);
+  }
+}
+
+/* Desde 1100px la guía usa una sola columna ancha (no tiene barra lateral:
+   sin la rejilla de 270px de Trabajos). El texto de cada tema se limita a
+   un ancho de lectura; las ilustraciones usan toda la tarjeta. */
+@media screen and (min-width: 1100px) {
+  body[data-pagina="guia"] #main-content {
+    display: flex;
+    max-width: 1040px;
+  }
+
+  body[data-pagina="guia"] .guia-tema__cuerpo > :not(.guia-paso__imagen-marco) {
+    max-width: 70ch;
+  }
+}
+
 @media print {
   .riel,
   .barra-inferior,
