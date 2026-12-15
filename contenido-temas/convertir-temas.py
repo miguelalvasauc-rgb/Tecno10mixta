@@ -145,7 +145,7 @@ def process(path,seq):
         por=portada(S4POR[tid]) if seq==4 else portada('s%d-portada-%s'%(seq,tnum))
         wordsall=words+len(re.sub(r'<[^>]+>',' ',idea).split())
         mins=max(1,round(wordsall/130))
-        frag='<article class="tema" data-tema="%s" data-secuencia="%d" data-numero="%s" data-lectura="%d" data-glosario="%s">'%(tid,seq,tnum,mins,' '.join(dict.fromkeys(gl)))
+        frag='<article class="tema" data-tema="%s" data-secuencia="%d" data-numero="%s" data-glosario="%s">'%(tid,seq,tnum,' '.join(dict.fromkeys(gl)))
         frag+=por+idea+''.join(html_parts)+'</article>\n'
         res.append((tid,ttl,frag,lect,mins,wordsall))
     return res
