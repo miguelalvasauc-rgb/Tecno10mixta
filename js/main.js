@@ -12318,17 +12318,11 @@ const GRUPOS_TEMAS = [
   },
 ];
 
-// Los 4 que construirGridTemas() pinta siempre visibles en "⭐ Destacados";
-// el resto de TEMAS_DISPONIBLES (en su mismo orden) cae en "Más temas",
-// colapsado por default. Lista aparte a propósito — TEMAS_DISPONIBLES no
-// cambia, esto solo decide el agrupamiento visual.
-const SLUGS_TEMAS_DESTACADOS = ["claro", "oscuro", "gamer-rgb", "menta-tecnologico"];
-
-// Fase 12: los 9 temas de recompensa (todo TEMAS_DISPONIBLES menos los 4
-// Destacados, que nunca llevan candado) y en qué trimestre se desbloquea
-// cada uno — 3 grupos de 3, en el mismo orden en que ya están declarados
-// arriba. Un slug que NO aparece aquí (los 4 Destacados) nunca entra a la
-// lógica de candado de crearTarjetaTema(), sin importar nada más.
+// Fase 12: los 9 temas de recompensa (todo TEMAS_DISPONIBLES menos claro,
+// oscuro, gamer-rgb y menta-tecnologico, que nunca llevan candado) y en qué
+// trimestre se desbloquea cada uno — 3 grupos de 3, en el mismo orden en
+// que ya están declarados arriba. Un slug que NO aparece aquí nunca entra a
+// la lógica de candado de crearTarjetaTema(), sin importar nada más.
 const TRIMESTRE_POR_TEMA_RECOMPENSA = {
   "arcade-neon": 1,
   "cyberpunk-gold": 1,
@@ -12416,17 +12410,19 @@ async function seleccionarTema(tema) {
   // por clic real — solo por si acaso (ej. invocación programática).
   if (eventoActivo) return;
 
+  // Elegir directo (grid de cuenta.html) con una prueba abierta: la barra
+  // «Probando» ya no aplica, el tema elegido pasa a ser el guardado.
+  if (temaEnPrueba) cerrarBarraPruebaTema();
+
   temaActual = tema;
   localStorage.setItem(CLAVE_TEMA, tema);
   aplicarTema(tema);
 
-  const modal = document.getElementById("modal-tema");
-  if (modal?.open) cerrarDialogoAnimado(modal);
-
-  // La sección "🎨 Personalización" de cuenta.html (a diferencia del
-  // modal, que simplemente se cierra) se queda visible después de
-  // elegir: hay que volver a armar su grid para que el indicador "✓" se
-  // mueva a la tarjeta recién elegida.
+  // La sección "🎨 Personalización" de cuenta.html (a diferencia de
+  // #modal-tema, que ya se cerró antes de probar el tema y confirma desde
+  // la barra «Probando») se queda visible después de elegir: hay que
+  // volver a armar su grid para que el indicador "✓" se mueva a la
+  // tarjeta recién elegida.
   const gridCuenta = document.getElementById("cuenta-tema-grid");
   if (gridCuenta) {
     await construirGridTemas(gridCuenta, temaActual, seleccionarTema);
@@ -12579,12 +12575,12 @@ async function confirmarPruebaTema() {
   await seleccionarTema(slug);
 }
 
-// Lee los 4 colores reales de un tema (primario/turquesa/superficie/
+// Lee los colores reales de un tema (fondo/primario/turquesa/superficie/
 // texto) alternando data-theme en el <html> y leyendo getComputedStyle
 // antes de restaurar el tema que estaba activo — mismo mecanismo que ya
 // usaba construirGridTemas() para el swatch de 2 colores, ahora extraído
-// para que el preview en vivo del selector (activarPreviewTemaEnVivo) lo
-// reutilice sin duplicar la lectura. Nunca hardcodea hex: si mañana se
+// para que las tarjetas del selector (mini-pantalla) y las vistas previas
+// del reto lo reutilicen sin duplicar la lectura. Nunca hardcodea hex: si mañana se
 // ajusta un color de tema en css/style.css, esto lee el valor real.
 //
 // Cada slug se lee una sola vez por carga de página (Map): abrir el
@@ -12716,22 +12712,13 @@ function mostrarCelebracionTemasDesbloqueados(slugs) {
   modal.showModal();
 }
 
-// "Ver tema" del modal de celebración: mismo mecanismo de apertura que
-// el clic en .boton-tema (ver activarSelectorTema más abajo) — no lo
-// modifica, solo llama a las mismas piezas (crearPreviewTemaEnVivo,
-// aplicarColoresAPreview, construirGridTemas, actualizarUIGridSegunEvento)
-// desde este punto de entrada distinto, para que el alumno pueda elegir
-// el tema recién desbloqueado ahí mismo.
-async function abrirSelectorTemaDesdeCelebracion() {
-  const modal = document.getElementById("modal-tema");
-  const grid = document.getElementById("modal-tema-grid");
-  if (!modal || !grid) return;
-
-  const preview = crearPreviewTemaEnVivo(modal);
-  aplicarColoresAPreview(preview, temaActual);
-  await construirGridTemas(grid, temaActual, seleccionarTema);
-  actualizarUIGridSegunEvento(grid);
-  modal.showModal();
+// "Ver tema" del modal de celebración: abre el mismo selector que el clic
+// en .boton-tema (abrirSelectorTema) desde este punto de entrada
+// distinto, para que el alumno pueda probar el tema recién desbloqueado
+// ahí mismo. El modal de celebración ya se cerró, así que el foco vuelve
+// al primer .boton-tema de la página (si existe) al terminar la prueba.
+function abrirSelectorTemaDesdeCelebracion() {
+  return abrirSelectorTema(document.querySelector(".boton-tema"));
 }
 
 // Cierre por el botón ✕, el botón "Cerrar" del pie, clic en el
@@ -13014,19 +13001,20 @@ async function renderizarSeccionAplicaConocimientos() {
   renderizarPartesReto(contenedorReto, trimestre, perfil.grupo);
 }
 
-// Una tarjeta de tema individual (swatch + nombre) — extraído de
-// construirGridTemas() para poder pintarla en dos subgrids distintos
-// (Destacados / Más temas) sin duplicar el HTML. Mismo mosaico de 4
-// cuadros (primario/turquesa/superficie/texto, ver leerColoresTema) que
-// ya traía antes de la Fase 7.
+// Una tarjeta de tema individual (mini-pantalla + nombre), una por slug de
+// cada grupo de GRUPOS_TEMAS. La mini-pantalla (.tema-tarjeta__mini) se
+// pinta con los colores REALES del tema (fondo/superficie/primario/texto,
+// ver leerColoresTema) escritos como custom properties locales —nunca
+// atributos style con valores fijos ni una tabla de hex—, así un ajuste de
+// color en css/style.css se refleja solo.
 //
 // "estadoDesbloqueo" (ver obtenerEstadoDesbloqueoTemas): solo los 9 slugs
-// de TRIMESTRE_POR_TEMA_RECOMPENSA entran a la lógica de candado — los 4
-// Destacados ni siquiera están en ese mapa, así que "bloqueado" queda
+// de TRIMESTRE_POR_TEMA_RECOMPENSA entran a la lógica de candado — los
+// otros 4 temas ni siquiera están en ese mapa, así que "bloqueado" queda
 // false para ellos sin un chequeo aparte.
 function crearTarjetaTema(slug, nombre, temaActivo, alSeleccionar, estadoDesbloqueo) {
-  const { primario, turquesa, superficie, texto } = leerColoresTema(slug);
-  const [emoji, ...resto] = nombre.split(" ");
+  const { fondo, primario, superficie, texto } = leerColoresTema(slug);
+  const [, ...resto] = nombre.split(" ");
   const nombreSinEmoji = resto.join(" ");
 
   const trimestreDesbloqueo = TRIMESTRE_POR_TEMA_RECOMPENSA[slug];
@@ -13038,7 +13026,7 @@ function crearTarjetaTema(slug, nombre, temaActivo, alSeleccionar, estadoDesbloq
 
   const tarjeta = document.createElement("button");
   tarjeta.type = "button";
-  tarjeta.className = "tema-tarjeta";
+  tarjeta.className = "tema-tarjeta tema-tarjeta--mini";
   tarjeta.dataset.temaSlug = slug;
   if (slug === temaActivo) {
     tarjeta.classList.add("tema-tarjeta--activa");
@@ -13056,42 +13044,39 @@ function crearTarjetaTema(slug, nombre, temaActivo, alSeleccionar, estadoDesbloq
     tarjeta.setAttribute("aria-label", nombreSinEmoji + " — bloqueado. " + textoBloqueo);
   }
 
-  const swatch = document.createElement("span");
-  swatch.className = "tema-tarjeta__swatch";
-  swatch.setAttribute("aria-hidden", "true");
-  [primario, turquesa, superficie, texto].forEach((color) => {
-    const cuadro = document.createElement("span");
-    cuadro.className = "tema-tarjeta__swatch-cuadro";
-    cuadro.style.backgroundColor = color;
-    swatch.appendChild(cuadro);
+  // Decorativa (aria-hidden): el nombre y el estado los anuncia el botón.
+  const mini = document.createElement("span");
+  mini.className = "tema-tarjeta__mini";
+  mini.setAttribute("aria-hidden", "true");
+  mini.style.setProperty("--mini-fondo", fondo);
+  mini.style.setProperty("--mini-superficie", superficie);
+  mini.style.setProperty("--mini-primario", primario);
+  mini.style.setProperty("--mini-texto", texto);
+  ["titulo", "linea", "bloque", "boton"].forEach((parte) => {
+    const pieza = document.createElement("span");
+    pieza.className = "tema-tarjeta__mini-" + parte;
+    mini.appendChild(pieza);
   });
-  const emojiSwatch = document.createElement("span");
-  emojiSwatch.className = "tema-tarjeta__swatch-emoji";
-  emojiSwatch.textContent = emoji;
-  swatch.appendChild(emojiSwatch);
 
-  // Candado superpuesto ENCIMA del swatch, no en vez de él — el alumno
-  // debe poder ver de qué color es el tema aunque esté bloqueado, es
-  // parte del incentivo (mismo criterio de "placa de fondo oscuro fijo"
-  // que ya usa .tema-tarjeta__swatch-emoji arriba, así que no necesita
+  // Candado superpuesto ENCIMA de la mini-pantalla, no en vez de ella — el
+  // alumno debe poder ver de qué color es el tema aunque esté bloqueado, es
+  // parte del incentivo (placa de fondo oscuro fijo, así que no necesita
   // su propio par de contraste en validate_palette.js).
   if (bloqueado) {
     const candado = document.createElement("span");
     candado.className = "tema-tarjeta__candado";
     candado.setAttribute("aria-hidden", "true");
     candado.textContent = "🔒";
-    swatch.appendChild(candado);
+    mini.appendChild(candado);
   }
 
   const textoNombre = document.createElement("span");
   textoNombre.className = "tema-tarjeta__nombre";
-  textoNombre.textContent = resto.join(" ");
+  textoNombre.textContent = nombreSinEmoji;
 
-  tarjeta.append(swatch, textoNombre);
-  // El preview en vivo (activarPreviewTemaEnVivo) sigue funcionando igual
-  // en tarjetas bloqueadas — está delegado sobre el grid entero y no
-  // consulta "bloqueado" para nada. Solo el clic de selección final queda
-  // cortado acá, con el mismo tooltip como refuerzo (mostrarToastAdvertencia).
+  tarjeta.append(mini, textoNombre);
+  // Solo el clic de selección final queda cortado acá cuando el tema está
+  // bloqueado, con el mismo tooltip como refuerzo (mostrarToastAdvertencia).
   tarjeta.addEventListener("click", () => {
     if (bloqueado) {
       mostrarToastAdvertencia(textoBloqueo, { icono: "🔒" });
@@ -13102,34 +13087,21 @@ function crearTarjetaTema(slug, nombre, temaActivo, alSeleccionar, estadoDesbloq
   return tarjeta;
 }
 
-// Arma el grid de temas en 2 grupos (Fase 7) dentro de "contenedor" —
-// reutilizada por #modal-tema (selector rápido desde el riel/barra
-// inferior) y por la sección "🎨 Personalización" de cuenta.html (Fase 4),
-// en vez de duplicar el mismo grid dos veces. "alSeleccionar" recibe el
-// slug elegido; cada punto de acceso decide qué hacer (el modal usa
-// seleccionarTema directo, cuenta.html podría envolverlo si algún día
-// necesita lógica extra).
+// Arma el grid de temas por grupos (GRUPOS_TEMAS: Básicos, Tecnología,
+// Cálidos y suaves) dentro de "contenedor" — reutilizada por #modal-tema
+// (hoja en celular / ventana en escritorio) y por la sección
+// "🎨 Personalización" de cuenta.html (Fase 4), en vez de duplicar el
+// mismo grid dos veces. "alSeleccionar" recibe el slug elegido; cada
+// punto de acceso decide qué hacer (el modal PRUEBA el tema con la barra
+// «Probando», ver probarTemaDesdeSelector; cuenta.html lo guarda directo
+// con seleccionarTema).
 //
-// "⭐ Destacados" (SLUGS_TEMAS_DESTACADOS) queda siempre visible; el resto
-// vive en "Más temas", colapsado con el MISMO patrón de expansión in-place
-// que #reglamento-taller (ver activarExpansionReglamento): clase
-// "reglamento--expandida" + aria-expanded + texto dinámico del botón,
-// reusando .reglamento-lista__resto y .reglamento-boton-expandir tal
-// cual — solo el selector de la animación/rotación de ícono es nuevo
-// (mismo combo ancestro+expandida, scoped a .tema-grupo--mas en vez de
-// .bento-celda--reglamento).
-//
-// Ambos subgrids quedan DENTRO de "contenedor" a propósito: activarPreview
-// TemaEnVivo() delega eventos con grid.contains(tarjeta) sobre este mismo
-// elemento, y actualizarUIGridSegunEvento() lo deshabilita completo con
-// una sola clase (pointer-events/opacity heredan a los descendientes sin
-// importar el anidado) — ninguna de las dos necesitó cambios.
-//
-// "Más temas" arranca expandido si temaActivo cae ahí, para no obligar al
-// alumno a buscarlo con un clic extra; como esta función reconstruye todo
-// desde cero en cada llamada (incluida cada apertura del modal), ese
-// estado se recalcula siempre a partir del tema activo actual — nunca
-// "recuerda" si el alumno lo había abierto manualmente antes.
+// Todos los grupos van siempre visibles (sin "Ver más"): son 13 tarjetas.
+// Cada grupo es un role="group" rotulado por su título, para que el lector
+// de pantalla anuncie "Tecnología, grupo". Los grupos quedan DENTRO de
+// "contenedor" a propósito: actualizarUIGridSegunEvento() lo deshabilita
+// completo con una sola clase (pointer-events/opacity heredan a los
+// descendientes sin importar el anidado).
 async function construirGridTemas(contenedor, temaActivo, alSeleccionar) {
   contenedor.innerHTML = "";
 
@@ -13137,60 +13109,30 @@ async function construirGridTemas(contenedor, temaActivo, alSeleccionar) {
   // decide por slug si le aplica el candado, ver TRIMESTRE_POR_TEMA_RECOMPENSA.
   const estadoDesbloqueo = await obtenerEstadoDesbloqueoTemas();
 
-  const destacados = TEMAS_DISPONIBLES.filter(({ slug }) => SLUGS_TEMAS_DESTACADOS.includes(slug));
-  const masTemas = TEMAS_DISPONIBLES.filter(({ slug }) => !SLUGS_TEMAS_DESTACADOS.includes(slug));
-  const activoEnMasTemas = masTemas.some(({ slug }) => slug === temaActivo);
+  GRUPOS_TEMAS.forEach((grupo) => {
+    const idTitulo = contenedor.id + "-grupo-" + grupo.id;
 
-  const grupoDestacados = document.createElement("div");
-  grupoDestacados.className = "tema-grupo";
-  const tituloDestacados = document.createElement("p");
-  tituloDestacados.className = "tema-grupo__titulo";
-  tituloDestacados.textContent = "⭐ Destacados";
-  const gridDestacados = document.createElement("div");
-  gridDestacados.className = "tema-grupo__grid";
-  destacados.forEach(({ slug, nombre }) => {
-    gridDestacados.appendChild(crearTarjetaTema(slug, nombre, temaActivo, alSeleccionar, estadoDesbloqueo));
+    const bloque = document.createElement("div");
+    bloque.className = "tema-grupo";
+    bloque.setAttribute("role", "group");
+    bloque.setAttribute("aria-labelledby", idTitulo);
+
+    const titulo = document.createElement("p");
+    titulo.id = idTitulo;
+    titulo.className = "tema-grupo__titulo";
+    titulo.textContent = grupo.nombre;
+
+    const rejilla = document.createElement("div");
+    rejilla.className = "tema-grupo__grid";
+    grupo.slugs.forEach((slug) => {
+      const info = TEMAS_DISPONIBLES.find((t) => t.slug === slug);
+      if (!info) return;
+      rejilla.appendChild(crearTarjetaTema(slug, info.nombre, temaActivo, alSeleccionar, estadoDesbloqueo));
+    });
+
+    bloque.append(titulo, rejilla);
+    contenedor.appendChild(bloque);
   });
-  grupoDestacados.append(tituloDestacados, gridDestacados);
-
-  const grupoMas = document.createElement("div");
-  grupoMas.className = "tema-grupo tema-grupo--mas";
-  grupoMas.classList.toggle("reglamento--expandida", activoEnMasTemas);
-
-  const textoVerMas = "Ver los " + masTemas.length + " temas restantes";
-  const idRestoMas = contenedor.id + "-mas-resto";
-
-  const botonMas = document.createElement("button");
-  botonMas.type = "button";
-  botonMas.className = "reglamento-boton-expandir";
-  botonMas.setAttribute("aria-expanded", String(activoEnMasTemas));
-  botonMas.setAttribute("aria-controls", idRestoMas);
-  const textoBotonMas = document.createElement("span");
-  textoBotonMas.textContent = activoEnMasTemas ? "Ver menos" : textoVerMas;
-  const iconoBotonMas = document.createElement("span");
-  iconoBotonMas.className = "reglamento-boton-expandir__icono";
-  iconoBotonMas.setAttribute("aria-hidden", "true");
-  iconoBotonMas.textContent = "▾";
-  botonMas.append(textoBotonMas, iconoBotonMas);
-  botonMas.addEventListener("click", () => {
-    const expandida = grupoMas.classList.toggle("reglamento--expandida");
-    botonMas.setAttribute("aria-expanded", String(expandida));
-    textoBotonMas.textContent = expandida ? "Ver menos" : textoVerMas;
-  });
-
-  const restoMas = document.createElement("div");
-  restoMas.id = idRestoMas;
-  restoMas.className = "reglamento-lista__resto";
-  const gridMas = document.createElement("div");
-  gridMas.className = "tema-grupo__grid";
-  masTemas.forEach(({ slug, nombre }) => {
-    gridMas.appendChild(crearTarjetaTema(slug, nombre, temaActivo, alSeleccionar, estadoDesbloqueo));
-  });
-  restoMas.appendChild(gridMas);
-
-  grupoMas.append(botonMas, restoMas);
-
-  contenedor.append(grupoDestacados, grupoMas);
 }
 
 // Texto del aviso que reemplaza la posibilidad de elegir tema mientras
@@ -13229,105 +13171,58 @@ function actualizarUIGridSegunEvento(contenedorGrid) {
   }
 }
 
-// Inserta la superficie de preview en vivo del selector de tema (una vez
-// por página, antes del grid) si todavía no existe. A propósito NO es
-// aplicarTema(): esa pinta <html> completo y con 10 temas para recorrer
-// con el mouse produciría un flash en cada hover — esto solo actualiza 4
-// custom properties LOCALES sobre este elemento, el resto de la página
-// queda intacta. Decorativa de principio a fin (aria-hidden, sin
-// <button> real): no debe entrar al orden de Tab ni robar foco mientras
-// se navega el grid con teclado.
-function crearPreviewTemaEnVivo(modal) {
-  const existente = modal.querySelector(".tema-preview-en-vivo");
-  if (existente) return existente;
+// Elemento que abrió #modal-tema: a él vuelve el foco cuando se cierra la
+// barra «Probando» (ver probarTema, opciones.disparador).
+let disparadorSelectorTema = null;
 
-  const preview = document.createElement("div");
-  preview.className = "tema-preview-en-vivo";
-  preview.setAttribute("aria-hidden", "true");
-  preview.innerHTML =
-    '<span class="tema-preview-en-vivo__muestra">Aa</span>' +
-    '<div class="tema-preview-en-vivo__info">' +
-    '<p class="tema-preview-en-vivo__texto">Así se ve este tema</p>' +
-    '<span class="tema-preview-en-vivo__boton">Botón de muestra</span>' +
-    "</div>";
-
-  const grid = modal.querySelector("#modal-tema-grid");
-  modal.insertBefore(preview, grid);
-  return preview;
+// Clic en una tarjeta de #modal-tema: cierra la hoja/ventana y PRUEBA el
+// tema en vivo (barra «Probando: X · antes: Y»). No guarda nada: eso solo
+// lo hace «Quedarme con este» (confirmarPruebaTema → seleccionarTema).
+// Con un evento forzado probarTema() no hace nada (y el grid ni siquiera
+// recibe clics, ver actualizarUIGridSegunEvento).
+async function probarTemaDesdeSelector(slug) {
+  const modal = document.getElementById("modal-tema");
+  const disparador = disparadorSelectorTema;
+  if (modal?.open) await cerrarDialogoAnimado(modal);
+  probarTema(slug, { disparador });
 }
 
-// Escribe los 4 colores de "slug" como custom properties locales sobre
-// el elemento de preview (--preview-primario/-turquesa/-superficie/
-// -texto), reutilizando leerColoresTema() — la misma lectura que ya usa
-// el swatch de cada tarjeta-tema, no una copia. El CSS del preview cae
-// a var(--color-*) real como fallback si por lo que sea el custom
-// property local no está seteado todavía.
-function aplicarColoresAPreview(preview, slug) {
-  const { primario, turquesa, superficie, texto } = leerColoresTema(slug);
-  preview.style.setProperty("--preview-primario", primario);
-  preview.style.setProperty("--preview-turquesa", turquesa);
-  preview.style.setProperty("--preview-superficie", superficie);
-  preview.style.setProperty("--preview-texto", texto);
-}
+// Arma y abre #modal-tema. "disparador" es el botón que lo abrió (para
+// devolverle el foco). Si ya hay una prueba abierta, la tarjeta marcada ✓
+// es la que se está viendo, no la guardada. El renglón de ayuda se inserta
+// una sola vez (el <dialog> está escrito a mano en cada página).
+async function abrirSelectorTema(disparador) {
+  const modal = document.getElementById("modal-tema");
+  const grid = document.getElementById("modal-tema-grid");
+  if (!modal || !grid) return;
 
-// Delegado sobre el contenedor del grid (no un listener por tarjeta):
-// sobrevive a que construirGridTemas() reconstruya las 10 tarjetas cada
-// vez que se abre el modal, sin tener que reenganchar nada. mouseover/
-// mouseout y focusin/focusout SÍ burbujean (a diferencia de mouseenter/
-// mouseleave y focus/blur), así que un solo par de listeners cubre las
-// 10 tarjetas. Al salir el hover/foco de la tarjeta (evento.relatedTarget
-// ya no es otra tarjeta del mismo grid), el preview vuelve al tema
-// activo real del alumno — nunca se queda "huérfano" en el último tema
-// que se pasó a ver.
-function activarPreviewTemaEnVivo(grid, preview) {
-  if (!grid || !preview) return;
+  disparadorSelectorTema = disparador || null;
 
-  const revertirAlTemaActivo = () => aplicarColoresAPreview(preview, temaActual);
+  if (!modal.querySelector(".modal-tema__ayuda")) {
+    const ayuda = document.createElement("p");
+    ayuda.className = "modal-tema__ayuda";
+    ayuda.textContent = "Toca un tema para probarlo; podrás deshacerlo antes de quedarte con él.";
+    modal.insertBefore(ayuda, grid);
+  }
 
-  const alEntrar = (evento) => {
-    const tarjeta = evento.target.closest(".tema-tarjeta");
-    if (tarjeta && grid.contains(tarjeta)) {
-      aplicarColoresAPreview(preview, tarjeta.dataset.temaSlug);
-    }
-  };
-
-  const alSalir = (evento) => {
-    const tarjeta = evento.target.closest(".tema-tarjeta");
-    if (!tarjeta) return;
-    const siguienteEsOtraTarjeta = evento.relatedTarget?.closest?.(".tema-tarjeta");
-    if (!siguienteEsOtraTarjeta) revertirAlTemaActivo();
-  };
-
-  grid.addEventListener("mouseover", alEntrar);
-  grid.addEventListener("mouseout", alSalir);
-  grid.addEventListener("focusin", alEntrar);
-  grid.addEventListener("focusout", alSalir);
+  await construirGridTemas(grid, temaEnPrueba || temaActual, probarTemaDesdeSelector);
+  actualizarUIGridSegunEvento(grid);
+  if (!modal.open) modal.showModal();
 }
 
 // Engancha los botones .boton-tema (flyout de Ajustes del riel de
-// escritorio): al hacer clic abren #modal-tema
-// con el grid de 10 temas recién armado (construirGridTemas), en vez de
-// alternar el tema directo como antes. Cierre por el botón ✕, click en
-// el ::backdrop y ESC nativo del <dialog> — mismo patrón ya usado por
-// activarCierreModalDetalle() en la sección 5.
+// escritorio): al hacer clic abren #modal-tema con el grid recién armado
+// (abrirSelectorTema), en vez de alternar el tema directo como antes.
+// Cierre por el botón ✕, click en el ::backdrop y ESC nativo del <dialog>
+// — mismo patrón ya usado por activarCierreModalDetalle() en la sección 5.
 function activarSelectorTema() {
   const modal = document.getElementById("modal-tema");
   if (!modal) return;
 
-  const grid = document.getElementById("modal-tema-grid");
   const botonCerrar = modal.querySelector(".modal-tema__cerrar");
-  const preview = crearPreviewTemaEnVivo(modal);
-  activarPreviewTemaEnVivo(grid, preview);
 
   document.querySelectorAll(".boton-tema").forEach((boton) => {
-    boton.addEventListener("click", async () => {
-      if (grid) {
-        await construirGridTemas(grid, temaActual, seleccionarTema);
-        actualizarUIGridSegunEvento(grid);
-      }
-      aplicarColoresAPreview(preview, temaActual);
-      modal.showModal();
-    });
+    boton.addEventListener("click", () => abrirSelectorTema(boton));
   });
 
   if (botonCerrar) botonCerrar.addEventListener("click", () => cerrarDialogoAnimado(modal));
