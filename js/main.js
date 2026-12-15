@@ -12458,6 +12458,127 @@ async function seleccionarTema(tema) {
   }
 }
 
+// ---------- Probar un tema (barra «Probando: X · antes: Y») ----------
+// Probar NO persiste: solo cambia data-theme (aplicarTema) y recuerda el
+// tema guardado como "antes" (temaActual no se toca). Únicamente
+// confirmarPruebaTema() llama a seleccionarTema() (localStorage + RPC +
+// toast). Si la persona cambia de página sin confirmar, la página nueva
+// arranca con el tema guardado: nada que limpiar.
+// Quien llame probarTema() no debe hacerlo para un tema bloqueado por
+// trimestre (la tarjeta bloqueada ya no dispara nada).
+let temaEnPrueba = null;
+let barraPruebaTema = null;
+let disparadorPruebaTema = null;
+
+function nombreTemaSinEmoji(slug) {
+  const info = TEMAS_DISPONIBLES.find((t) => t.slug === slug);
+  return info ? info.nombre.split(" ").slice(1).join(" ") : slug;
+}
+
+function crearBarraPruebaTema() {
+  const barra = document.createElement("div");
+  barra.id = "barra-prueba-tema";
+  barra.className = "barra-prueba-tema";
+  barra.hidden = true;
+  barra.setAttribute("role", "group");
+  barra.setAttribute("aria-label", "Probando un tema");
+
+  // Región viva: el texto se rellena DESPUÉS de mostrar la barra (ver
+  // pintarBarraPruebaTema) para que los lectores de pantalla lo anuncien.
+  const texto = document.createElement("p");
+  texto.className = "barra-prueba-tema__texto";
+  texto.setAttribute("role", "status");
+  texto.setAttribute("aria-live", "polite");
+  const actual = document.createElement("strong");
+  actual.className = "barra-prueba-tema__actual";
+  const antes = document.createElement("span");
+  antes.className = "barra-prueba-tema__antes";
+  texto.append(actual, antes);
+
+  const acciones = document.createElement("div");
+  acciones.className = "barra-prueba-tema__acciones";
+  const deshacer = document.createElement("button");
+  deshacer.type = "button";
+  deshacer.className = "boton-secundario barra-prueba-tema__deshacer";
+  deshacer.textContent = "Deshacer";
+  deshacer.addEventListener("click", deshacerPruebaTema);
+  const quedarme = document.createElement("button");
+  quedarme.type = "button";
+  quedarme.className = "boton-primario barra-prueba-tema__quedarme";
+  quedarme.textContent = "Quedarme con este";
+  quedarme.addEventListener("click", confirmarPruebaTema);
+  acciones.append(deshacer, quedarme);
+
+  // Escape dentro de la barra = Deshacer (no compite con los <dialog>:
+  // solo se escucha cuando el foco está en la propia barra).
+  barra.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape") deshacerPruebaTema();
+  });
+
+  barra.append(texto, acciones);
+  return barra;
+}
+
+function pintarBarraPruebaTema() {
+  if (!barraPruebaTema || !temaEnPrueba) return;
+  barraPruebaTema.querySelector(".barra-prueba-tema__actual").textContent =
+    "Probando: " + nombreTemaSinEmoji(temaEnPrueba);
+  barraPruebaTema.querySelector(".barra-prueba-tema__antes").textContent =
+    " · antes: " + nombreTemaSinEmoji(temaActual);
+}
+
+// Cierra la barra y limpia el estado. Si el foco estaba dentro de la barra
+// (Deshacer, Quedarme, Escape) lo devuelve a quien inició la prueba.
+function cerrarBarraPruebaTema() {
+  const teniaFoco = barraPruebaTema?.contains(document.activeElement);
+  const disparador = disparadorPruebaTema;
+  temaEnPrueba = null;
+  disparadorPruebaTema = null;
+  if (barraPruebaTema) barraPruebaTema.hidden = true;
+  if (teniaFoco && disparador?.isConnected) disparador.focus();
+}
+
+// Aplica `slug` en vivo sin guardarlo. Devuelve true si empezó (o cambió)
+// una prueba. Sin efecto con un evento forzado, con un slug que no es de
+// TEMAS_DISPONIBLES, o si `slug` ya es el tema guardado (en ese caso, si
+// había una prueba abierta, equivale a Deshacer).
+// opciones.disparador: elemento al que devolver el foco al cerrar la barra.
+function probarTema(slug, opciones = {}) {
+  if (eventoActivo) return false;
+  if (!TEMAS_DISPONIBLES.some((t) => t.slug === slug)) return false;
+  if (slug === temaActual) {
+    if (temaEnPrueba) deshacerPruebaTema();
+    return false;
+  }
+
+  if (opciones.disparador) disparadorPruebaTema = opciones.disparador;
+  temaEnPrueba = slug;
+  aplicarTema(slug);
+
+  if (!barraPruebaTema) {
+    barraPruebaTema = crearBarraPruebaTema();
+    document.body.appendChild(barraPruebaTema);
+  }
+  const estabaOculta = barraPruebaTema.hidden;
+  barraPruebaTema.hidden = false;
+  if (estabaOculta) setTimeout(pintarBarraPruebaTema, 0);
+  else pintarBarraPruebaTema();
+  return true;
+}
+
+function deshacerPruebaTema() {
+  if (!temaEnPrueba) return;
+  aplicarTema(temaActual);
+  cerrarBarraPruebaTema();
+}
+
+async function confirmarPruebaTema() {
+  const slug = temaEnPrueba;
+  if (!slug) return;
+  cerrarBarraPruebaTema();
+  await seleccionarTema(slug);
+}
+
 // Lee los 4 colores reales de un tema (primario/turquesa/superficie/
 // texto) alternando data-theme en el <html> y leyendo getComputedStyle
 // antes de restaurar el tema que estaba activo — mismo mecanismo que ya
@@ -16705,7 +16826,14 @@ async function sincronizarTemaConCuenta(temaPreferido) {
 
     temaActual = temaGuardado;
     localStorage.setItem(CLAVE_TEMA, temaActual);
-    aplicarTema(temaActual);
+    // Con una prueba abierta no se pisa lo que la persona está viendo:
+    // solo cambia el "antes" de la barra (o se cierra si ya coinciden).
+    if (temaEnPrueba) {
+      if (temaEnPrueba === temaActual) cerrarBarraPruebaTema();
+      else pintarBarraPruebaTema();
+    } else {
+      aplicarTema(temaActual);
+    }
   } catch {
     // aplicarTema()/localStorage fallan: se queda con lo que ya aplicó
     // localStorage/el tema de sistema.

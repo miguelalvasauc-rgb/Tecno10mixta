@@ -20798,3 +20798,75 @@ body[data-pagina="progreso"] .progreso-leyenda__cuerpo {
   margin: 1.5rem auto;
   padding: 0 1rem;
 }
+
+/* ---------- Barra «Probando: X · antes: Y» del selector de temas ----------
+   La crea probarTema() en js/main.js (no existe en el HTML). Capas: z-index
+   92, por encima de .barra-inferior (80) y de .fab-volver-arriba (90), por
+   debajo del toast (95). Colores: solo tokens del tema (texto/superficie y
+   texto-suave/superficie ya validados por scripts/validate_palette.js;
+   botones = .boton-primario / .boton-secundario). */
+.barra-prueba-tema {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 1rem;
+  z-index: 92;
+  width: min(34rem, calc(100% - 2rem));
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
+  border: 2px solid var(--color-borde-activo);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+}
+
+/* La regla de autor display:flex le gana al [hidden] del navegador. */
+.barra-prueba-tema[hidden] {
+  display: none;
+}
+
+.barra-prueba-tema__texto {
+  margin: 0;
+  font-size: var(--tamano-fuente-secundario);
+  overflow-wrap: anywhere;
+}
+
+.barra-prueba-tema__antes {
+  color: var(--color-texto-suave);
+}
+
+.barra-prueba-tema__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.barra-prueba-tema__acciones > .boton-secundario,
+.barra-prueba-tema__acciones > .boton-primario {
+  flex: 1 1 8rem;
+  align-self: auto;
+}
+
+@media (max-width: 1023.98px) {
+  /* Sobre la barra inferior fija (64px + zona segura del celular). */
+  .barra-prueba-tema {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 0.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .barra-prueba-tema {
+    animation: entradaBarraPruebaTema 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes entradaBarraPruebaTema {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
