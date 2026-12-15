@@ -8207,12 +8207,12 @@ function textoFechaTarjeta(tipo, item) {
 }
 
 // El iframe de Gamma pesa, se crea solo al abrir por primera vez.
-function crearPlegablePresentacion(presentacion) {
+function crearPlegablePresentacion(presentacion, rotulo = "Ver la presentación") {
   const details = document.createElement("details");
   details.className = "tarjeta__presentacion";
   const resumen = document.createElement("summary");
   resumen.className = "boton-secundario";
-  resumen.textContent = "Ver la presentación";
+  resumen.textContent = rotulo;
   details.appendChild(resumen);
 
   details.addEventListener("toggle", () => {
@@ -30278,6 +30278,14 @@ function resaltarParteActiva(partes, indice) {
   window.addEventListener("resize", observar);
 }
 
+// Presentación de Gamma del trabajo ligado al tema, si alguno la tiene.
+function presentacionDelTrabajoDelTema(temaId) {
+  const trabajo = [DATOS_TAREAS, DATOS_ACTIVIDADES, DATOS_PROYECTOS]
+    .flatMap((datos) => datos[2] || [])
+    .find((t) => t.temaId === temaId && t.presentacion);
+  return trabajo ? trabajo.presentacion : null;
+}
+
 async function armarPaginaTema(contenedor, id, html) {
   const temas = await obtenerTemario(2);
   const posicion = temas.findIndex((t) => t.id === id);
@@ -30324,6 +30332,9 @@ async function armarPaginaTema(contenedor, id, html) {
   const palabras = crearPalabrasClave(articulo.dataset.glosario);
   if (palabras) pagina.appendChild(palabras);
 
+  const delTrabajo = presentacionDelTrabajoDelTema(id);
+  if (delTrabajo) pagina.appendChild(crearPlegablePresentacion(delTrabajo, "Presentación del trabajo"));
+
   const cierre = crearNodoTema("section", "tema-cierre");
   cierre.setAttribute("aria-labelledby", "tema-cierre-titulo");
   const tituloCierre = crearNodoTema("h2", "tema-cierre__titulo", "¿Ya lo leíste?");
@@ -30340,7 +30351,7 @@ async function armarPaginaTema(contenedor, id, html) {
   botonLeido.addEventListener("click", () => alPulsarBotonLeido(botonLeido));
   acciones.append(botonLeido, irAlTrabajo);
   if (presentacion) {
-    const gamma = crearNodoTema("a", "boton-secundario", "Ver la presentación Gamma");
+    const gamma = crearNodoTema("a", "boton-secundario", "Presentación de la secuencia");
     gamma.href = presentacion.gammaEmbedUrl;
     gamma.target = "_blank";
     gamma.rel = "noopener";
