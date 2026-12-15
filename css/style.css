@@ -385,7 +385,11 @@
   --color-turquesa: #D4AF37;
   --color-acento-texto: #0B2618;
   --color-primario-texto: #F5F5F0;
-  --color-primario-texto-suave: #C3DAC9;
+  /* Subido de #C3DAC9: sobre --color-primario-suave (centro del degradado del
+     hero de Inicio) daba 3.54:1; #E8F1EB da 4.55:1 y sobre --color-primario
+     7.06:1. Solo texto sobre superficies primarias; --color-texto-suave
+     (sobre fondo/superficie) no cambia. */
+  --color-primario-texto-suave: #E8F1EB;
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
   --color-superficie-baja: var(--color-superficie);
   --md-outline-variant: var(--color-borde);

@@ -177,6 +177,12 @@ const PARES_CONTRASTE = [
   },
   {
     fg: "--color-primario-texto-suave",
+    bg: "--color-primario-suave",
+    tamano: "normal",
+    nota: "Hero de inicio (#inicio .hero p): texto suave sobre el centro del degradado primario → primario-suave → primario (el peor punto del fondo)",
+  },
+  {
+    fg: "--color-primario-texto-suave",
     bg: "--color-primario",
     tamano: "normal",
     nota: "Texto secundario sobre primario (footer: .pie__marca, .pie__enlaces, .pie__inferior)",
