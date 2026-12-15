@@ -70,19 +70,26 @@
 <main id="main-content">
     <!-- ===================== HERO / BIENVENIDA ===================== -->
     <section id="inicio" class="hero">
-      <div class="hero__contenido">
-        <h2>Bienvenidos a Educación Tecnológica</h2>
-        <p>
-          Aquí encontrarás los avisos generales y el calendario del curso.
-          Elige tu trimestre para consultar las rúbricas, tareas, actividades,
-          proyectos y videos correspondientes a ese periodo.
-        </p>
+      <div class="hero__texto">
+        <div class="hero__contenido">
+          <h2>Bienvenidos a Educación Tecnológica</h2>
+          <p>
+            Aquí encontrarás los avisos generales y el calendario del curso.
+            Elige tu trimestre para consultar las rúbricas, tareas, actividades,
+            proyectos y videos correspondientes a ese periodo.
+          </p>
+        </div>
+        <div id="inicio-saludo" class="inicio-saludo" hidden></div>
+        <!-- Sin hidden a propósito: reserva la fila de chips (min-height en CSS)
+             mientras carga la sesión, para que no salte el contenido. Los chips
+             los pinta renderizarHeroInicio() (js/main.js). -->
+        <div id="inicio-datos" class="inicio-datos"></div>
       </div>
-      <div id="inicio-saludo" class="inicio-saludo" hidden></div>
-      <!-- Sin hidden a propósito: reserva la fila de chips (min-height en CSS)
-           mientras carga la sesión, para que no salte el contenido. Los chips
-           los pinta renderizarHeroInicio() (js/main.js). -->
-      <div id="inicio-datos" class="inicio-datos"></div>
+      <!-- Ilustración del tema activo: actualizarIlustracionHero() (js/main.js)
+           trae assets/hero-temas/<tema>.svg y lo pone aquí en línea (así las
+           variables --color-* del tema le llegan). El hueco 640/400 queda
+           reservado en CSS para que no salte el contenido al cargar. -->
+      <div id="hero-ilustracion" class="hero__ilustracion"></div>
     </section>
 
     <!-- Mi semana: tarjeta aparte, solapada sobre el borde inferior del

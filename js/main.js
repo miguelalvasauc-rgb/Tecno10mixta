@@ -12388,6 +12388,77 @@ function aplicarTema(tema) {
   // Los paneles rápidos (popover de Ajustes y hoja del celular) marcan el
   // tema que se ve ahora, sea el guardado o uno en prueba.
   sincronizarPanelesTema(tema);
+
+  // Y el hero de index.html cambia a la ilustración de ese mismo tema.
+  actualizarIlustracionHero(tema);
+}
+
+/* ---------------------------------------------------------
+   Ilustración del hero por tema (solo index.html, #hero-ilustracion).
+   Un SVG por tema en assets/hero-temas/<slug>.svg (13 temas + 7 de evento;
+   con un evento forzado, data-theme ya es el slug del evento, así que el
+   mismo código sirve). Se trae con fetch y se pone EN LÍNEA en el DOM:
+   un <img> no sirve porque las variables --color-* del tema no le llegan.
+   Solo se pide el SVG del tema activo y se guarda en memoria (Map), así
+   que probar temas en la barra «Probando» no repite la descarga. El
+   <metadata> (manifiesto C2PA en base64, ~la mitad del peso del archivo)
+   no se inyecta: no se ve y solo engordaría el DOM; los archivos no se
+   tocan. Se parsea con DOMParser (no innerHTML) y se descarta lo que no
+   sea un <svg> válido. Sin style= ni <style>: compatible con la CSP.
+   --------------------------------------------------------- */
+const CARPETA_ILUSTRACIONES_HERO = "assets/hero-temas/";
+const ilustracionesHero = new Map();
+let slugIlustracionHero = null;
+
+function cargarIlustracionHero(slug) {
+  if (!ilustracionesHero.has(slug)) {
+    const promesa = fetch(CARPETA_ILUSTRACIONES_HERO + slug + ".svg")
+      .then((respuesta) => {
+        if (!respuesta.ok) throw new Error("HTTP " + respuesta.status);
+        return respuesta.text();
+      })
+      .then((texto) => {
+        const documento = new DOMParser().parseFromString(texto, "image/svg+xml");
+        const svg = documento.documentElement;
+        if (svg.nodeName !== "svg" || documento.querySelector("parsererror")) {
+          throw new Error("no es un SVG válido");
+        }
+        svg.querySelectorAll("metadata").forEach((nodo) => nodo.remove());
+        return svg;
+      })
+      .catch((error) => {
+        console.warn("No se pudo cargar la ilustración del hero (" + slug + "):", error);
+        ilustracionesHero.delete(slug); // la próxima vez se reintenta
+        return null;
+      });
+    ilustracionesHero.set(slug, promesa);
+  }
+  return ilustracionesHero.get(slug);
+}
+
+async function actualizarIlustracionHero(slug) {
+  const contenedor = document.getElementById("hero-ilustracion");
+  if (!contenedor || slug === slugIlustracionHero) return;
+
+  // Solo slugs conocidos: el nombre del archivo nunca sale de texto libre.
+  const conocido =
+    TEMAS_DISPONIBLES.some((t) => t.slug === slug) ||
+    EVENTOS_DISPONIBLES.some((e) => e.slug === slug && e.slug !== "ninguno");
+  if (!conocido) return;
+
+  slugIlustracionHero = slug;
+  const svg = await cargarIlustracionHero(slug);
+  // Si mientras tanto se pidió otro tema (probar uno tras otro), gana el último.
+  if (slug !== slugIlustracionHero) return;
+
+  if (!svg) {
+    slugIlustracionHero = null;
+    contenedor.replaceChildren();
+    contenedor.hidden = true; // sin ilustración no se deja el hueco
+    return;
+  }
+  contenedor.hidden = false;
+  contenedor.replaceChildren(document.importNode(svg, true));
 }
 
 // Guarda el tema elegido (localStorage siempre; perfiles.tema_preferido
@@ -30872,6 +30943,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Un evento forzado (Navidad, ver Fase 4) gana siempre sobre el tema
   // personal — ni siquiera se lee localStorage/Supabase de temaActual en
   // ese caso, aplicarTema() recibe directo el slug del evento.
+  // La ilustración del hero arranca ya con el tema que puso el <head> (del
+  // localStorage/caché), sin esperar a la consulta del evento: casi siempre
+  // coincide con el definitivo y aplicarTema() de abajo no repite el pedido.
+  actualizarIlustracionHero(document.documentElement.getAttribute("data-theme"));
   eventoActivo = await promesaTemaEventoActivo;
   aplicarTema(eventoActivo || temaActual);
 

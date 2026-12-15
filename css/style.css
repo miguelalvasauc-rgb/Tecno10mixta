@@ -3041,6 +3041,69 @@ summary {
   padding-bottom: calc(1.5rem + 44px);
 }
 
+/* ---------- Ilustración del tema en el encabezado ----------
+   El texto (.hero__texto) y la ilustración (#hero-ilustracion) son dos
+   celdas de una rejilla: en celular la ilustración va DEBAJO del texto; desde
+   56rem va AL LADO. Nunca se pone detrás del texto, así que no hace falta
+   velo y los pares de contraste del texto siguen siendo solo contra el
+   degradado de .hero. El SVG lo inyecta actualizarIlustracionHero()
+   (js/main.js) en línea, para que le lleguen las variables --color-* del
+   tema. El hueco se reserva con aspect-ratio 640/400 (el viewBox de los
+   SVG): no hay salto de diseño al cargar ni al probar otro tema. */
+#inicio.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  /* Con la ilustración al lado el contenido se abre a 70rem; el degradado
+     sigue a todo el ancho. */
+  padding-inline: max(1rem, calc((100% - 70rem) / 2));
+}
+
+#inicio .hero__texto {
+  min-width: 0;
+}
+
+/* Dentro de la columna de texto los tres bloques se alinean a su borde
+   izquierdo (antes se centraban en 45rem). */
+#inicio .hero__texto .hero__contenido,
+#inicio .hero__texto .inicio-saludo,
+#inicio .hero__texto .inicio-datos {
+  margin-inline: 0;
+}
+
+.hero__ilustracion {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+  aspect-ratio: 640 / 400;
+  overflow: hidden;
+  border-radius: var(--radio-lg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primario-texto) 28%, transparent);
+}
+
+.hero__ilustracion[hidden] {
+  display: none;
+}
+
+.hero__ilustracion > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 56rem) {
+  #inicio.hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    column-gap: 2.5rem;
+  }
+
+  .hero__ilustracion {
+    margin-inline: 0;
+  }
+}
+
 /* Sin acento turquesa en el encabezado: la etiqueta pasa a chip neutro. */
 #inicio .etiqueta-badge {
   background-color: transparent;
