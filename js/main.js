@@ -2085,6 +2085,10 @@ const DATOS_ACTIVIDADES = {
         pdf: "assets/Trabajos/Alumno/4.4_Hoja_del_alumno.pdf",
         docx: "assets/Trabajos/Alumno/4.4_Hoja_del_alumno.docx",
       },
+      presentacion: {
+        url: "https://gamma.app/embed/rbm52lw6hpxa7h5",
+        titulo: "Datos abiertos y Big Data",
+      },
       detalleCompleto: `
         <p>👥 Modalidad: Individual | ⏱️ Duración: 50 min</p>
         <ul>
@@ -2577,6 +2581,10 @@ const DATOS_PROYECTOS = {
       hojaAlumno: {
         pdf: "assets/Trabajos/Alumno/P4_Proyecto_Hoja_del_alumno.pdf",
         docx: "assets/Trabajos/Alumno/P4_Proyecto_Hoja_del_alumno.docx",
+      },
+      presentacion: {
+        url: "https://gamma.app/embed/qot60o5eyyck4hn",
+        titulo: "Mi Análisis de Datos Escolar",
       },
       detalleCompleto: `
         <p>⏱️ Tiempo: 2 sesiones de clase (50 min c/u), con arranque en la Actividad 4.4 | 👥 Modalidad: Individual</p>
